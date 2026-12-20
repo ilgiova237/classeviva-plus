@@ -124,6 +124,69 @@ function navigate(hash, replace = false) {
   render();
 }
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+// Animate only navigation, keeping scroll restoration and local updates synchronous.
+let previousRoute;
+function motionState() {
+  const pos = (query) =>
+    Array.from(document.querySelectorAll(query)).findIndex((el) =>
+      el.classList.contains("active"),
+    );
+  return {
+    route: location.hash || "#oggi",
+    tab: pos(".tabs a"),
+    day: Number($(".days .active")?.dataset.day),
+    nav: pos("nav a"),
+    from: history.state?.from,
+  };
+}
+function transitionPage() {
+  const old = previousRoute,
+    now = (previousRoute = motionState());
+  if (
+    !old ||
+    old.route === now.route ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+  )
+    return;
+  const play = (el, from, duration = 250) => {
+    if (!el?.animate || !el.getAnimations) return;
+    el.getAnimations()
+      .filter((a) => a.id === "route")
+      .forEach((a) => a.cancel());
+    el.animate([from, { transform: "none", opacity: 1 }], {
+      id: "route",
+      duration,
+      easing: "cubic-bezier(.2,0,0,1)",
+    });
+  };
+  const same = old.route.split("/")[0] === now.route.split("/")[0];
+  const dayChange =
+    same && Number.isFinite(now.day) && Number.isFinite(old.day);
+  const tabChange = same && now.tab >= 0 && old.tab >= 0;
+  const rootChange = old.nav >= 0 && now.nav >= 0;
+  const direction = dayChange
+    ? now.day - old.day
+    : tabChange
+      ? now.tab - old.tab
+      : rootChange
+        ? now.nav - old.nav
+        : old.from === now.route
+          ? -1
+          : 1;
+  const x =
+    Math.sign(direction) * (dayChange || tabChange ? 38 : rootChange ? 16 : 54);
+  play($("main"), { opacity: 0.14, transform: "translateX(" + x + "px)" });
+  if (dayChange) play($(".days .active b"), { transform: "scale(.74)" }, 190);
+  else if (tabChange)
+    play($(".tabs .active"), { transform: "scale(.92)", opacity: 0.4 }, 180);
+  else
+    play($("header .title"), {
+      opacity: 0.2,
+      transform: "translateX(" + x / 2 + "px)",
+    });
+  if (now.nav !== old.nav)
+    play($("nav .active svg"), { transform: "translateY(3px) scale(.8)" }, 210);
+}
 function render() {
   const [page, arg] = location.hash.slice(1).split("/");
   const id = arg || "0";
@@ -409,6 +472,7 @@ function render() {
   $(".tabs .active")?.scrollIntoView({ inline: "center" });
   window.scrollTo(0, history.state?.scroll || 0);
   if ($(".carousel")) $(".carousel").scrollLeft = history.state?.rail || 0;
+  transitionPage();
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-day]");
