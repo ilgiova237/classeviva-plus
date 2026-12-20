@@ -1,0 +1,40 @@
+package it.classevivaplus.demo;
+
+import android.app.Activity;
+import android.os.Bundle;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.webkit.WebResourceRequest;
+
+public class MainActivity extends Activity {
+    private WebView page;
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        getWindow().setStatusBarColor(0xffbf0000);
+        page = new WebView(this);
+        page.setOnApplyWindowInsetsListener((view, insets) -> {
+            view.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
+                insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
+            return insets;
+        });
+        page.getSettings().setJavaScriptEnabled(true);
+        page.getSettings().setAllowFileAccess(false);
+        page.getSettings().setAllowContentAccess(false);
+        page.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return !request.getUrl().toString().startsWith("file:///android_asset/index.html");
+            }
+        });
+        setContentView(page);
+        if (state == null || page.restoreState(state) == null)
+            page.loadUrl("file:///android_asset/index.html");
+    }
+    @Override protected void onSaveInstanceState(Bundle state) {
+        page.saveState(state);
+        super.onSaveInstanceState(state);
+    }
+    @Override public void onBackPressed() {
+        if (page.canGoBack()) page.goBack();
+        else super.onBackPressed();
+    }
+}
