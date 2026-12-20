@@ -575,3 +575,24 @@ select {
 .lesson select {
   max-width: 70%;
 }
+.card.flex,
+.card.between {
+  display: flex;
+}
+.cover {
+  flex: none;
+}
+@media (max-width: 370px) {
+  .cover {
+    width: 50px;
+    padding: 8px;
+    font-size: 15px;
+    height: 76px;
+  }
+  .cart {
+    padding: 7px;
+  }
+  .cart svg {
+    display: none;
+  }
+}
