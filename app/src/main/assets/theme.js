@@ -26,7 +26,7 @@ function preferences() {
     )
     .join(
       "",
-    )}</div><hr><small>Con Sistema l’app segue il tema del dispositivo.</small></div><div class="card"><h3>ClasseViva+</h3>Versione 0.2.0 Beta<br><small>Demo indipendente · Dati di esempio</small></div>`;
+    )}</div><hr><small>Con Sistema l’app segue il tema del dispositivo.</small></div><div class="card"><h3>ClasseViva+</h3>Versione 0.3.0 Beta<br><small>Demo indipendente · Dati di esempio</small></div>`;
 }
 applyMode();
 preferred.addListener(applyMode);

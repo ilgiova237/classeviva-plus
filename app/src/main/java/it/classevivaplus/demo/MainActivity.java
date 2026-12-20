@@ -24,10 +24,16 @@ public class MainActivity extends Activity {
         });
         page.getSettings().setJavaScriptEnabled(true);
         page.getSettings().setDomStorageEnabled(true);
+        page.getSettings().setBlockNetworkLoads(true);
         page.getSettings().setAllowFileAccess(false);
         page.getSettings().setAllowContentAccess(false);
         page.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                if (request.isForMainFrame() && request.hasGesture()
+                        && "cvplus://registro".equals(request.getUrl().toString())) {
+                    startActivity(new android.content.Intent(MainActivity.this, RegistroActivity.class));
+                    return true;
+                }
                 return !request.getUrl().toString().startsWith("file:///android_asset/index.html");
             }
         });
