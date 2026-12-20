@@ -1,8 +1,20 @@
 # ClasseViva+ per Android
 
-Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La demo offline si apre sul 30 ottobre 2024. Persone e dati sono inventati. Non richiede credenziali né il permesso Internet.
+Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La demo offline si apre sul 30 ottobre 2024. Persone e dati della demo sono inventati. La sezione online è separata.
 
 <img src="docs/oggi.png" width="30%" alt="Oggi"> <img src="docs/registro.png" width="30%" alt="Registro"> <img src="docs/materie.png" width="30%" alt="Materie">
+
+## 0.3.0 Beta · Il mio registro
+
+Dal Menu tocca **Il mio registro · Dati reali** e poi **Apri web.spaggiari.eu**. Accedi sul portale, seleziona il profilo e tocca **Leggi dati**.
+
+- Voti dell’anno, agenda e lezioni da oggi ai prossimi sei giorni.
+- Aggiorna ripete la lettura. Esci chiude la sessione locale e riporta alla demo. La chiusura locale non revoca la sessione sul server.
+- Le altre schede restano dimostrative. Le azioni eseguite nel portale hanno effetto reale.
+
+È una beta indipendente. L’app richiede Internet. Il lettore usa richieste GET sul dominio di Spaggiari e non invia i dati a un server intermedio. Il portale gestisce la sessione in una WebView. Sono supportati solo accessi che restano su web.spaggiari.eu. Le API descritte dalla [community](https://github.com/open-viva/endpoints) possono cambiare. Verifica sperimentale con risposte simulate, senza account scolastici reali.
+
+Per eseguire i test del lettore usa `node tests/registro.cjs`. Il workflow Prova Android sostituisce le risposte di rete con esempi locali solo nella copia temporanea dei sorgenti dell’emulatore.
 
 ## Beta 0.2.0
 
@@ -65,5 +77,3 @@ In Menu → Impostazioni puoi selezionare Chiaro, Scuro o Sistema. La scelta res
 <img src="docs/scuro.png" width="30%" alt="Temi"> <img src="docs/oggi-scuro.png" width="30%" alt="Oggi in modalità scura"> <img src="docs/registro-scuro.png" width="30%" alt="Registro in modalità scura">
 
 Il pacchetto base Android 5.13.2 (7402) indica tre anteprime di tema e animazioni di avvio da 81 fotogrammi a 30 fps. Il progetto ricrea questi riferimenti in CSS con grafica propria. L’interfaccia originale usa Flutter. Le schermate di questa demo WebView rimangono approssimative.
-
-
