@@ -57,6 +57,22 @@ def tap(x,y):
     adb("shell","input","tap",str(round(x*width)),str(round(y*height)))
     time.sleep(2)
 
+def find_label(label, click=False):
+    import xml.etree.ElementTree as ET
+    import re
+    for _ in range(4):
+        time.sleep(1)
+        adb("shell","uiautomator","dump","/sdcard/window.xml")
+        tree = ET.fromstring(adb("exec-out","cat","/sdcard/window.xml"))
+        for item in tree.iter("node"):
+            if label.casefold() in item.get("text","").casefold() and item.get("enabled")=="true":
+                if click:
+                    x,y,r,b = map(int,re.findall(r"\d+",item.get("bounds")))
+                    tap((x+r)/2/width,(y+b)/2/height)
+                print("Verified",label,flush=True)
+                return
+    raise AssertionError("Missing "+label+" "+str([i.get("text") for i in tree.iter("node")][:25]))
+
 try:
     time.sleep(12)
     start()
@@ -75,6 +91,19 @@ try:
     tap(.15,.255)
     meal=wait_for_content("mensa")
     assert menu!=meal and menu!=after
+    adb("shell","input","keyevent","4")
+    find_label("Dati reali", True)
+    find_label("Apri web.spaggiari.eu", True)
+    find_label("Leggi dati", True)
+    find_label("Geografia")
+    find_label("Agenda", True)
+    find_label("Porta il quaderno")
+    find_label("Lezioni", True)
+    find_label("Poesia")
+    find_label("Aggiorna", True)
+    find_label("Poesia")
+    find_label("Esci", True)
+    find_label("Dati reali")
 finally:
     logs=adb("logcat","-d","-t","2400").decode(errors="replace").splitlines()
     for line in [row for row in logs if any(x in row for x in ["chromium","AndroidRuntime","WebViewFactory","it.classevivaplus.demo/.MainActivity"])][-24:]:

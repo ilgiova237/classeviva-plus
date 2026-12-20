@@ -15,6 +15,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '8.9'
+      - run: python tests/mock_portal.py
       - run: gradle :app:assembleDebug
       - name: Avvia Android 14 e verifica ClasseViva+
         shell: bash
