@@ -21,8 +21,8 @@ def wait_for_content(name):
         info = adb("shell","dumpsys","window").decode(errors="replace")
         focus = " ".join(line for line in info.splitlines() if "mCurrentFocus=" in line)
         print(name,focus,flush=True)
-        if "ANR" in focus and "launcher" in focus.lower():
-            adb("shell","input","tap","190","845")
+        if "Application Not Responding:" in focus and any(pkg in focus for pkg in ("com.google.android.apps.nexuslauncher","com.android.systemui","com.android.launcher3")):
+            adb("shell","input","tap","230","850")
             continue
         if "it.classevivaplus.demo" not in focus:
             if name=="oggi" and attempt%2==1:
@@ -65,3 +65,4 @@ finally:
     logs=adb("logcat","-d","-t","2400").decode(errors="replace").splitlines()
     for line in [row for row in logs if any(x in row for x in ["chromium","AndroidRuntime","WebViewFactory","it.classevivaplus.demo/.MainActivity"])][-24:]:
         print(line[:380])
+
