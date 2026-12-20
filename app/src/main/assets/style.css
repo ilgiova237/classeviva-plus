@@ -452,3 +452,126 @@ nav .active svg {
 .last-grades {
   grid-auto-flow: row;
 }
+.filter.card {
+  display: flex;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.filter input {
+  appearance: none;
+  flex: none;
+  border-radius: 20px;
+  background: #aaa;
+  width: 42px;
+  height: 24px;
+  padding: 3px;
+  margin: 0;
+}
+.filter input:checked {
+  background: var(--red);
+}
+.filter input:before {
+  display: block;
+  content: "";
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+}
+.filter input:checked:before {
+  transform: translateX(18px);
+}
+.mail {
+  display: grid;
+  place-items: center;
+  background: #fff2d6;
+  color: #ae5600;
+  border-radius: 50%;
+  width: 41px;
+  height: 41px;
+  flex-shrink: 0;
+}
+.mail.read {
+  background: #e2efd2;
+  color: #457709;
+}
+.row h3,
+.lesson h3 {
+  margin: 4px 0;
+}
+.category {
+  font-weight: 600;
+  color: var(--red);
+}
+.date:first-letter {
+  text-transform: uppercase;
+}
+.action,
+select {
+  font: inherit;
+  padding: 12px 18px;
+  font-weight: 600;
+  border-radius: 30px;
+}
+.action {
+  display: block;
+  width: 100%;
+  margin: 16px 0 7px;
+  background: var(--red);
+  color: white;
+}
+.action.outline {
+  color: var(--red);
+  border: 1px solid currentColor;
+  background: white;
+}
+.lesson label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+select {
+  background: white;
+  border: 1px solid #ccc;
+  color: inherit;
+}
+.example {
+  background: #f4f4f4;
+  border-left: 3px solid var(--red);
+  padding: 12px;
+}
+.lesson summary .between {
+  margin: 6px 0;
+}
+.lesson summary svg {
+  color: var(--red);
+}
+.cover {
+  padding: 10px;
+  width: 62px;
+  height: 85px;
+  box-shadow:
+    inset 4px 0 #0002,
+    0 2px 3px #0002;
+  border-radius: 2px;
+  color: white;
+  font-size: 18px;
+  font-weight: bold;
+}
+.cart {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 10px;
+  background: #eee;
+  border-radius: 24px;
+  font-size: 11px;
+}
+.cart svg {
+  height: 16px;
+  width: 16px;
+}
+.lesson select {
+  max-width: 70%;
+}

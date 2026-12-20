@@ -18,6 +18,7 @@ public class MainActivity extends Activity {
             return insets;
         });
         page.getSettings().setJavaScriptEnabled(true);
+        page.getSettings().setDomStorageEnabled(true);
         page.getSettings().setAllowFileAccess(false);
         page.getSettings().setAllowContentAccess(false);
         page.setWebViewClient(new WebViewClient() {

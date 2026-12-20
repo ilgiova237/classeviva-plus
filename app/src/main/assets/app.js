@@ -68,30 +68,30 @@ const tasks = {
 const lessons = [
   [
     31,
-    "08:30 � 09:30",
+    "08:30 – 09:30",
     "Storia",
     "Il comune medievale",
     "Confronto fra i comuni italiani e il sistema feudale.",
   ],
   [
     30,
-    "09:30 � 10:30",
+    "09:30 – 10:30",
     "Inglese",
     "Present perfect",
     "Uso di already, just e yet in brevi dialoghi.",
   ],
   [
     30,
-    "07:30 � 08:30",
+    "07:30 – 08:30",
     "Matematica",
     "Numeri razionali",
     "Frazioni equivalenti e confronto sulla retta numerica.",
   ],
   [
     28,
-    "08:30 � 09:30",
+    "08:30 – 09:30",
     "Italiano",
-    "La porta dell�Inferno",
+    "La porta dell’Inferno",
     "Lettura e commento dei versi iniziali del canto III.",
   ],
 ];
@@ -206,7 +206,7 @@ function render() {
               )
               .join("")
           : id === "libretto"
-            ? '<div class="card">Nessuna richiesta presente</div>'
+            ? booklet()
             : [false, true]
                 .map(
                   (ok) =>
@@ -228,9 +228,11 @@ function render() {
         card("profilo", "Profilo") +
         card("agenda", "Agenda") +
         card("bacheca", "Bacheca") +
+        card("colloqui", "Colloqui") +
         card("lezioni", "Lezioni") +
         card("assenze", "Assenze & Libretto Web") +
-        card("voti", "Valutazioni");
+        card("voti", "Valutazioni") +
+        card("materiali", "Materiale didattico");
       break;
     case "profilo":
       title = "Profilo";
@@ -242,14 +244,26 @@ function render() {
     case "agenda":
       title = "Agenda";
       parent = "registro";
-      body = Object.keys(tasks)
-        .map((d) => `<h2>${d} ottobre 2024</h2>` + homework(d))
-        .join("");
+      tabs = [
+        ["0", "Tutto"],
+        ["Compiti", "Compiti"],
+        ["Verifica", "Verifiche"],
+        ["Evento", "Eventi"],
+      ];
+      body = agendaView(id);
       break;
     case "didattica":
       title = "Didattica";
       section = page;
-      body = card("agenda", "Compiti") + card("lezioni", "Lezioni");
+      body =
+        card("agenda", "Agenda e compiti") +
+        card("lezioni", "Lezioni") +
+        card("materiali", "Materiale didattico");
+      break;
+    case "materiali":
+      title = "Materiale didattico";
+      parent = "didattica";
+      body = materialView();
       break;
     case "lezioni":
       title = "Lezioni";
@@ -257,25 +271,38 @@ function render() {
       body = lessons
         .map(
           ([day, time, subject, topic, description]) =>
-            `<details class="card lesson"><summary><small>${day} ottobre 2024 � ${time}</small><div class="between"><b>${subject}</b>${icon("chevron-down")}</div>${topic}</summary><hr><small>${icon("user-round")} ${teachers[subject]}</small><p>${description}</p></details>`,
+            `<details class="card lesson"><summary><small>${day} ottobre 2024 · ${time}</small><div class="between"><b>${subject}</b>${icon("chevron-down")}</div>${topic}</summary><hr><small>${icon("user-round")} ${teachers[subject]}</small><p>${description}</p></details>`,
         )
         .join("");
       break;
     case "shop":
       title = "Shop";
       section = page;
-      body = '<div class="card">Nessun libro in elenco</div>';
+      tabs = [
+        ["0", "Obbligatori"],
+        ["uso", "Già in uso"],
+        ["carrello", "Carrello"],
+      ];
+      body = shop(id);
       break;
     case "colloqui":
       title = "Colloqui";
       parent = "registro";
-      body = '<div class="card">Nessun colloquio prenotato</div>';
+      tabs = [
+        ["0", "Prenota"],
+        ["prenotati", "Colloqui prenotati"],
+      ];
+      body = appointments(id === "prenotati");
       break;
     case "bacheca":
       title = "Bacheca";
       parent = "registro";
-      body =
-        '<details class="card"><summary>Assemblea di istituto</summary><p>Giovedì 31 ottobre dalle 10 in aula magna.</p></details>';
+      body = board();
+      break;
+    case "avviso":
+      title = "Comunicazione";
+      parent = "bacheca";
+      body = notice(id);
       break;
     default: {
       section = "oggi";
@@ -372,6 +399,9 @@ document.addEventListener(
 );
 window.addEventListener("touchcancel", () => {
   touchStart = null;
+});
+events.forEach((e) => {
+  if (causes.some((_, i) => demo.get(`cause${e[1]}-${i}`))) e[2] = true;
 });
 window.addEventListener("hashchange", render);
 render();

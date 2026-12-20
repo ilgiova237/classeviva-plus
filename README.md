@@ -16,8 +16,8 @@ Per vedere l’interfaccia da PC apri direttamente [index.html](app/src/main/ass
 
 - Oggi, Registro, Valutazioni e Assenze si basano sulle [anteprime Google Play](https://play.google.com/store/apps/details?id=eu.spaggiari.classevivafamiglia&hl=it). La corrispondenza con l’app installata resta da verificare su Android.
 - Media aritmetica sui voti dimostrativi, tutti nel primo quadrimestre. Il secondo è vuoto.
-- Agenda, Didattica, Menu, profilo, lezioni e bacheca sono bozze. Shop, Colloqui e Libretto Web mostrano soltanto lo stato vuoto.
-- Mancano autenticazione, sincronizzazione, notifiche, operazioni di scrittura e altre sezioni. Prima di aggiungere funzioni originali occorre confrontare ogni percorso con schermate Android prive di dati personali.
+- Agenda, materiali didattici e lezioni usano esempi locali. Bacheca, Colloqui, Shop e Libretto Web simulano azioni sul dispositivo. Dati di lettura, adesioni, prenotazioni, carrello e giustificazioni sono salvati nella WebView. Nessun acquisto o invio alla scuola.
+- Mancano autenticazione, sincronizzazione, notifiche, scrittura sul registro reale e altre sezioni. Prima di aggiungere funzioni originali occorre confrontare ogni percorso con schermate Android prive di dati personali.
 
 ## Sviluppo
 
@@ -31,4 +31,5 @@ Per verificare le interazioni in Chrome su tre larghezze con Node.js e Chrome in
     node tests/ui.cjs
 
 I test del browser non sostituiscono le prove dell’APK. Le licenze di Poppins e Lucide sono nella directory app/src/main/assets.
+
 
