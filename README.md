@@ -12,6 +12,18 @@ In Oggi scorri orizzontalmente sui giorni per cambiare settimana, sul contenuto 
 
 Per vedere l’interfaccia da PC apri direttamente [index.html](app/src/main/assets/index.html) dalla copia locale. In Oggi cambia giorno e apri un compito. In Registro scegli Valutazioni, poi Materie e una singola materia. Per vedere gli eventi giornalieri torna al Registro e apri Assenze.
 
+## Novità nella 0.1.0
+
+<img src="docs/personalizza.png" width="30%" alt="Personalizzazione del registro"> <img src="docs/compiti.png" width="30%" alt="Filtro dei compiti"> <img src="docs/cerca.png" width="30%" alt="Ricerca in Agenda">
+
+- Tocca la matita del Registro per scegliere quali schede mostrare, spostarle con frecce o maniglie e ripristinare l’ordine iniziale. Le sei schede sono Valutazioni, Assenze, Collegamenti, Compiti, Medie per materia e Prossimi colloqui.
+- Segna come svolto un compito in Oggi o Agenda. In Didattica → Compiti puoi filtrare per stato e materia. L’elenco del Registro si aggiorna automaticamente.
+- Cerca in Agenda, Bacheca e Lezioni. In Note puoi consultare le annotazioni e distinguere le note disciplinari.
+- Le modifiche restano nella memoria locale della demo. Il calendario usa il 30 ottobre 2024 come giorno di riferimento.
+
+Il progetto usa osservazioni statiche sulla versione Android 5.13.2, build 7402, per individuare funzioni e componenti. La presenza di nomi di schermate nel pacchetto non determina posizione, stile o disponibilità in ciascun profilo. L’ordine iniziale, la grafica e le interazioni della demo sono ricostruzioni indipendenti. Il repository non contiene il pacchetto di riferimento né le sue librerie.
+
+
 ## Copertura
 
 - Oggi, Registro, Valutazioni e Assenze si basano sulle [anteprime Google Play](https://play.google.com/store/apps/details?id=eu.spaggiari.classevivafamiglia&hl=it). La corrispondenza con l’app installata resta da verificare su Android.
@@ -41,3 +53,4 @@ In Menu → Impostazioni puoi selezionare Chiaro, Scuro o Sistema. La scelta res
 <img src="docs/scuro.png" width="30%" alt="Temi"> <img src="docs/oggi-scuro.png" width="30%" alt="Oggi in modalità scura"> <img src="docs/registro-scuro.png" width="30%" alt="Registro in modalità scura">
 
 Il pacchetto base Android 5.13.2 (7402) indica tre anteprime di tema e animazioni di avvio da 81 fotogrammi a 30 fps. Il progetto ricrea questi riferimenti in CSS con grafica propria. L’interfaccia originale usa Flutter. Le schermate di questa demo WebView rimangono approssimative.
+
