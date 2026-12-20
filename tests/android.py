@@ -1,6 +1,8 @@
 """Exercise the actual WebView on a fresh Android emulator."""
 from pathlib import Path
 import struct
+from io import BytesIO
+from PIL import Image
 import subprocess
 import time
 
@@ -28,19 +30,26 @@ def wait_for_content(name):
             if name=="oggi" and attempt%2==1:
                 start()
             continue
-        raw=adb("exec-out","screencap")
-        w,h=struct.unpack_from("<II",raw)
-        # Sample across the red toolbar, below the system status bar.
-        offset=len(raw)-w*h*4
-        if offset<0: continue
-        reds=0
-        for x in range(w//10,w*9//10,12):
-            i=offset+4*(w*(h*9//100)+x)
-            r,g,b=raw[i:i+3]
-            reds+=r>125 and g<65 and b<65
-        if reds>w/40:
+        data=capture(name)
+        img=Image.open(BytesIO(data)).convert("RGB")
+        w,h=img.size
+        def pixel(x,y):
+            return img.getpixel((round(w*x),round(h*y)))
+        # A system failure dialog dims the whole toolbar. Check the two
+        # blue dialog buttons before tapping Wait on this disposable AVD.
+        top=[pixel(i/100,.09) for i in range(10,90,2)]
+        if sum(r>140 and g<70 and b<70 for r,g,b in top)>12:
             time.sleep(2)
             return capture(name)
+        def blue(c):
+            r,g,b=c
+            return b>120 and b-r>60 and g>r
+        if all(any(blue(img.getpixel((x,y))) for x in range(96,136) for y in range(center-22,center+22)) for center in (765,850)) and min(pixel(.76,.52))>190:
+            print("System dialog over app",flush=True)
+            adb("shell","input","tap","230","850")
+            time.sleep(3)
+            if name!="oggi":
+                raise AssertionError("System dialog interrupted navigation")
     capture(name)
     raise AssertionError("Expected app in foreground with toolbar: "+name)
 
