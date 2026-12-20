@@ -7,6 +7,7 @@ const { pathToFileURL } = require("node:url");
   try {
     for (const width of [390, 320, 430]) {
       const p = await b.newPage({ viewport: { width, height: 844 } });
+      p.setDefaultTimeout(3500);
       const errors = [];
       p.on("pageerror", (e) => errors.push(e.message));
       await p.goto(
@@ -188,6 +189,48 @@ const { pathToFileURL } = require("node:url");
       await appearance("dark");
       await p.emulateMedia({ colorScheme: "light" });
       await appearance("light");
+      await back("menu");
+      await open("registro");
+      await open("personalizza");
+      await p.locator('[data-tile="absence"] [data-move="-1"]').click();
+      await p.locator('[data-show="next"]').uncheck();
+      await check("personalizza");
+      await back("registro");
+      await p.reload();
+      assert.equal(
+        await p.locator("[data-panel]").first().getAttribute("data-panel"),
+        "absence",
+      );
+      assert.equal(await p.locator('[data-panel="next"]').count(), 0);
+      await open("personalizza");
+      await p.locator("#reset-layout").click();
+      await back("registro");
+      await open("oggi");
+      await p.locator("[data-task='30']").click();
+      await open("didattica");
+      await open("compiti");
+      await open("compiti/done");
+      await p.reload();
+      assert.equal(await p.locator("[data-subject]").count(), 1);
+      await p.locator("#pick").selectOption("Matematica");
+      await check("compiti");
+      await p.locator("[data-task='30']").click();
+      assert.ok(await p.locator(".no-tasks").isVisible());
+      await back("didattica");
+      await open("agenda");
+      await p.locator("input[type=search]").fill("museo");
+      assert.equal(await p.locator("main .card:visible").count(), 1);
+      await check("cerca");
+      await back("didattica");
+      await open("menu");
+      await open("bacheca");
+      await p.locator("input[type=search]").fill("inesistente");
+      assert.ok(await p.locator("#no-results").isVisible());
+      await back("menu");
+      await open("note");
+      await open("note/disciplinari");
+      assert.match(await p.locator("main").innerText(), /Nessuna nota/);
+
       await p.close();
       console.log(width, "OK");
     }

@@ -596,3 +596,161 @@ select {
     display: none;
   }
 }
+nav {
+  width: min(calc(100% - 24px), 486px);
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 10px;
+  padding: 5px;
+  border-radius: 38px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow:
+    0 3px 20px #0002,
+    inset 0 0 0 1px #9992;
+  backdrop-filter: blur(20px);
+}
+nav a {
+  min-width: 0;
+  padding: 7px 0;
+  border-radius: 32px;
+  color: #686868;
+  font-size: clamp(9px, 2.7vw, 12px);
+  transition: background 0.18s;
+}
+nav a.active {
+  background: #d0000010;
+  font-weight: 600;
+}
+[data-appearance="dark"] nav a.active {
+  background: #ffffff14;
+}
+nav svg {
+  width: 22px;
+  height: 22px;
+  margin-bottom: 3px;
+}
+main {
+  padding-bottom: 115px;
+}
+.title {
+  font-size: clamp(18px, 5.4vw, 22px);
+}
+.customize {
+  margin-left: auto;
+  padding: 8px;
+}
+[data-panel] {
+  margin-bottom: 13px;
+}
+.subject-item {
+  padding: 10px 0;
+  border-bottom: 1px solid #8883;
+}
+.subject-item:last-child {
+  border: 0;
+}
+.sort {
+  gap: 4px;
+  padding: 12px 8px;
+}
+.sort button {
+  min-width: 33px;
+  height: 42px;
+}
+.sort button:disabled {
+  opacity: 0.22;
+}
+.sort label {
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.sort input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--red);
+}
+.handle {
+  touch-action: none;
+  cursor: grab;
+  color: #909090;
+}
+.sort.lift {
+  outline: 2px solid #da4343;
+  opacity: 0.85;
+}
+.task-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 12px;
+  padding: 10px 0 0;
+  border-top: 1px solid #8883;
+  width: 100%;
+}
+.task-toggle[aria-pressed="true"] {
+  color: #417708;
+}
+[data-appearance="dark"] .task-toggle[aria-pressed="true"] {
+  color: #a7df75;
+}
+.task-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+.finder {
+  display: flex;
+  align-items: center;
+  background: #8882;
+  border-radius: 22px;
+  padding: 10px 15px;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.finder input {
+  min-width: 0;
+  flex: 1;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  outline: 0;
+}
+.finder:focus-within {
+  outline: 2px solid var(--red);
+}
+.finder input::placeholder {
+  color: inherit;
+  opacity: 0.72;
+}
+.taskpick {
+  margin-bottom: 15px;
+}
+.taskpick select {
+  max-width: 70%;
+}
+@media (max-width: 350px) {
+  .sort label {
+    font-size: 12px;
+  }
+  .sort button {
+    min-width: 27px;
+  }
+  .sort {
+    gap: 2px;
+  }
+  nav {
+    gap: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  nav a {
+    transition: none;
+  }
+}

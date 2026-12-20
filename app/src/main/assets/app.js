@@ -103,7 +103,7 @@ const teachers = {
 };
 const homework = (d) =>
   tasks[d]
-    ? `<article class="card"><h3>${tasks[d][0].toUpperCase()}</h3><small>${icon("user-round")} ${teachers[tasks[d][0]]} &nbsp; ${icon("clock")} 07:30 - 08:30</small><hr>${tasks[d].slice(1, 3).join("<br>")}${tasks[d][3] ? `<details><summary class="small">${icon("chevron-down")} Vedi di più</summary>${tasks[d][3]}</details>` : ""}</article>`
+    ? `<article class="card"><h3>${tasks[d][0].toUpperCase()}</h3><small>${icon("user-round")} ${teachers[tasks[d][0]]} &nbsp; ${icon("clock")} 07:30 - 08:30</small><hr>${tasks[d].slice(1, 3).join("<br>")}${tasks[d][3] ? `<details><summary class="small">${icon("chevron-down")} Vedi di più</summary>${tasks[d][3]}</details>` : ""}<button class="task-toggle" data-task="${d}" aria-pressed="${demo.get("task" + d)}">${demo.get("task" + d) ? icon("check-circle") + " Svolto" : icon("circle") + " Segna come svolto"}</button></article>`
     : '<p class="small">Nessun compito assegnato</p>';
 // Keep filters and day changes in the current Android back-stack entry.
 function navigate(hash, replace = false) {
@@ -135,23 +135,49 @@ function render() {
     custom = "";
   switch (page) {
     case "registro":
-      title = "Registro";
-      body = `<article class="card"><a href="#voti/materie" class="flex" style="justify-content:space-around">${ring(marks, "<small>Media</small>")}<div class="center" style="width:46%"><div class="pill">${avg(marks)}</div><small>1° Quadrimestre</small><div class="pill muted">0</div><small>2° Quadrimestre</small></div></a><hr><a href="#voti"><h3>Valutazioni ${arrow}</h3></a><div class="grid last-grades">${marks
-        .slice(0, 4)
-        .map(
-          (m, i) =>
-            `<a class="flex" href="#voto/${i}">${badge(m, true)}<b style="font-size:11px">${m[0].toUpperCase()}</b></a>`,
+      title = `Registro<a class="customize" aria-label="Personalizza il registro" href="#personalizza">${icon("pen-line")}</a>`;
+      body = registry(
+        `<article class="card"><a href="#voti/materie" class="flex" style="justify-content:space-around">${ring(marks, "<small>Media</small>")}<div class="center" style="width:46%"><div class="pill">${avg(marks)}</div><small>1° Quadrimestre</small><div class="pill muted">0</div><small>2° Quadrimestre</small></div></a><hr><a href="#voti"><h3>Valutazioni ${arrow}</h3></a><div class="grid last-grades">${marks
+          .slice(0, 4)
+          .map(
+            (m, i) =>
+              `<a class="flex" href="#voto/${i}">${badge(m, true)}<b style="font-size:11px">${m[0].toUpperCase()}</b></a>`,
+          )
+          .join("")}</div></article>`,
+        `<a href="#assenze" class="card"><h3>Assenze ${arrow}</h3><div class="grid totals">${Object.keys(
+          types,
         )
-        .join("")}</div></article>
- <a href="#assenze" class="card"><h3>Assenze ${arrow}</h3><div class="grid totals">${Object.keys(
-   types,
- )
-   .map((t) => {
-     const es = events.filter((e) => e[0] === t);
-     return `<div class="flex"><span class="badge mini event ${t}">${es.length}</span><div><b>${types[t]}</b><br><small>${es.filter((e) => !e[2]).length} da giustificare</small></div></div>`;
-   })
-   .join("")}</div></a>
- <div class="grid">${card("colloqui", "Colloqui")}${card("agenda", "Agenda")}${card("bacheca", "Bacheca")}${card("lezioni", "Lezioni")}</div>`;
+          .map((t) => {
+            const es = events.filter((e) => e[0] === t);
+            return `<div class="flex"><span class="badge mini event ${t}">${es.length}</span><div><b>${types[t]}</b><br><small>${es.filter((e) => !e[2]).length} da giustificare</small></div></div>`;
+          })
+          .join("")}</div></a>`,
+        `<div class="grid">${card("colloqui", "Colloqui")}${card("agenda", "Agenda")}${card("bacheca", "Bacheca")}${card("lezioni", "Lezioni")}${card("note", "Note")}${card("compiti", "Compiti")}</div>`,
+      );
+      break;
+    case "personalizza":
+      title = "Personalizza il registro";
+      parent = "registro";
+      body = configure();
+      break;
+    case "compiti":
+      title = "Compiti";
+      parent = "didattica";
+      tabs = [
+        ["0", "Tutti"],
+        ["todo", "Da svolgere"],
+        ["done", "Svolti"],
+      ];
+      body = taskList(id);
+      break;
+    case "note":
+      title = "Note";
+      parent = "registro";
+      tabs = [
+        ["0", "Annotazioni"],
+        ["disciplinari", "Note disciplinari"],
+      ];
+      body = noteView(id);
       break;
     case "voti":
       title = "Valutazioni";
@@ -226,6 +252,8 @@ function render() {
       title = "Menu";
       body =
         card("profilo", "Profilo") +
+        card("note", "Note e annotazioni") +
+        card("compiti", "Compiti") +
         card("impostazioni", "Impostazioni") +
         card("agenda", "Agenda") +
         card("bacheca", "Bacheca") +
@@ -257,13 +285,14 @@ function render() {
         ["Verifica", "Verifiche"],
         ["Evento", "Eventi"],
       ];
-      body = agendaView(id);
+      body = searchBox("Agenda") + agendaView(id);
       break;
     case "didattica":
       title = "Didattica";
       section = page;
       body =
-        card("agenda", "Agenda e compiti") +
+        card("compiti", "Compiti") +
+        card("agenda", "Agenda") +
         card("lezioni", "Lezioni") +
         card("materiali", "Materiale didattico");
       break;
@@ -275,12 +304,14 @@ function render() {
     case "lezioni":
       title = "Lezioni";
       parent = "didattica";
-      body = lessons
-        .map(
-          ([day, time, subject, topic, description]) =>
-            `<details class="card lesson"><summary><small>${day} ottobre 2024 · ${time}</small><div class="between"><b>${subject}</b>${icon("chevron-down")}</div>${topic}</summary><hr><small>${icon("user-round")} ${teachers[subject]}</small><p>${description}</p></details>`,
-        )
-        .join("");
+      body =
+        searchBox("Lezioni") +
+        lessons
+          .map(
+            ([day, time, subject, topic, description]) =>
+              `<details class="card lesson"><summary><small>${day} ottobre 2024 · ${time}</small><div class="between"><b>${subject}</b>${icon("chevron-down")}</div>${topic}</summary><hr><small>${icon("user-round")} ${teachers[subject]}</small><p>${description}</p></details>`,
+          )
+          .join("");
       break;
     case "shop":
       title = "Shop";
@@ -304,7 +335,7 @@ function render() {
     case "bacheca":
       title = "Bacheca";
       parent = "registro";
-      body = board();
+      body = searchBox("Bacheca") + board();
       break;
     case "avviso":
       title = "Comunicazione";
@@ -327,7 +358,7 @@ function render() {
         (ev
           ? `<a class="card warning ${ev[0]}" href="#assenze"><div class="between"><b>${d === 30 ? "Ritardo" : d === 23 ? "Uscita" : "Assenza"}</b>${icon("circle-alert")}</div><small>${icon("pen-line")} ${ev[2] ? "Giustificato" : "Da giustificare"}</small><hr>${d === 30 ? "Ritardo Breve" : d === 23 ? "Uscita anticipata" : "Assenza giornaliera"}</a>`
           : "") +
-        `<div class="between"><h2>Compiti</h2><a class="small" href="#agenda">Vedi Tutti</a></div>${homework(d)}<div class="between"><h2>Valutazioni</h2><a class="small" href="#voti">Vedi Tutti</a></div><div class="carousel">${marks
+        `<div class="between"><h2>Compiti</h2><a class="small" href="#compiti">Vedi Tutti</a></div>${homework(d)}<div class="between"><h2>Valutazioni</h2><a class="small" href="#voti">Vedi Tutti</a></div><div class="carousel">${marks
           .filter((m) => m[2] <= d)
           .slice(0, 6)
           .map(
@@ -335,6 +366,7 @@ function render() {
               `<a class="card" href="#voto/${marks.indexOf(m)}">${badge(m)}<h3>${m[0].toUpperCase()}</h3><small>Scritto/Grafico<br>${m[2]}/10/24</small></a>`,
           )
           .join("")}</div>`;
+      body += todayExtra(d);
     }
   }
   $("header").innerHTML =
@@ -349,7 +381,7 @@ function render() {
     : nav
         .map(
           ([key, t, i]) =>
-            `<a href="#${key}" class="${section === key ? "active" : ""}">${icon(i)}${t}</a>`,
+            `<a href="#${key}" class="${section === key ? "active" : ""}" ${section === key ? 'aria-current="page"' : ""}>${icon(i)}${t}</a>`,
         )
         .join("");
   $("nav").hidden = !!parent;
@@ -375,7 +407,8 @@ document.addEventListener(
   "touchstart",
   (e) => {
     touchStart =
-      e.touches.length === 1 && !e.target.closest(".carousel,.tabs")
+      e.touches.length === 1 &&
+      !e.target.closest(".carousel,.tabs,.handle,input,select")
         ? e.touches[0]
         : null;
   },
