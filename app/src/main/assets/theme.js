@@ -26,7 +26,7 @@ function preferences() {
     )
     .join(
       "",
-    )}</div><hr><small>Con Sistema l’app segue il tema del dispositivo.</small></div><div class="card"><h3>ClasseViva+</h3>Versione 0.3.1 Beta<br><small>Demo indipendente · Dati di esempio</small></div>`;
+    )}</div><hr><small>Con Sistema l’app segue il tema del dispositivo.</small></div><div class="card"><h3>ClasseViva+</h3>Versione 0.3.2 Beta<br><small>Demo indipendente · Dati di esempio</small></div>`;
 }
 applyMode();
 preferred.addListener(applyMode);
@@ -47,13 +47,7 @@ if (
 )
   splash.remove();
 else {
-  const closeSplash = () => splash.remove();
-  splash.addEventListener("animationend", (e) => {
-    if (e.target === splash) closeSplash();
-  });
-  document.addEventListener("pointerdown", closeSplash, { once: true });
-  document.addEventListener("keydown", closeSplash, { once: true });
-  setTimeout(closeSplash, 3000);
+  playIntro(splash);
 }
 function sessionStorageSeen() {
   try {
