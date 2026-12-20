@@ -8,6 +8,11 @@ def adb(*args):
     return subprocess.check_output(["adb", *args], timeout=45)
 
 def screen(name):
+    focus = [line for line in adb("shell","dumpsys","window","windows").decode(errors="replace").splitlines() if "mCurrentFocus" in line or "mFocusedWindow" in line]
+    print("Focus", focus, flush=True)
+    if any("launcher" in line.lower() and "anr" in line.lower() for line in focus):
+        adb("shell", "am", "force-stop", "com.google.android.apps.nexuslauncher")
+        time.sleep(3)
     data = adb("exec-out", "screencap", "-p")
     Path("android-"+name+".png").write_bytes(data)
     print(name,len(data),flush=True)
@@ -27,6 +32,8 @@ def tap(x,y):
     time.sleep(3)
 
 try:
+    time.sleep(12)
+    adb("shell","am","force-stop","com.google.android.apps.nexuslauncher")
     adb("shell","am","start","-W","-n","it.classevivaplus.demo/.MainActivity")
     first = wait_for_content("oggi")
     width,height=struct.unpack(">II",first[16:24])
@@ -41,3 +48,4 @@ finally:
     logs=adb("logcat","-d","-t","2400").decode(errors="replace").splitlines()
     for line in [row for row in logs if any(x in row for x in ["chromium","AndroidRuntime","WebViewFactory","it.classevivaplus.demo/.MainActivity"])][-24:]:
         print(line[:380])
+
