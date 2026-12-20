@@ -1,0 +1,178 @@
+:root {
+  color-scheme: light;
+}
+:root[data-appearance="dark"] {
+  color-scheme: dark;
+  --bg: #222;
+  --surface: #353535;
+  --accent: #ff8585;
+}
+[data-appearance="dark"] body {
+  color: #fafafa;
+  background: #171717;
+}
+[data-appearance="dark"] nav,
+[data-appearance="dark"] .row,
+[data-appearance="dark"] .card:not(.overall):not(.warning),
+[data-appearance="dark"] select {
+  background: var(--surface);
+}
+[data-appearance="dark"] nav a,
+[data-appearance="dark"] .small,
+[data-appearance="dark"] small {
+  color: #d1d1d1;
+}
+[data-appearance="dark"] .overall small,
+[data-appearance="dark"] .warning small {
+  color: white;
+}
+[data-appearance="dark"] nav .active,
+[data-appearance="dark"] .arrow,
+[data-appearance="dark"] .category,
+[data-appearance="dark"] .lesson summary svg,
+[data-appearance="dark"] .status {
+  color: var(--accent);
+}
+[data-appearance="dark"] .ok {
+  color: #a7df75;
+}
+[data-appearance="dark"] .action.outline {
+  color: var(--accent);
+  background: transparent;
+}
+[data-appearance="dark"] .example,
+[data-appearance="dark"] .cart {
+  background: #494949;
+}
+[data-appearance="dark"] hr {
+  border-color: #ffffff30;
+}
+.choices {
+  display: flex;
+  justify-content: space-around;
+  gap: 6px;
+  padding: 12px 0;
+}
+.choices button {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  font-size: 13px;
+  width: 32%;
+}
+.phone {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 3px;
+  height: 110px;
+  width: 61px;
+  border: 1px solid #d1d1d1;
+  border-radius: 11px;
+  background: white;
+}
+.phone b {
+  color: #d00000;
+  font: italic 900 10px Arial;
+}
+.phone i {
+  width: 49px;
+  height: 13px;
+  background: #e8e8e8;
+  border-radius: 5px;
+}
+.phone.dark {
+  background: #222;
+}
+.phone.dark i {
+  background: #606060;
+}
+.phone.system {
+  background: linear-gradient(90deg, white 50%, #222 50%);
+}
+.phone.system i {
+  background: linear-gradient(90deg, #e8e8e8 50%, #6f6f6f 50%);
+}
+.radio {
+  height: 20px;
+  width: 20px;
+  border: 2px solid #999;
+  border-radius: 50%;
+}
+[aria-pressed="true"] .radio {
+  border-color: #cf1010;
+  background: #cf1010;
+  box-shadow: inset 0 0 0 3px white;
+}
+[aria-pressed="true"] {
+  font-weight: bold;
+}
+.splash {
+  position: fixed;
+  inset: 0;
+  max-width: 510px;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #b00000;
+  color: white;
+  z-index: 10;
+  pointer-events: none;
+  animation: intro 2.7s both;
+}
+.splash::before,
+.splash::after {
+  content: "";
+  position: absolute;
+  width: 185%;
+  height: 100%;
+  border-radius: 46%;
+  top: 55%;
+  background: #c00511;
+  animation: wave 2.7s ease-out both;
+}
+.splash::after {
+  top: 73%;
+  background: #990408;
+  animation-direction: reverse;
+}
+.splash b {
+  z-index: 1;
+  font: italic 1000 clamp(28px, 9vw, 44px) Arial;
+  letter-spacing: -2px;
+  animation: reveal 1.1s ease-out both;
+}
+@keyframes intro {
+  0%,
+  83% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes wave {
+  from {
+    transform: translateY(25%) rotate(-18deg);
+  }
+  to {
+    transform: translateY(-13%) rotate(18deg);
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash {
+    display: none;
+  }
+}

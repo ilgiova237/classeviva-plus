@@ -29,6 +29,7 @@ const { pathToFileURL } = require("node:url");
           .first()
           .click({ timeout: 2000 });
       };
+      await p.locator(".splash").waitFor({ state: "detached", timeout: 5000 });
       await check("oggi");
       const swipe = async (selector) => {
         await p.locator(selector).evaluate((el) => {
@@ -159,6 +160,34 @@ const { pathToFileURL } = require("node:url");
       await p.locator("[data-reset]").click();
       await open("assenze/0");
       assert.equal(await p.locator(".absence .ok").count(), 1);
+      await back("registro");
+      await open("menu");
+      await open("impostazioni");
+      await check("temi");
+      const mode = async (name) =>
+        p.locator("[data-mode=" + name + "]").click({ timeout: 2000 });
+      const appearance = async (value) =>
+        p
+          .locator("html[data-appearance=" + value + "]")
+          .waitFor({ timeout: 2000 });
+      await mode("dark");
+      await p.reload();
+      await appearance("dark");
+      await check("scuro");
+      await back("menu");
+      await open("registro");
+      await check("registro-scuro");
+      await open("oggi");
+      await check("oggi-scuro");
+      await open("menu");
+      await open("impostazioni");
+      await mode("light");
+      await appearance("light");
+      await p.emulateMedia({ colorScheme: "dark" });
+      await mode("system");
+      await appearance("dark");
+      await p.emulateMedia({ colorScheme: "light" });
+      await appearance("light");
       await p.close();
       console.log(width, "OK");
     }

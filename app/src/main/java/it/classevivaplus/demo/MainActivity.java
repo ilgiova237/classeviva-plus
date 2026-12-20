@@ -1,6 +1,7 @@
 package it.classevivaplus.demo;
 
 import android.app.Activity;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -9,6 +10,10 @@ import android.webkit.WebResourceRequest;
 public class MainActivity extends Activity {
     private WebView page;
     @Override public void onCreate(Bundle state) {
+        int mode = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        if (mode == Configuration.UI_MODE_NIGHT_YES) {
+            setTheme(android.R.style.Theme_Material_NoActionBar);
+        }
         super.onCreate(state);
         getWindow().setStatusBarColor(0xffbf0000);
         page = new WebView(this);
@@ -39,3 +44,4 @@ public class MainActivity extends Activity {
         else super.onBackPressed();
     }
 }
+

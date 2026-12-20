@@ -226,6 +226,7 @@ function render() {
       title = "Menu";
       body =
         card("profilo", "Profilo") +
+        card("impostazioni", "Impostazioni") +
         card("agenda", "Agenda") +
         card("bacheca", "Bacheca") +
         card("colloqui", "Colloqui") +
@@ -233,6 +234,12 @@ function render() {
         card("assenze", "Assenze & Libretto Web") +
         card("voti", "Valutazioni") +
         card("materiali", "Materiale didattico");
+      break;
+    case "impostazioni":
+      title = "Impostazioni";
+      parent = "menu";
+      section = "menu";
+      body = preferences();
       break;
     case "profilo":
       title = "Profilo";

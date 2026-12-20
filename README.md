@@ -33,3 +33,11 @@ Per verificare le interazioni in Chrome su tre larghezze con Node.js e Chrome in
 I test del browser non sostituiscono le prove dell’APK. Le licenze di Poppins e Lucide sono nella directory app/src/main/assets.
 
 
+
+## Aspetto
+
+In Menu → Impostazioni puoi selezionare Chiaro, Scuro o Sistema. La scelta resta sul dispositivo. L’introduzione può essere saltata con un tocco e rispetta la preferenza di movimento ridotto.
+
+<img src="docs/scuro.png" width="30%" alt="Temi"> <img src="docs/oggi-scuro.png" width="30%" alt="Oggi in modalità scura"> <img src="docs/registro-scuro.png" width="30%" alt="Registro in modalità scura">
+
+Il pacchetto base Android 5.13.2 (7402) indica tre anteprime di tema e animazioni di avvio da 81 fotogrammi a 30 fps. Il progetto ricrea questi riferimenti in CSS con grafica propria. L’interfaccia originale usa Flutter. Le schermate di questa demo WebView rimangono approssimative.
