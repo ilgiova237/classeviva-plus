@@ -121,31 +121,102 @@
   pointer-events: none;
   animation: intro 2.7s both;
 }
-.splash::before,
+
+/* 30 fps. Wave entrances start on frames 0,1,2,3,4,4. */
+.splash {
+  background: var(--bg);
+  isolation: isolate;
+}
+.splash i {
+  position: absolute;
+  inset: -15% -45%;
+  border-radius: 45% 50% 0 0;
+  background: #df0917;
+  animation:
+    rise 900ms cubic-bezier(0.27, 0, 0.2, 1) var(--delay, 0ms) both,
+    appear 133ms linear var(--delay, 0ms) both;
+}
+.splash i:nth-child(2) {
+  --delay: 33ms;
+  --lift: 52vh;
+  background: #bf0000;
+}
+.splash i:nth-child(3) {
+  --delay: 67ms;
+  --lift: 70vh;
+  background: #ee1327;
+}
+.splash i:nth-child(4) {
+  --delay: 100ms;
+  --lift: 88vh;
+  background: #b8000a;
+}
+.splash i:nth-child(5) {
+  --delay: 133ms;
+  --lift: 106vh;
+  background: #df0010;
+}
+.splash i:nth-child(6) {
+  --delay: 133ms;
+  --lift: 124vh;
+  background: #b70000;
+}
+.splash i:nth-child(even) {
+  border-radius: 50% 38% 0 0;
+}
 .splash::after {
   content: "";
   position: absolute;
-  width: 185%;
-  height: 100%;
-  border-radius: 46%;
-  top: 55%;
-  background: #c00511;
-  animation: wave 2.7s ease-out both;
+  inset: 0;
+  background: #bf0000;
+  animation: solid 867ms ease 300ms both;
 }
-.splash::after {
-  top: 73%;
-  background: #990408;
-  animation-direction: reverse;
+[data-appearance="dark"] .splash::after {
+  background: #19191c;
 }
 .splash b {
   z-index: 1;
   font: italic 1000 clamp(28px, 9vw, 44px) Arial;
   letter-spacing: -2px;
-  animation: reveal 1.1s ease-out both;
+  animation: reveal 600ms cubic-bezier(0.2, 0, 0.2, 1) 1300ms both;
+}
+@keyframes rise {
+  from {
+    transform: translateY(var(--lift, 35vh));
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.8;
+  }
+}
+@keyframes solid {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(1.25vh) scale(0.93);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 @keyframes intro {
   0%,
-  83% {
+  91% {
     opacity: 1;
   }
   100% {
@@ -153,22 +224,23 @@
     visibility: hidden;
   }
 }
-@keyframes wave {
-  from {
-    transform: translateY(25%) rotate(-18deg);
+@media (prefers-reduced-motion: no-preference) {
+  .card[href],
+  .row[href],
+  .action,
+  .days button,
+  nav a {
+    transition: transform 150ms ease-out;
   }
-  to {
-    transform: translateY(-13%) rotate(18deg);
+  .card[href]:active,
+  .row[href]:active,
+  .action:active,
+  .days button:active,
+  nav a:active {
+    transform: scale(0.97);
   }
-}
-@keyframes reveal {
-  from {
-    opacity: 0;
-    transform: scale(0.88);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
+  body {
+    overflow-x: clip;
   }
 }
 @media (prefers-reduced-motion: reduce) {
