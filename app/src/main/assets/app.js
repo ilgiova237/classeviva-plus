@@ -133,242 +133,263 @@ function render() {
     tabs = [],
     section = "registro",
     custom = "";
-  switch (page) {
-    case "registro":
-      title = `Registro<a class="customize" aria-label="Personalizza il registro" href="#personalizza">${icon("pen-line")}</a>`;
-      body = registry(
-        `<article class="card"><a href="#voti/materie" class="flex" style="justify-content:space-around">${ring(marks, "<small>Media</small>")}<div class="center" style="width:46%"><div class="pill">${avg(marks)}</div><small>1° Quadrimestre</small><div class="pill muted">0</div><small>2° Quadrimestre</small></div></a><hr><a href="#voti"><h3>Valutazioni ${arrow}</h3></a><div class="grid last-grades">${marks
-          .slice(0, 4)
-          .map(
-            (m, i) =>
-              `<a class="flex" href="#voto/${i}">${badge(m, true)}<b style="font-size:11px">${m[0].toUpperCase()}</b></a>`,
+  const other = otherScreen(page, id);
+  if (other) {
+    ({ title, body, parent, tabs } = other);
+  } else
+    switch (page) {
+      case "registro":
+        title = `Registro<a class="customize" aria-label="Personalizza il registro" href="#personalizza">${icon("pen-line")}</a>`;
+        body = registry(
+          `<article class="card"><a href="#voti/materie" class="flex" style="justify-content:space-around">${ring(marks, "<small>Media</small>")}<div class="center" style="width:46%"><div class="pill">${avg(marks)}</div><small>1° Quadrimestre</small><div class="pill muted">0</div><small>2° Quadrimestre</small></div></a><hr><a href="#voti"><h3>Valutazioni ${arrow}</h3></a><div class="grid last-grades">${marks
+            .slice(0, 4)
+            .map(
+              (m, i) =>
+                `<a class="flex" href="#voto/${i}">${badge(m, true)}<b style="font-size:11px">${m[0].toUpperCase()}</b></a>`,
+            )
+            .join("")}</div></article>`,
+          `<a href="#assenze" class="card"><h3>Assenze ${arrow}</h3><div class="grid totals">${Object.keys(
+            types,
           )
-          .join("")}</div></article>`,
-        `<a href="#assenze" class="card"><h3>Assenze ${arrow}</h3><div class="grid totals">${Object.keys(
-          types,
-        )
-          .map((t) => {
-            const es = events.filter((e) => e[0] === t);
-            return `<div class="flex"><span class="badge mini event ${t}">${es.length}</span><div><b>${types[t]}</b><br><small>${es.filter((e) => !e[2]).length} da giustificare</small></div></div>`;
-          })
-          .join("")}</div></a>`,
-        `<div class="grid">${card("colloqui", "Colloqui")}${card("agenda", "Agenda")}${card("bacheca", "Bacheca")}${card("lezioni", "Lezioni")}${card("note", "Note")}${card("compiti", "Compiti")}</div>`,
-      );
-      break;
-    case "personalizza":
-      title = "Personalizza il registro";
-      parent = "registro";
-      body = configure();
-      break;
-    case "compiti":
-      title = "Compiti";
-      parent = "didattica";
-      tabs = [
-        ["0", "Tutti"],
-        ["todo", "Da svolgere"],
-        ["done", "Svolti"],
-      ];
-      body = taskList(id);
-      break;
-    case "note":
-      title = "Note";
-      parent = "registro";
-      tabs = [
-        ["0", "Annotazioni"],
-        ["disciplinari", "Note disciplinari"],
-      ];
-      body = noteView(id);
-      break;
-    case "voti":
-      title = "Valutazioni";
-      parent = "registro";
-      tabs = [
-        ["0", "Ultime valutazioni"],
-        ["materie", "Materie"],
-        ["1", "1° Quadrimestre"],
-        ["2", "2° Quadrimestre"],
-      ];
-      body =
-        id === "materie"
-          ? `<div class="card overall"><div class="between"><div><h3>Media voti generale</h3>${count(marks)}</div>${ring(marks)}</div><hr><div class="grid">${[marks, []].map((ms, i) => `<a href="#voti/${i + 1}">${i + 1}° Quadrimestre<br><small>${count(ms)}</small><div class="pill">${avg(ms)}</div></a>`).join("")}</div></div><div class="grid subjects">${subjects
-              .map((s, i) => {
-                const ms = marks.filter((m) => m[0] === s);
-                return `<a class="card" href="#materia/${i}"><div class="between"><b>${s}</b>${arrow}</div><small>${count(ms)}</small>${ring(ms)}</a>`;
-              })
-              .join("")}</div>`
-          : id === "2"
-            ? "<p>Nessuna valutazione</p>"
-            : marks.map(gradeRow).join("");
-      break;
-    case "materia":
-      title = subjects[id] || "Materia";
-      parent = "voti/materie";
-      body = marks
-        .filter((m) => m[0] === title)
-        .map(gradeRow)
-        .join("");
-      break;
-    case "voto": {
-      const m = marks[id] || marks[0];
-      title = "Dettaglio valutazione";
-      parent = "voti";
-      body = `<article class="card">${badge(m)}<h2>${m[0]}</h2>${m[2]} ottobre 2024 · Scritto/Grafico<hr>${m[3]}</article>`;
-      break;
-    }
-    case "assenze":
-      title = "Assenze & Libretto Web";
-      parent = "registro";
-      tabs = [
-        ["0", "Assenze"],
-        ["stat", "Statistiche"],
-        ["libretto", "Libretto Web"],
-      ];
-      body =
-        id === "stat"
-          ? Object.keys(types)
-              .map(
-                (t) =>
-                  `<div class="card between">${types[t]}<b>${events.filter((e) => e[0] === t).length}</b></div>`,
-              )
-              .join("")
-          : id === "libretto"
-            ? booklet()
-            : [false, true]
-                .map(
-                  (ok) =>
-                    `<h2>${ok ? "Giustificata" : "Da Giustificare"}</h2>` +
-                    events
-                      .filter((e) => !!e[2] === ok)
-                      .map(
-                        ([t, d]) =>
-                          `<div class="row absence">${eventBadge(t)}<div>${d} ottobre 2024${t === "R" ? "<br><small>Ritardo Breve</small>" : ""}</div><span class="status ${ok ? "ok" : ""}">${ok ? "Giustificato" : "Non Giustificato"} ${icon(ok ? "check" : "circle-alert")}</span></div>`,
-                      )
-                      .join(""),
-                )
-                .join("");
-      break;
-    case "menu":
-      section = "menu";
-      title = "Menu";
-      body =
-        card("profilo", "Profilo") +
-        card("note", "Note e annotazioni") +
-        card("compiti", "Compiti") +
-        card("impostazioni", "Impostazioni") +
-        card("agenda", "Agenda") +
-        card("bacheca", "Bacheca") +
-        card("colloqui", "Colloqui") +
-        card("lezioni", "Lezioni") +
-        card("assenze", "Assenze & Libretto Web") +
-        card("voti", "Valutazioni") +
-        card("materiali", "Materiale didattico");
-      break;
-    case "impostazioni":
-      title = "Impostazioni";
-      parent = "menu";
-      section = "menu";
-      body = preferences();
-      break;
-    case "profilo":
-      title = "Profilo";
-      section = "menu";
-      parent = "menu";
-      body =
-        '<div class="card">Andrea Leone · 3A<hr>ClasseViva+ · Demo indipendente con dati inventati.</div>';
-      break;
-    case "agenda":
-      title = "Agenda";
-      parent = "registro";
-      tabs = [
-        ["0", "Tutto"],
-        ["Compiti", "Compiti"],
-        ["Verifica", "Verifiche"],
-        ["Evento", "Eventi"],
-      ];
-      body = searchBox("Agenda") + agendaView(id);
-      break;
-    case "didattica":
-      title = "Didattica";
-      section = page;
-      body =
-        card("compiti", "Compiti") +
-        card("agenda", "Agenda") +
-        card("lezioni", "Lezioni") +
-        card("materiali", "Materiale didattico");
-      break;
-    case "materiali":
-      title = "Materiale didattico";
-      parent = "didattica";
-      body = materialView();
-      break;
-    case "lezioni":
-      title = "Lezioni";
-      parent = "didattica";
-      body =
-        searchBox("Lezioni") +
-        lessons
-          .map(
-            ([day, time, subject, topic, description]) =>
-              `<details class="card lesson"><summary><small>${day} ottobre 2024 · ${time}</small><div class="between"><b>${subject}</b>${icon("chevron-down")}</div>${topic}</summary><hr><small>${icon("user-round")} ${teachers[subject]}</small><p>${description}</p></details>`,
-          )
+            .map((t) => {
+              const es = events.filter((e) => e[0] === t);
+              return `<div class="flex"><span class="badge mini event ${t}">${es.length}</span><div><b>${types[t]}</b><br><small>${es.filter((e) => !e[2]).length} da giustificare</small></div></div>`;
+            })
+            .join("")}</div></a>`,
+          `<div class="grid">${card("colloqui", "Colloqui")}${card("agenda", "Agenda")}${card("bacheca", "Bacheca")}${card("lezioni", "Lezioni")}${card("note", "Note")}${card("compiti", "Compiti")}</div>`,
+        );
+        break;
+      case "personalizza":
+        title = "Personalizza il registro";
+        parent = "registro";
+        body = configure();
+        break;
+      case "compiti":
+        title = "Compiti";
+        parent = "didattica";
+        tabs = [
+          ["0", "Tutti"],
+          ["todo", "Da svolgere"],
+          ["done", "Svolti"],
+        ];
+        body = taskList(id);
+        break;
+      case "note":
+        title = "Note";
+        parent = "registro";
+        tabs = [
+          ["0", "Annotazioni"],
+          ["disciplinari", "Note disciplinari"],
+        ];
+        body = noteView(id);
+        break;
+      case "voti":
+        title = "Valutazioni";
+        parent = "registro";
+        tabs = [
+          ["0", "Ultime valutazioni"],
+          ["materie", "Materie"],
+          ["1", "1° Quadrimestre"],
+          ["2", "2° Quadrimestre"],
+        ];
+        body =
+          id === "materie"
+            ? `<div class="card overall"><div class="between"><div><h3>Media voti generale</h3>${count(marks)}</div>${ring(marks)}</div><hr><div class="grid">${[marks, []].map((ms, i) => `<a href="#voti/${i + 1}">${i + 1}° Quadrimestre<br><small>${count(ms)}</small><div class="pill">${avg(ms)}</div></a>`).join("")}</div></div><div class="grid subjects">${subjects
+                .map((s, i) => {
+                  const ms = marks.filter((m) => m[0] === s);
+                  return `<a class="card" href="#materia/${i}"><div class="between"><b>${s}</b>${arrow}</div><small>${count(ms)}</small>${ring(ms)}</a>`;
+                })
+                .join("")}</div>`
+            : id === "2"
+              ? "<p>Nessuna valutazione</p>"
+              : marks.map(gradeRow).join("");
+        body += entry("medie", "Media e medie periodali", "chart-column");
+        break;
+      case "materia":
+        title = subjects[id] || "Materia";
+        parent = "voti/materie";
+        body = marks
+          .filter((m) => m[0] === title)
+          .map(gradeRow)
           .join("");
-      break;
-    case "shop":
-      title = "Shop";
-      section = page;
-      tabs = [
-        ["0", "Obbligatori"],
-        ["uso", "Già in uso"],
-        ["carrello", "Carrello"],
-      ];
-      body = shop(id);
-      break;
-    case "colloqui":
-      title = "Colloqui";
-      parent = "registro";
-      tabs = [
-        ["0", "Prenota"],
-        ["prenotati", "Colloqui prenotati"],
-      ];
-      body = appointments(id === "prenotati");
-      break;
-    case "bacheca":
-      title = "Bacheca";
-      parent = "registro";
-      body = searchBox("Bacheca") + board();
-      break;
-    case "avviso":
-      title = "Comunicazione";
-      parent = "bacheca";
-      body = notice(id);
-      break;
-    default: {
-      section = "oggi";
-      const selected =
-        Number.isInteger(+id) && +id >= 1 && +id <= 365 ? +id : 30;
-      const date = new Date(2024, 9, selected);
-      const days = Array.from(
-        { length: 7 },
-        (_, i) => selected - date.getDay() + i,
-      );
-      const d = selected;
-      custom = `<div class="between"><div><div class="logo">CLASSEVIVA+</div><div class="month">${date.toLocaleDateString("it-IT", { month: "long", year: "numeric" })} · Demo</div></div><div class="flex"><a href="#registro" aria-label="Registro">${icon("book-user")}</a><a href="#agenda" aria-label="Agenda">${icon("calendar-days")}</a><a href="#profilo" aria-label="Profilo"><span class="avatar">AL</span></a></div></div><div class="days">${days.map((n, i) => `<button data-day="${n}" ${n < 1 || n > 365 ? "disabled" : ""} class="${n === d ? "active" : ""}">${["dom", "lun", "mar", "mer", "gio", "ven", "sab"][i]}<b>${new Date(2024, 9, n).getDate()}</b></button>`).join("")}</div>`;
-      const ev = events.find((e) => e[1] === d);
-      body =
-        (ev
-          ? `<a class="card warning ${ev[0]}" href="#assenze"><div class="between"><b>${d === 30 ? "Ritardo" : d === 23 ? "Uscita" : "Assenza"}</b>${icon("circle-alert")}</div><small>${icon("pen-line")} ${ev[2] ? "Giustificato" : "Da giustificare"}</small><hr>${d === 30 ? "Ritardo Breve" : d === 23 ? "Uscita anticipata" : "Assenza giornaliera"}</a>`
-          : "") +
-        `<div class="between"><h2>Compiti</h2><a class="small" href="#compiti">Vedi Tutti</a></div>${homework(d)}<div class="between"><h2>Valutazioni</h2><a class="small" href="#voti">Vedi Tutti</a></div><div class="carousel">${marks
-          .filter((m) => m[2] <= d)
-          .slice(0, 6)
-          .map(
-            (m) =>
-              `<a class="card" href="#voto/${marks.indexOf(m)}">${badge(m)}<h3>${m[0].toUpperCase()}</h3><small>Scritto/Grafico<br>${m[2]}/10/24</small></a>`,
-          )
-          .join("")}</div>`;
-      body += todayExtra(d);
+        break;
+      case "voto": {
+        const m = marks[id] || marks[0];
+        title = "Dettaglio valutazione";
+        parent = "voti";
+        body = `<article class="card">${badge(m)}<h2>${m[0]}</h2>${m[2]} ottobre 2024 · Scritto/Grafico<hr>${m[3]}</article>`;
+        break;
+      }
+      case "assenze":
+        title = "Assenze & Libretto Web";
+        parent = "registro";
+        tabs = [
+          ["0", "Assenze"],
+          ["stat", "Statistiche"],
+          ["libretto", "Libretto Web"],
+        ];
+        body =
+          id === "stat"
+            ? absenceStats()
+            : id === "libretto"
+              ? booklet()
+              : [false, true]
+                  .map(
+                    (ok) =>
+                      `<h2>${ok ? "Giustificata" : "Da Giustificare"}</h2>` +
+                      events
+                        .filter((e) => !!e[2] === ok)
+                        .map(
+                          ([t, d]) =>
+                            `<div class="row absence">${eventBadge(t)}<div>${d} ottobre 2024${t === "R" ? "<br><small>Ritardo Breve</small>" : ""}</div><span class="status ${ok ? "ok" : ""}">${ok ? "Giustificato" : "Non Giustificato"} ${icon(ok ? "check" : "circle-alert")}</span></div>`,
+                        )
+                        .join(""),
+                  )
+                  .join("");
+        break;
+      case "menu":
+        section = "menu";
+        title = "Menu";
+        body = menuPage();
+        break;
+      case "impostazioni":
+        title = "Impostazioni";
+        parent = "menu";
+        section = "menu";
+        body = preferences() + preferencesLinks();
+        break;
+      case "profilo":
+        title = "Profilo";
+        section = "menu";
+        parent = "menu";
+        body = profile();
+        break;
+      case "agenda":
+        title = "Agenda";
+        parent = "registro";
+        tabs = [
+          ["0", "Tutto"],
+          ["Compiti", "Compiti"],
+          ["Verifica", "Verifiche"],
+          ["Evento", "Eventi"],
+        ];
+        body = searchBox("Agenda") + agendaView(id);
+        break;
+      case "didattica":
+        title = "Didattica";
+        section = page;
+        body =
+          card("compiti", "Compiti") +
+          card("agenda", "Agenda") +
+          card("lezioni", "Lezioni") +
+          card("materiali", "Materiale didattico");
+        break;
+      case "materiali":
+        title = "Materiale didattico";
+        parent = "didattica";
+        tabs = [
+          ["0", "Materiali"],
+          ["cartelle", "Cartelle"],
+        ];
+        body = id === "cartelle" ? folderView() : materialView();
+        break;
+      case "lezioni":
+        title = "Lezioni";
+        parent = "didattica";
+        body =
+          searchBox("Lezioni") +
+          lessons
+            .map(
+              ([day, time, subject, topic, description]) =>
+                `<details class="card lesson"><summary><small>${day} ottobre 2024 · ${time}</small><div class="between"><b>${subject}</b>${icon("chevron-down")}</div>${topic}</summary><hr><small>${icon("user-round")} ${teachers[subject]}</small><p>${description}</p></details>`,
+            )
+            .join("");
+        break;
+      case "shop":
+        title = "Shop";
+        section = page;
+        tabs = [
+          ["0", "Obbligatori"],
+          ["uso", "Già in uso"],
+          ["carrello", "Carrello"],
+        ];
+        body = shop(id);
+        break;
+      case "colloqui":
+        title = "Colloqui";
+        parent = "registro";
+        tabs = [
+          ["0", "Prenota"],
+          ["prenotati", "Colloqui prenotati"],
+        ];
+        tabs.push(["generali", "Generali"]);
+        body =
+          id === "generali" ? schoolWide() : appointments(id === "prenotati");
+        if (id === "prenotati" && demo.get("overall")) {
+          body =
+            body.replace(
+              '<div class="card">Nessun colloquio prenotato</div>',
+              "",
+            ) + schoolWide();
+        }
+        break;
+      case "bacheca":
+        title = "Bacheca";
+        parent = "registro";
+        tabs = [
+          ["0", "Scuola"],
+          ["ministero", "Ministeriale"],
+          ["evoluta", "Evoluta"],
+        ];
+        body =
+          searchBox("Bacheca") +
+          (id === "ministero"
+            ? schoolBoard(0)
+            : id === "evoluta"
+              ? schoolBoard(1)
+              : board());
+        break;
+      case "avviso":
+        title = "Comunicazione";
+        parent = "bacheca";
+        body =
+          notice(id) +
+          (id === "42"
+            ? entry(
+                "allegato/42",
+                "Programma della visita",
+                "file-text",
+                "Allegato",
+              )
+            : "");
+        break;
+      default: {
+        section = "oggi";
+        const selected =
+          Number.isInteger(+id) && +id >= 1 && +id <= 365 ? +id : 30;
+        const date = new Date(2024, 9, selected);
+        const days = Array.from(
+          { length: 7 },
+          (_, i) => selected - date.getDay() + i,
+        );
+        const d = selected;
+        custom = `<div class="between"><div><div class="logo">CLASSEVIVA+</div><div class="month">${date.toLocaleDateString("it-IT", { month: "long", year: "numeric" })} · Demo</div></div><div class="flex"><a href="#registro" aria-label="Registro">${icon("book-user")}</a><a href="#agenda" aria-label="Agenda">${icon("calendar-days")}</a><a href="#profilo" aria-label="Profilo"><span class="avatar">AL</span></a></div></div><div class="days">${days.map((n, i) => `<button data-day="${n}" ${n < 1 || n > 365 ? "disabled" : ""} class="${n === d ? "active" : ""}">${["dom", "lun", "mar", "mer", "gio", "ven", "sab"][i]}<b>${new Date(2024, 9, n).getDate()}</b></button>`).join("")}</div>`;
+        const ev = events.find((e) => e[1] === d);
+        body =
+          (ev
+            ? `<a class="card warning ${ev[0]}" href="#assenze"><div class="between"><b>${d === 30 ? "Ritardo" : d === 23 ? "Uscita" : "Assenza"}</b>${icon("circle-alert")}</div><small>${icon("pen-line")} ${ev[2] ? "Giustificato" : "Da giustificare"}</small><hr>${d === 30 ? "Ritardo Breve" : d === 23 ? "Uscita anticipata" : "Assenza giornaliera"}</a>`
+            : "") +
+          `<div class="between"><h2>Compiti</h2><a class="small" href="#compiti">Vedi Tutti</a></div>${homework(d)}<div class="between"><h2>Valutazioni</h2><a class="small" href="#voti">Vedi Tutti</a></div><div class="carousel">${marks
+            .filter((m) => m[2] <= d)
+            .slice(0, 6)
+            .map(
+              (m) =>
+                `<a class="card" href="#voto/${marks.indexOf(m)}">${badge(m)}<h3>${m[0].toUpperCase()}</h3><small>Scritto/Grafico<br>${m[2]}/10/24</small></a>`,
+            )
+            .join("")}</div>`;
+        body += todayExtra(d);
+      }
     }
-  }
   $("header").innerHTML =
     custom ||
     `<div class="title">${parent ? `<a href="#${parent}" aria-label="Indietro">${icon("chevron-left")}</a>` : ""}${title}</div>` +

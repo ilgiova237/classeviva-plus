@@ -1,0 +1,265 @@
+.identity.card,
+.quick,
+.service,
+.meal-week,
+.meal-week a,
+.pref,
+.month-grid,
+.score {
+  display: flex;
+  align-items: center;
+}
+.identity.card {
+  gap: 14px;
+}
+.initials,
+.glyph {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+.initials {
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  background: var(--red);
+  color: white;
+  font-weight: 600;
+}
+.glyph {
+  background: #d000000d;
+  color: var(--red);
+  border-radius: 12px;
+  width: 36px;
+  height: 36px;
+}
+.service {
+  font-size: 14px;
+  min-height: 62px;
+  padding: 12px 14px;
+  gap: 12px;
+}
+.service > svg,
+.identity > svg {
+  color: #999;
+  width: 17px;
+}
+.service b {
+  overflow-wrap: anywhere;
+}
+.list {
+  border-radius: 19px;
+  overflow: hidden;
+}
+.list .service {
+  border-radius: 0;
+  margin: 0;
+}
+.list .service + .service {
+  border-top: 1px solid #8882;
+}
+.quick {
+  gap: 6px;
+  align-items: stretch;
+}
+.quick a {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-width: 0;
+  background: white;
+  min-height: 74px;
+  padding: 12px 2px;
+  gap: 7px;
+  border-radius: 16px;
+  font-size: clamp(9px, 2.7vw, 12px);
+  font-weight: 600;
+}
+.quick svg {
+  color: var(--red);
+}
+.launch {
+  display: block;
+  text-align: center;
+}
+.pref {
+  border-bottom: 1px solid #8882;
+  gap: 12px;
+  min-height: 54px;
+}
+.pref:last-child {
+  border: 0;
+}
+.meal-week {
+  justify-content: space-evenly;
+  gap: 3px;
+  margin: 15px 0;
+}
+.meal-week a {
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+  gap: 4px;
+  padding: 7px 2px;
+  background: #8881;
+  border-radius: 18px;
+}
+.meal-week .chosen {
+  color: white;
+  background: var(--red);
+}
+.meal-week .chosen small {
+  color: white;
+}
+.meal-week i {
+  height: 7px;
+  width: 7px;
+  border-radius: 50%;
+}
+.meal-week i.booked {
+  background: #8acb33;
+  box-shadow: 0 0 0 1px white;
+}
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  justify-items: center;
+  gap: 8px 0;
+  margin-top: 18px;
+  font-size: 13px;
+}
+.month-grid > * {
+  display: grid;
+  place-items: center;
+  height: 32px;
+  width: 32px;
+  border-radius: 50%;
+}
+.month-grid .event {
+  color: white;
+}
+.month-grid .U {
+  background: #a07800;
+}
+.score {
+  gap: 10px;
+  padding: 12px 0;
+  font-size: 13px;
+}
+.score > span:first-child {
+  width: 34%;
+}
+.track {
+  flex: 1;
+  background: #8883;
+  height: 9px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.track i {
+  display: block;
+  height: 100%;
+  background: #79a807;
+  border-radius: inherit;
+}
+.score b {
+  min-width: 30px;
+  text-align: right;
+}
+.amount {
+  font-size: 28px;
+  display: block;
+  margin: 10px 0;
+}
+.demo-header {
+  text-align: center;
+  padding: 20px 0;
+}
+.demo-header b {
+  font: italic 1000 29px Arial;
+  letter-spacing: -1.6px;
+  color: var(--red);
+}
+.demo-pass {
+  border-top: 6px solid var(--red);
+}
+.stripes {
+  margin: 28px auto;
+  max-width: 245px;
+  background: repeating-linear-gradient(90deg, #111 0 3px, #fff 3px 6px);
+  display: grid;
+  place-items: center;
+  height: 94px;
+}
+.stripes b {
+  background: white;
+  color: var(--red);
+  padding: 4px 14px;
+  letter-spacing: 5px;
+}
+.stripes.full {
+  height: 36vh;
+  max-width: 100%;
+}
+.scan {
+  margin: 18px auto;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  max-width: 240px;
+  background: #222;
+  border-radius: 22px;
+}
+.scan svg {
+  color: #eee;
+  width: 76%;
+  height: auto;
+  stroke-width: 0.4;
+}
+[data-appearance="dark"] .glyph,
+[data-appearance="dark"] .quick svg,
+[data-appearance="dark"] .demo-header b {
+  color: var(--accent);
+}
+[data-appearance="dark"] .quick a {
+  background: var(--surface);
+}
+[data-appearance="dark"] .glyph {
+  background: #ff85851a;
+}
+@media (max-width: 365px) {
+  .service {
+    font-size: 13px;
+  }
+  .quick {
+    gap: 4px;
+  }
+  .quick a {
+    font-size: 9px;
+  }
+  .title {
+    font-size: 17px;
+  }
+  .month-grid > * {
+    width: 28px;
+    height: 28px;
+  }
+}
+.month-grid .available {
+  color: var(--red);
+  background: #ffdede;
+  font-weight: bold;
+}
+.month-grid .taken {
+  color: #295e1e;
+  background: #d3edc5;
+}
+.track.low-score i {
+  background: #c00000;
+}
+#answer select {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  font-size: 13px;
+}

@@ -61,8 +61,14 @@ try:
     adb("shell","input","keyevent","4")
     after=wait_for_content("indietro")
     assert len({first,registry,edit})==3 and after!=edit
+    tap(.86,.91)
+    menu=wait_for_content("menu")
+    tap(.15,.255)
+    meal=wait_for_content("mensa")
+    assert menu!=meal and menu!=after
 finally:
     logs=adb("logcat","-d","-t","2400").decode(errors="replace").splitlines()
     for line in [row for row in logs if any(x in row for x in ["chromium","AndroidRuntime","WebViewFactory","it.classevivaplus.demo/.MainActivity"])][-24:]:
         print(line[:380])
+
 

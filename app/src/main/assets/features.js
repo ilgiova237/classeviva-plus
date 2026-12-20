@@ -24,6 +24,8 @@ function registry(grades, absence, shortcuts) {
       .filter((h, j) => demo.get(`slot${i}-${j}`))
       .map((h) => `<p>${subject} · ${day} · ${h}</p>`),
   );
+  if (demo.get("overall"))
+    appointments.push("<p>Colloquio generale · 8 novembre · 15:00</p>");
   const content = {
     grades,
     absence,
@@ -83,7 +85,7 @@ function taskList(id) {
   const days = Object.keys(tasks).filter(
     (d) => id === "0" || demo.get("task" + d) === (id === "done"),
   );
-  return `<label class="between taskpick">Materia<select id="pick"><option value="">Tutte</option>${[...new Set(Object.values(tasks).map((t) => t[0]))].map((s) => `<option>${s}</option>`).join("")}</select></label>${days.map((d) => `<section data-subject="${tasks[d][0]}"><h2>${d} ottobre</h2>${homework(d)}</section>`).join("")}<p class="no-tasks" ${days.length ? "hidden" : ""}>Nessun compito da mostrare</p>`;
+  return `<label class="between taskpick">Materia<select id="pick"><option value="">Tutte</option>${[...new Set(Object.values(tasks).map((t) => t[0]))].map((s) => `<option>${s}</option>`).join("")}</select></label>${days.map((d) => `<section data-subject="${tasks[d][0]}"><a class="between" href="#consegna/${d}"><h2>${d} ottobre</h2><small>Dettaglio ${icon("chevron-right")}</small></a>${homework(d)}</section>`).join("")}<p class="no-tasks" ${days.length ? "hidden" : ""}>Nessun compito da mostrare</p>`;
 }
 function filterSubjects() {
   const picker = $("#pick");

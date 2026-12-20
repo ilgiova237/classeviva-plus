@@ -4,6 +4,18 @@ Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La
 
 <img src="docs/oggi.png" width="30%" alt="Oggi"> <img src="docs/registro.png" width="30%" alt="Registro"> <img src="docs/materie.png" width="30%" alt="Materie">
 
+## Beta 0.2.0
+
+<img src="docs/menu.png" width="30%" alt="Menu"> <img src="docs/mensa.png" width="30%" alt="Mensa"> <img src="docs/pagamenti.png" width="30%" alt="Pagamenti">
+
+- **Servizi**. Il Menu raccoglie mensa, pagamenti, scrutini, documenti, progettazione didattica, badge e contenuti Extra. Per la mensa di prova sono disponibili alcuni giorni tra ottobre e novembre 2024.
+- **Didattica e registro**. Apri il dettaglio del compito dalla data, consulta le cartelle, le medie per materia e il calendario delle assenze.
+- **Comunicazioni**. La Bacheca include le sezioni Scuola, Ministeriale ed Evoluta. Prova gli allegati, le risposte predefinite e i colloqui generali.
+- **Profilo**. Le schermate di accesso mostrano profili e contatti fittizi. Non inserire dati reali. I promemoria e le scelte di notifica sono locali. Non vengono inviati messaggi.
+- **Limiti**. La demo non contatta il registro, non apre la fotocamera e non produce badge validi, pagamenti o firme reali. La disposizione dei comandi e le funzioni abilitate per ciascuna scuola richiedono ancora un confronto diretto con l’app.
+
+La [tabella di copertura](docs/copertura.md) elenca i 73 riferimenti di pagina individuati tra i 257 riferimenti statici. Alcuni condividono la stessa destinazione nella demo. I nomi delle classi non bastano a ricostruire gli stati o le schermate originali. Per ripetere i controlli locali aggiuntivi usa `node tests/services.cjs` dalla radice dopo aver installato Playwright Core.
+
 ## Prova
 
 Dal telefono accedi a GitHub e apri [Releases](https://github.com/ilgiova237/classeviva-plus/releases). In Assets scarica il file APK firmato per Android 8 o successivo. La vecchia demo di debug usa una firma diversa e va rimossa prima di installare la prima beta. Le build automatiche di Actions producono file non firmati destinati allo sviluppo.
@@ -12,7 +24,7 @@ In Oggi scorri orizzontalmente sui giorni per cambiare settimana, sul contenuto 
 
 Per vedere l’interfaccia da PC apri direttamente [index.html](app/src/main/assets/index.html) dalla copia locale. In Oggi cambia giorno e apri un compito. In Registro scegli Valutazioni, poi Materie e una singola materia. Per vedere gli eventi giornalieri torna al Registro e apri Assenze.
 
-## Novità nella 0.1.0
+## Registro e compiti
 
 <img src="docs/personalizza.png" width="30%" alt="Personalizzazione del registro"> <img src="docs/compiti.png" width="30%" alt="Filtro dei compiti"> <img src="docs/cerca.png" width="30%" alt="Ricerca in Agenda">
 
@@ -53,4 +65,5 @@ In Menu → Impostazioni puoi selezionare Chiaro, Scuro o Sistema. La scelta res
 <img src="docs/scuro.png" width="30%" alt="Temi"> <img src="docs/oggi-scuro.png" width="30%" alt="Oggi in modalità scura"> <img src="docs/registro-scuro.png" width="30%" alt="Registro in modalità scura">
 
 Il pacchetto base Android 5.13.2 (7402) indica tre anteprime di tema e animazioni di avvio da 81 fotogrammi a 30 fps. Il progetto ricrea questi riferimenti in CSS con grafica propria. L’interfaccia originale usa Flutter. Le schermate di questa demo WebView rimangono approssimative.
+
 
