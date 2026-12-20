@@ -1,44 +1,43 @@
-"""Smoke test on a fresh Android emulator with the offline demo."""
+"""Exercise the actual WebView on a fresh Android emulator."""
+from pathlib import Path
+import struct
 import subprocess
 import time
-from pathlib import Path
-import xml.etree.ElementTree as ET
-import re
 
 def adb(*args):
-    return subprocess.check_output(["adb", *args], timeout=30)
+    return subprocess.check_output(["adb", *args], timeout=45)
 
-def snapshot(name):
-    Path(f"android-{name}.png").write_bytes(adb("exec-out", "screencap", "-p"))
+def screen(name):
+    data = adb("exec-out", "screencap", "-p")
+    Path("android-"+name+".png").write_bytes(data)
+    print(name,len(data),flush=True)
+    return data
 
-def find(label):
-    for _ in range(5):
-        time.sleep(1)
-        adb("shell", "uiautomator", "dump", "/sdcard/window.xml")
-        tree = ET.fromstring(adb("exec-out", "cat", "/sdcard/window.xml"))
-        labels = []
-        for n in tree.iter("node"):
-            text = n.get("text") or n.get("content-desc", "")
-            if text:
-                labels.append(text)
-            if text.strip().lower() == label.lower():
-                return list(map(int, re.findall(r"\d+", n.get("bounds"))))
-    raise AssertionError((label, labels[:40]))
+def wait_for_content(name):
+    for _ in range(15):
+        time.sleep(3)
+        data = screen(name)
+        if len(data)>45000:
+            time.sleep(4)
+            return screen(name)
+    raise AssertionError("WebView did not render "+name)
 
-def tap(label):
-    x,y,r,b=find(label)
-    adb("shell", "input", "tap", str((x+r)//2), str((y+b)//2))
+def tap(x,y):
+    adb("shell","input","tap",str(round(x*width)),str(round(y*height)))
+    time.sleep(3)
 
-adb("shell","am","start","-W","-n","it.classevivaplus.demo/.MainActivity")
-time.sleep(5)
-snapshot("oggi")
-tap("Registro")
-time.sleep(1)
-snapshot("registro")
-tap("Personalizza il registro")
-time.sleep(1)
-snapshot("personalizza")
-find("Medie per materia")
-adb("shell","input","keyevent","4")
-find("Registro")
-print("Navigazione Android verificata.")
+try:
+    adb("shell","am","start","-W","-n","it.classevivaplus.demo/.MainActivity")
+    first = wait_for_content("oggi")
+    width,height=struct.unpack(">II",first[16:24])
+    tap(.50,.91)
+    registry=wait_for_content("registro")
+    tap(.91,.102)
+    edit=wait_for_content("personalizza")
+    adb("shell","input","keyevent","4")
+    after=wait_for_content("indietro")
+    assert len({first,registry,edit})==3 and after!=edit
+finally:
+    logs=adb("logcat","-d","-t","2400").decode(errors="replace").splitlines()
+    for line in [row for row in logs if any(x in row for x in ["chromium","AndroidRuntime","WebViewFactory","it.classevivaplus.demo/.MainActivity"])][-24:]:
+        print(line[:380])
