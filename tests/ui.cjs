@@ -74,12 +74,32 @@ const { pathToFileURL } = require("node:url");
       await check("matematica");
       await open("voto/3");
       await check("voto");
-      await open("voti");
-      await open("registro");
+      const back = async (target) => {
+        await p
+          .getByRole("link", { name: "Indietro" })
+          .click({ timeout: 2000 });
+        await p.waitForURL("**#" + target, { timeout: 2000 });
+      };
+      await back("materia/1");
+      await back("voti/materie");
+      await back("registro");
       await open("assenze");
       await check("assenze");
       await open("assenze/stat");
       await check("stat");
+      await back("registro");
+      await p.goBack();
+      await p.locator('[data-day="29"].active').waitFor({ timeout: 2000 });
+      await open("didattica");
+      await open("lezioni");
+      await p.locator(".lesson summary").first().click();
+      await p
+        .getByText("Confronto fra i comuni italiani", { exact: false })
+        .waitFor({ timeout: 2000 });
+      await check("lezioni");
+      await back("didattica");
+      await open("agenda");
+      await back("didattica");
       await p.close();
       console.log(width, "OK");
     }

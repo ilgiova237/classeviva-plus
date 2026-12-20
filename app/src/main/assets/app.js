@@ -65,6 +65,36 @@ const tasks = {
   ],
   31: ["Storia", "Ripassare il capitolo sui comuni italiani."],
 };
+const lessons = [
+  [
+    31,
+    "08:30 � 09:30",
+    "Storia",
+    "Il comune medievale",
+    "Confronto fra i comuni italiani e il sistema feudale.",
+  ],
+  [
+    30,
+    "09:30 � 10:30",
+    "Inglese",
+    "Present perfect",
+    "Uso di already, just e yet in brevi dialoghi.",
+  ],
+  [
+    30,
+    "07:30 � 08:30",
+    "Matematica",
+    "Numeri razionali",
+    "Frazioni equivalenti e confronto sulla retta numerica.",
+  ],
+  [
+    28,
+    "08:30 � 09:30",
+    "Italiano",
+    "La porta dell�Inferno",
+    "Lettura e commento dei versi iniziali del canto III.",
+  ],
+];
 const teachers = {
   Matematica: "ROSSI MARIA",
   Italiano: "BIANCHI PAOLO",
@@ -75,6 +105,25 @@ const homework = (d) =>
   tasks[d]
     ? `<article class="card"><h3>${tasks[d][0].toUpperCase()}</h3><small>${icon("user-round")} ${teachers[tasks[d][0]]} &nbsp; ${icon("clock")} 07:30 - 08:30</small><hr>${tasks[d].slice(1, 3).join("<br>")}${tasks[d][3] ? `<details><summary class="small">${icon("chevron-down")} Vedi di più</summary>${tasks[d][3]}</details>` : ""}</article>`
     : '<p class="small">Nessun compito assegnato</p>';
+// Keep filters and day changes in the current Android back-stack entry.
+function navigate(hash, replace = false) {
+  if (hash === location.hash) return;
+  if (replace) {
+    history.replaceState(history.state, "", hash);
+  } else {
+    history.replaceState(
+      {
+        ...history.state,
+        scroll: window.scrollY,
+        rail: $(".carousel")?.scrollLeft || 0,
+      },
+      "",
+    );
+    history.pushState({ from: location.hash || "#oggi" }, "", hash);
+  }
+  render();
+}
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 function render() {
   const [page, arg] = location.hash.slice(1).split("/");
   const id = arg || "0";
@@ -126,7 +175,7 @@ function render() {
             : marks.map(gradeRow).join("");
       break;
     case "materia":
-      title = subjects[id];
+      title = subjects[id] || "Materia";
       parent = "voti/materie";
       body = marks
         .filter((m) => m[0] === title)
@@ -205,11 +254,10 @@ function render() {
     case "lezioni":
       title = "Lezioni";
       parent = "didattica";
-      body = Object.entries(tasks)
-        .reverse()
+      body = lessons
         .map(
-          ([d, m]) =>
-            `<div class="card"><small>${d} ottobre</small><h3>${m[0]}</h3>${m[1]}</div>`,
+          ([day, time, subject, topic, description]) =>
+            `<details class="card lesson"><summary><small>${day} ottobre 2024 � ${time}</small><div class="between"><b>${subject}</b>${icon("chevron-down")}</div>${topic}</summary><hr><small>${icon("user-round")} ${teachers[subject]}</small><p>${description}</p></details>`,
         )
         .join("");
       break;
@@ -272,11 +320,21 @@ function render() {
         .join("");
   $("nav").hidden = !!parent;
   $(".tabs .active")?.scrollIntoView({ inline: "center" });
-  window.scrollTo(0, 0);
+  window.scrollTo(0, history.state?.scroll || 0);
+  if ($(".carousel")) $(".carousel").scrollLeft = history.state?.rail || 0;
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-day]");
-  if (b) location.hash = "oggi/" + b.dataset.day;
+  if (b) return navigate("#oggi/" + b.dataset.day, true);
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  if (a.matches('[aria-label="Indietro"]')) {
+    if (history.state?.from) history.back();
+    else navigate(a.hash, true);
+    return;
+  }
+  navigate(a.hash, !!a.closest(".tabs"));
 });
 let touchStart;
 document.addEventListener(
@@ -302,15 +360,18 @@ document.addEventListener(
     const active = $(".days .active");
     if (active) {
       const target = Number(active.dataset.day) + dir * (week ? 7 : 1);
-      if (target >= 1 && target <= 365) location.replace("#oggi/" + target);
+      if (target >= 1 && target <= 365) navigate("#oggi/" + target, true);
     } else {
       const tab = $(".tabs .active");
       const next =
         dir > 0 ? tab?.nextElementSibling : tab?.previousElementSibling;
-      if (next) location.replace(next.hash);
+      if (next) navigate(next.hash, true);
     }
   },
   { passive: true },
 );
+window.addEventListener("touchcancel", () => {
+  touchStart = null;
+});
 window.addEventListener("hashchange", render);
 render();
