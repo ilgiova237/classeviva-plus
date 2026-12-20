@@ -5,36 +5,53 @@ import subprocess
 import time
 
 def adb(*args):
-    return subprocess.check_output(["adb", *args], timeout=45)
+    return subprocess.check_output(["adb", *args], timeout=55)
 
-def screen(name):
-    focus = [line for line in adb("shell","dumpsys","window","windows").decode(errors="replace").splitlines() if "mCurrentFocus" in line or "mFocusedWindow" in line]
-    print("Focus", focus, flush=True)
-    if any("launcher" in line.lower() and "anr" in line.lower() for line in focus):
-        adb("shell", "am", "force-stop", "com.google.android.apps.nexuslauncher")
-        time.sleep(3)
+def start():
+    print(adb("shell","am","start","-W","-n","it.classevivaplus.demo/.MainActivity"),flush=True)
+
+def capture(name):
     data = adb("exec-out", "screencap", "-p")
     Path("android-"+name+".png").write_bytes(data)
-    print(name,len(data),flush=True)
     return data
 
 def wait_for_content(name):
-    for _ in range(15):
+    for attempt in range(10):
         time.sleep(3)
-        data = screen(name)
-        if len(data)>45000:
-            time.sleep(4)
-            return screen(name)
-    raise AssertionError("WebView did not render "+name)
+        info = adb("shell","dumpsys","window").decode(errors="replace")
+        focus = " ".join(line for line in info.splitlines() if "mCurrentFocus=" in line)
+        print(name,focus,flush=True)
+        if "ANR" in focus and "launcher" in focus.lower():
+            adb("shell","input","tap","190","845")
+            continue
+        if "it.classevivaplus.demo" not in focus:
+            if name=="oggi" and attempt%2==1:
+                start()
+            continue
+        raw=adb("exec-out","screencap")
+        w,h=struct.unpack_from("<II",raw)
+        # Sample across the red toolbar, below the system status bar.
+        offset=len(raw)-w*h*4
+        if offset<0: continue
+        reds=0
+        for x in range(w//10,w*9//10,12):
+            i=offset+4*(w*(h*9//100)+x)
+            r,g,b=raw[i:i+3]
+            reds+=r>125 and g<65 and b<65
+        if reds>w/40:
+            time.sleep(2)
+            return capture(name)
+    capture(name)
+    raise AssertionError("Expected app in foreground with toolbar: "+name)
 
 def tap(x,y):
     adb("shell","input","tap",str(round(x*width)),str(round(y*height)))
-    time.sleep(3)
+    time.sleep(2)
 
 try:
     time.sleep(12)
-    adb("shell","am","force-stop","com.google.android.apps.nexuslauncher")
-    adb("shell","am","start","-W","-n","it.classevivaplus.demo/.MainActivity")
+    start()
+    time.sleep(10)
     first = wait_for_content("oggi")
     width,height=struct.unpack(">II",first[16:24])
     tap(.50,.91)
@@ -48,4 +65,3 @@ finally:
     logs=adb("logcat","-d","-t","2400").decode(errors="replace").splitlines()
     for line in [row for row in logs if any(x in row for x in ["chromium","AndroidRuntime","WebViewFactory","it.classevivaplus.demo/.MainActivity"])][-24:]:
         print(line[:380])
-
