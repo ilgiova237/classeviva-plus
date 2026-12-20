@@ -30,7 +30,12 @@ const events = [
   ["A", 29],
   ["R", 30, true],
 ];
-const types = { A: "Assenze", R: "Ritardi", U: "Uscite" };
+const types = {
+  A: "Assenze",
+  R: "Ritardi",
+  P: "Assenze Parziali",
+  U: "Uscite",
+};
 const subjects = [...new Set(marks.map((m) => m[0]))];
 const avg = (ms) =>
   ms.length
@@ -82,14 +87,14 @@ function render() {
   switch (page) {
     case "registro":
       title = "Registro";
-      body = `<article class="card"><a href="#voti/materie" class="flex" style="justify-content:space-around">${ring(marks, "<small>Media</small>")}<div class="center" style="width:46%"><div class="pill">${avg(marks)}</div><small>1° Quadrimestre</small><div class="pill muted">0</div><small>2° Quadrimestre</small></div></a><hr><a href="#voti"><h3>Valutazioni ${arrow}</h3></a><div class="grid">${marks
+      body = `<article class="card"><a href="#voti/materie" class="flex" style="justify-content:space-around">${ring(marks, "<small>Media</small>")}<div class="center" style="width:46%"><div class="pill">${avg(marks)}</div><small>1° Quadrimestre</small><div class="pill muted">0</div><small>2° Quadrimestre</small></div></a><hr><a href="#voti"><h3>Valutazioni ${arrow}</h3></a><div class="grid last-grades">${marks
         .slice(0, 4)
         .map(
           (m, i) =>
             `<a class="flex" href="#voto/${i}">${badge(m, true)}<b style="font-size:11px">${m[0].toUpperCase()}</b></a>`,
         )
         .join("")}</div></article>
- <a href="#assenze" class="card"><h3>Assenze ${arrow}</h3><div class="grid">${Object.keys(
+ <a href="#assenze" class="card"><h3>Assenze ${arrow}</h3><div class="grid totals">${Object.keys(
    types,
  )
    .map((t) => {
@@ -110,7 +115,7 @@ function render() {
       ];
       body =
         id === "materie"
-          ? `<div class="card overall"><div class="between"><div><h3>Media voti generale</h3>${count(marks)}</div>${ring(marks)}</div><hr><div class="grid">${[marks, []].map((ms, i) => `<a href="#voti/${i + 1}">${i + 1}° Quadrimestre<br><small>${count(ms)}</small><div class="pill">${avg(ms)}</div></a>`).join("")}</div></div><div class="grid">${subjects
+          ? `<div class="card overall"><div class="between"><div><h3>Media voti generale</h3>${count(marks)}</div>${ring(marks)}</div><hr><div class="grid">${[marks, []].map((ms, i) => `<a href="#voti/${i + 1}">${i + 1}° Quadrimestre<br><small>${count(ms)}</small><div class="pill">${avg(ms)}</div></a>`).join("")}</div></div><div class="grid subjects">${subjects
               .map((s, i) => {
                 const ms = marks.filter((m) => m[0] === s);
                 return `<a class="card" href="#materia/${i}"><div class="between"><b>${s}</b>${arrow}</div><small>${count(ms)}</small>${ring(ms)}</a>`;
@@ -161,7 +166,7 @@ function render() {
                       .filter((e) => !!e[2] === ok)
                       .map(
                         ([t, d]) =>
-                          `<div class="row">${eventBadge(t)}<div>${d} ottobre 2024${t === "R" ? "<br><small>Ritardo Breve</small>" : ""}</div><span class="status ${ok ? "ok" : ""}">${ok ? "Giustificato" : "Non Giustificato"}</span></div>`,
+                          `<div class="row absence">${eventBadge(t)}<div>${d} ottobre 2024${t === "R" ? "<br><small>Ritardo Breve</small>" : ""}</div><span class="status ${ok ? "ok" : ""}">${ok ? "Giustificato" : "Non Giustificato"} ${icon(ok ? "check" : "circle-alert")}</span></div>`,
                       )
                       .join(""),
                 )
@@ -226,17 +231,23 @@ function render() {
       break;
     default: {
       section = "oggi";
-      const days = [27, 28, 29, 30, 31, 1, 2],
-        d = days.includes(+id) ? +id : 30;
-      custom = `<div class="between"><div><div class="logo">CLASSEVIVA+</div><div class="month">${d < 3 ? "Novembre" : "Ottobre"} · Demo</div></div><div class="flex"><a href="#registro" aria-label="Registro">${icon("book-user")}</a><a href="#agenda" aria-label="Agenda">${icon("calendar-days")}</a><a href="#profilo" aria-label="Profilo"><span class="avatar">AL</span></a></div></div><div class="days">${days.map((n, i) => `<button data-day="${n}" class="${n === d ? "active" : ""}">${["dom", "lun", "mar", "mer", "gio", "ven", "sab"][i]}<b>${n}</b></button>`).join("")}</div>`;
+      const selected =
+        Number.isInteger(+id) && +id >= 1 && +id <= 365 ? +id : 30;
+      const date = new Date(2024, 9, selected);
+      const days = Array.from(
+        { length: 7 },
+        (_, i) => selected - date.getDay() + i,
+      );
+      const d = selected;
+      custom = `<div class="between"><div><div class="logo">CLASSEVIVA+</div><div class="month">${date.toLocaleDateString("it-IT", { month: "long", year: "numeric" })} · Demo</div></div><div class="flex"><a href="#registro" aria-label="Registro">${icon("book-user")}</a><a href="#agenda" aria-label="Agenda">${icon("calendar-days")}</a><a href="#profilo" aria-label="Profilo"><span class="avatar">AL</span></a></div></div><div class="days">${days.map((n, i) => `<button data-day="${n}" ${n < 1 || n > 365 ? "disabled" : ""} class="${n === d ? "active" : ""}">${["dom", "lun", "mar", "mer", "gio", "ven", "sab"][i]}<b>${new Date(2024, 9, n).getDate()}</b></button>`).join("")}</div>`;
       const ev = events.find((e) => e[1] === d);
       body =
         (ev
-          ? `<a class="card warning" href="#assenze"><div class="between"><b>${d === 30 ? "Ritardo" : "Assenza"}</b>${icon("circle-alert")}</div><small>${icon("pen-line")} ${ev[2] ? "Giustificato" : "Da giustificare"}</small><hr>${d === 30 ? "Ritardo Breve" : "Assenza giornaliera"}</a>`
+          ? `<a class="card warning ${ev[0]}" href="#assenze"><div class="between"><b>${d === 30 ? "Ritardo" : d === 23 ? "Uscita" : "Assenza"}</b>${icon("circle-alert")}</div><small>${icon("pen-line")} ${ev[2] ? "Giustificato" : "Da giustificare"}</small><hr>${d === 30 ? "Ritardo Breve" : d === 23 ? "Uscita anticipata" : "Assenza giornaliera"}</a>`
           : "") +
-        `<div class="between"><h2>Compiti</h2><a class="small" href="#agenda">Vedi Tutti</a></div>${homework(d)}<div class="between"><h2>Valutazioni</h2><a class="small" href="#voti">Vedi Tutti</a></div><div class="grid">${marks
-          .filter((m) => m[2] <= (d < 3 ? 31 : d))
-          .slice(0, 2)
+        `<div class="between"><h2>Compiti</h2><a class="small" href="#agenda">Vedi Tutti</a></div>${homework(d)}<div class="between"><h2>Valutazioni</h2><a class="small" href="#voti">Vedi Tutti</a></div><div class="carousel">${marks
+          .filter((m) => m[2] <= d)
+          .slice(0, 6)
           .map(
             (m) =>
               `<a class="card" href="#voto/${marks.indexOf(m)}">${badge(m)}<h3>${m[0].toUpperCase()}</h3><small>Scritto/Grafico<br>${m[2]}/10/24</small></a>`,
@@ -267,5 +278,39 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-day]");
   if (b) location.hash = "oggi/" + b.dataset.day;
 });
+let touchStart;
+document.addEventListener(
+  "touchstart",
+  (e) => {
+    touchStart =
+      e.touches.length === 1 && !e.target.closest(".carousel,.tabs")
+        ? e.touches[0]
+        : null;
+  },
+  { passive: true },
+);
+document.addEventListener(
+  "touchend",
+  (e) => {
+    if (!touchStart) return;
+    const dx = e.changedTouches[0].clientX - touchStart.clientX;
+    const dy = e.changedTouches[0].clientY - touchStart.clientY;
+    const week = touchStart.target.closest(".days");
+    touchStart = null;
+    if (Math.abs(dx) < 55 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+    const dir = dx < 0 ? 1 : -1;
+    const active = $(".days .active");
+    if (active) {
+      const target = Number(active.dataset.day) + dir * (week ? 7 : 1);
+      if (target >= 1 && target <= 365) location.replace("#oggi/" + target);
+    } else {
+      const tab = $(".tabs .active");
+      const next =
+        dir > 0 ? tab?.nextElementSibling : tab?.previousElementSibling;
+      if (next) location.replace(next.hash);
+    }
+  },
+  { passive: true },
+);
 window.addEventListener("hashchange", render);
 render();

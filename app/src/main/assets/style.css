@@ -351,3 +351,104 @@ details[open] summary svg {
 [hidden] {
   display: none;
 }
+header {
+  background: linear-gradient(
+    90deg,
+    #bb0000,
+    #c30000 56%,
+    #d00909 56%,
+    #c90000
+  );
+}
+.logo {
+  font-size: 22px;
+  letter-spacing: -1.4px;
+}
+.days button:disabled {
+  opacity: 0.35;
+}
+.carousel {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  margin-right: -15px;
+  padding-right: 15px;
+}
+.carousel a {
+  flex: 0 0 46%;
+  scroll-snap-align: start;
+}
+.carousel h3 {
+  margin-top: 8px;
+  font-size: 14px;
+}
+.last-grades {
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, 1fr);
+}
+.totals .flex {
+  gap: 7px;
+}
+.totals b,
+.totals small {
+  font-size: clamp(10px, 3vw, 13px);
+}
+.totals .P {
+  background: #008ac8;
+}
+.warning.A {
+  background: #bc0011;
+}
+.warning.U {
+  background: #b68a00;
+}
+.status svg {
+  width: 14px;
+  height: 14px;
+}
+.absence {
+  padding: 17px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+.absence .status {
+  font-size: 10px;
+}
+.subjects .card {
+  min-height: 160px;
+}
+.subjects .arrow svg {
+  width: 16px;
+  height: 16px;
+}
+.subjects .ring {
+  margin-top: 20px;
+}
+nav .active svg {
+  stroke-width: 2.5;
+}
+@media (max-width: 370px) {
+  .totals .mini {
+    width: 27px;
+    height: 27px;
+  }
+  .carousel a {
+    padding: 12px;
+  }
+  .carousel h3 {
+    font-size: 12px;
+  }
+  .absence {
+    font-size: 11px;
+  }
+  .absence .status {
+    font-size: 9px;
+  }
+}
+.last-grades {
+  grid-auto-flow: row;
+}

@@ -1,12 +1,14 @@
 # ClasseViva+ per Android
 
-Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La demo offline riproduce la settimana dal 27 ottobre al 2 novembre 2024. Persone e dati sono inventati. Non richiede credenziali né il permesso Internet.
+Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La demo offline si apre sul 30 ottobre 2024. Persone e dati sono inventati. Non richiede credenziali né il permesso Internet.
 
 <img src="docs/oggi.png" width="30%" alt="Oggi"> <img src="docs/registro.png" width="30%" alt="Registro"> <img src="docs/materie.png" width="30%" alt="Materie">
 
 ## Prova
 
-Apri [Actions](https://github.com/ilgiova237/classeviva-plus/actions/workflows/android.yml) e scegli una compilazione Android riuscita. Estrai app-debug.apk dall’archivio ClasseVivaPlus. È una build di sviluppo per Android 8 o successivo. Ogni runner può generare una chiave di debug diversa.
+Dal telefono accedi a GitHub e apri [Releases](https://github.com/ilgiova237/classeviva-plus/releases). In Assets scarica il file APK firmato per Android 8 o successivo. La vecchia demo di debug usa una firma diversa e va rimossa prima di installare la prima beta. Le build automatiche di Actions producono file non firmati destinati allo sviluppo.
+
+In Oggi scorri orizzontalmente sui giorni per cambiare settimana, sul contenuto per cambiare giorno e sulle valutazioni per sfogliare i voti. Puoi scorrere tra le schede di Valutazioni e Assenze.
 
 Per vedere l’interfaccia da PC apri direttamente [index.html](app/src/main/assets/index.html) dalla copia locale. In Oggi cambia giorno e apri un compito. In Registro scegli Valutazioni, poi Materie e una singola materia. Per vedere gli eventi giornalieri torna al Registro e apri Assenze.
 
@@ -21,7 +23,7 @@ Per vedere l’interfaccia da PC apri direttamente [index.html](app/src/main/ass
 
 Il progetto usa una Activity Java con WebView e risorse HTML, CSS e JavaScript locali. Per compilare servono JDK 17, Android SDK 35 e Gradle 8.9.
 
-    gradle :app:assembleDebug
+    gradle :app:assembleRelease
 
 Per verificare le interazioni in Chrome su tre larghezze con Node.js e Chrome installati, dalla radice del progetto esegui
 
@@ -29,3 +31,4 @@ Per verificare le interazioni in Chrome su tre larghezze con Node.js e Chrome in
     node tests/ui.cjs
 
 I test del browser non sostituiscono le prove dell’APK. Le licenze di Poppins e Lucide sono nella directory app/src/main/assets.
+
