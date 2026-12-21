@@ -321,7 +321,7 @@ main .grid + .card {
   justify-items: center;
   text-align: center;
   gap: 8px;
-  padding: 18px 12px;
+  padding: 18px 10px;
   margin-bottom: 12px;
   border-radius: 19px;
   background: var(--surface);
@@ -425,4 +425,149 @@ body[data-screen="today"] h3 a {
 }
 body[data-screen="grades"] .row {
   padding-block: 10px;
+}
+
+body[data-screen] header {
+  padding-top: 10px;
+}
+header .account:not(.offline),body[data-screen="today"] header a[href="cvplus://close"],body[data-screen="today"] header a[href="cvplus://exit"]
+{
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  padding: 0;
+  margin: 0;
+}
+body[data-screen="today"] header .account:not(.offline) {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  font-size: 10px;
+}
+.top-tools {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-left: auto;
+}
+.top-tools a {
+  display: grid;
+  place-items: center;
+  min-height: 36px;
+}
+.monogram {
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  border-radius: 50%;
+  background: #ffabab;
+  color: #960000;
+  width: 58px;
+  height: 58px;
+  font-size: 18px;
+}
+header .monogram {
+  height: 34px;
+  padding: 0;
+  width: 34px;
+  min-height: 34px;
+  background: white;
+  color: var(--red);
+  font-size: 12px;
+}
+.accounts {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin-bottom: 12px;
+}
+.accounts .card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 9px;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 18px 10px;
+}
+.accounts .card:only-child {
+  width: 100%;
+}
+.accounts strong {
+  background: #527f1a;
+  color: white;
+  border-radius: 24px;
+  padding: 8px;
+  width: 100%;
+}
+.accounts svg {
+  width: 50px;
+  height: 50px;
+  opacity: 0.65;
+}
+body[data-screen="register"] .summary {
+  display: grid;
+  gap: 3px;
+  justify-items: start;
+  min-width: 0;
+}
+body[data-screen="register"] .summary b {
+  max-width: 100%;
+  font-size: 13px;
+}
+body[data-screen="register"] .summary small {
+  font-size: 11px;
+}
+.dashboard-mean {
+  padding-block: 30px;
+}
+.dashboard-mean strong {
+  border-width: 15px;
+}
+.attendance-summary .flex {
+  gap: 7px;
+  font-size: 12px;
+}
+.attendance-summary small {
+  display: block;
+  font-size: 10px;
+}
+.attendance-summary .badge.event {
+  width: 46px;
+  height: 40px;
+  border-radius: 24px;
+  font-size: 15px;
+}
+body[data-screen="grades"] .row b,
+body[data-screen="today"] .row b {
+  font-size: clamp(14px, 4vw, 17px);
+}
+body[data-screen="grades"] .row small,
+body[data-screen="today"] .row small {
+  font-size: 11px;
+}
+body[data-screen="today"] .row {
+  padding: 10px 12px;
+}
+body[data-screen="today"] .row p {
+  font-size: 14px;
+  line-height: 1.26;
+}
+
+body[data-screen="menu"] .accounts .card {
+  padding: 8px;
+  gap: 4px;
+}
+body[data-screen="menu"] .accounts .monogram {
+  width: 35px;
+  height: 35px;
+  font-size: 13px;
+}
+body[data-screen="menu"] .accounts strong {
+  padding: 4px;
 }

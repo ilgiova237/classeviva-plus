@@ -542,12 +542,12 @@ header .tabs .active {
 
 /* A55 reference, 1080 x 2340 */
 :root[data-appearance="dark"] {
-  --bg: #111;
-  --surface: #212121;
-  --red: #a00000;
-  --grade-bg: #477611;
+  --bg: #101010;
+  --surface: #1e1e1e;
+  --red: #ad0000;
+  --grade-bg: #527f1a;
   --grade-text: white;
-  --low-bg: #a00000;
+  --low-bg: #ad0000;
   --low-text: white;
 }
 body[data-screen] main {
@@ -565,10 +565,10 @@ body[data-screen] nav {
   bottom: 12px;
 }
 [data-appearance="dark"] body nav {
-  background: rgba(34, 34, 34, 0.96);
+  background: rgba(26, 26, 26, 0.97);
 }
 [data-appearance="dark"] body nav .selection {
-  background: #bb0000;
+  background: #cd0000;
 }
 [data-appearance="dark"] body nav .inside {
   color: white;
@@ -600,7 +600,7 @@ body[data-screen] .function-tiles a {
   justify-items: center;
   align-content: center;
   gap: 8px;
-  min-height: clamp(82px, 24vw, 110px);
+  min-height: clamp(82px, 25vw, 114px);
   margin: 0;
   padding: 6px;
   text-align: center;
