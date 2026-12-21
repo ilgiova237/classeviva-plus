@@ -60,7 +60,8 @@ public class MainActivity extends Activity {
         });
         setContentView(page);
         if (state == null || page.restoreState(state) == null)
-            page.loadUrl("file:///android_asset/index.html");
+            page.loadUrl("file:///android_asset/index.html" +
+                (getSharedPreferences("portal",MODE_PRIVATE).getBoolean("resume",false)?"#menu":""));
     }
     @Override protected void onSaveInstanceState(Bundle state) {
         page.saveState(state);
