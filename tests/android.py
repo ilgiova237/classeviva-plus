@@ -60,9 +60,16 @@ def tap(x,y):
 def find_label(label, click=False):
     import xml.etree.ElementTree as ET
     import re
-    for _ in range(4):
+    tree = ET.Element("empty")
+    for _ in range(6):
         time.sleep(1)
-        adb("shell","uiautomator","dump","/sdcard/window.xml")
+        try:
+            output=adb("shell","uiautomator","dump","/sdcard/window.xml")
+            if b"ERROR:" in output:
+                continue
+        except subprocess.CalledProcessError:
+            time.sleep(2)
+            continue
         tree = ET.fromstring(adb("exec-out","cat","/sdcard/window.xml"))
         for item in tree.iter("node"):
             if label.casefold() in item.get("text","").casefold() and item.get("enabled")=="true":
@@ -112,11 +119,13 @@ try:
     assert len(raw)>28 and b"Geografia" not in raw
     adb("shell","am","force-stop","it.classevivaplus.demo")
     start()
+    time.sleep(12)
     find_label("Geografia")
     adb("shell","run-as","it.classevivaplus.demo","mkdir","-p","files")
     adb("shell","run-as","it.classevivaplus.demo","touch","files/simulateOffline")
     adb("shell","am","force-stop","it.classevivaplus.demo")
     start()
+    time.sleep(12)
     find_label("Offline ·")
     find_label("Geografia")
     find_label("Menu", True)
