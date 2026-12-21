@@ -15,7 +15,7 @@ public class MainActivity extends Activity {
             setTheme(android.R.style.Theme_Material_NoActionBar);
         }
         super.onCreate(state);
-        getWindow().setStatusBarColor(0xffbf0000);
+        getWindow().setStatusBarColor(0xffd00000);
         page = new WebView(this);
         page.setOnApplyWindowInsetsListener((view, insets) -> {
             view.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
@@ -31,7 +31,12 @@ public class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 if (request.isForMainFrame() && request.hasGesture()
                         && "cvplus://registro".equals(request.getUrl().toString())) {
-                    startActivity(new android.content.Intent(MainActivity.this, RegistroActivity.class));
+                    view.evaluateJavascript("document.documentElement.dataset.appearance", appearance -> {
+                        if (!isFinishing() && !isDestroyed()) {
+                            startActivity(new android.content.Intent(MainActivity.this, RegistroActivity.class)
+                                .putExtra("dark", "\"dark\"".equals(appearance)));
+                        }
+                    });
                     return true;
                 }
                 return !request.getUrl().toString().startsWith("file:///android_asset/index.html");
@@ -50,4 +55,3 @@ public class MainActivity extends Activity {
         else super.onBackPressed();
     }
 }
-

@@ -11,14 +11,22 @@
   box-sizing: border-box;
 }
 :root {
-  --red: #c00000;
-  --green: #76a600;
+  --red: #d00000;
+  --green: #71ad00;
   --bg: #f0f0f0;
+  --surface: #fafafa;
+  --late: #d08800;
+  --partial: #008ac8;
+  --exit: #d7b600;
+  --grade-bg: #d0e2ad;
+  --grade-text: #466c00;
+  --low-bg: #fac1c1;
+  --low-text: #a00000;
 }
 body {
   margin: auto;
   max-width: 510px;
-  background: #d9d9d9;
+  background: var(--bg);
   color: #171717;
   font:
     14px P,
@@ -26,7 +34,7 @@ body {
     sans-serif;
 }
 header {
-  background: linear-gradient(90deg, #bd0000 56%, #ce0707);
+  background: var(--red);
   color: white;
   padding: 19px 16px 38px;
 }
@@ -166,7 +174,7 @@ nav .active,
 .card,
 .row {
   display: block;
-  background: white;
+  background: var(--surface);
   padding: 17px;
   border-radius: 19px;
   margin-bottom: 12px;
@@ -211,7 +219,7 @@ hr {
 }
 .warning,
 .overall {
-  background: linear-gradient(100deg, #cb8500, #db9309);
+  background: linear-gradient(75deg, var(--late) 62%, #d28e0f 62%);
   color: white;
 }
 .warning hr,
@@ -245,14 +253,14 @@ details[open] summary svg {
 .badge {
   width: 50px;
   height: 50px;
-  background: #d6e8b3;
-  color: #658c00;
+  background: var(--grade-bg);
+  color: var(--grade-text);
   font-weight: bold;
   font-size: 19px;
 }
 .badge.bad {
-  background: #f4b7b7;
-  color: #b50000;
+  background: var(--low-bg);
+  color: var(--low-text);
 }
 .mini {
   width: 34px;
@@ -280,7 +288,7 @@ details[open] summary svg {
   margin: 5px 0;
 }
 .overall {
-  background: var(--green);
+  background: linear-gradient(75deg, var(--green) 62%, #7bb314 62%);
 }
 .overall .pill {
   background: white;
@@ -309,14 +317,14 @@ details[open] summary svg {
   color: white;
   background: var(--red);
 }
-.R {
-  background: #cb8500;
+.event.R {
+  background: var(--late);
 }
-.U {
-  background: #d7b600;
+.event.U {
+  background: var(--exit);
 }
 .status {
-  color: #ae0505;
+  color: var(--red);
   font-size: 11px;
 }
 .ok {
@@ -350,15 +358,6 @@ details[open] summary svg {
 }
 [hidden] {
   display: none;
-}
-header {
-  background: linear-gradient(
-    90deg,
-    #bb0000,
-    #c30000 56%,
-    #d00909 56%,
-    #c90000
-  );
 }
 .logo {
   font-size: 22px;
@@ -395,14 +394,15 @@ header {
 .totals small {
   font-size: clamp(10px, 3vw, 13px);
 }
-.totals .P {
-  background: #008ac8;
+.event.P,
+.warning.P {
+  background: var(--partial);
 }
 .warning.A {
-  background: #bc0011;
+  background: var(--red);
 }
 .warning.U {
-  background: #b68a00;
+  background: var(--exit);
 }
 .status svg {
   width: 14px;
@@ -618,7 +618,7 @@ nav a {
   transition: background 0.18s;
 }
 nav a.active {
-  background: #d0000010;
+  background: #d000000d;
   font-weight: 600;
 }
 [data-appearance="dark"] nav a.active {
