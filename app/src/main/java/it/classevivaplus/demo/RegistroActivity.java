@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import org.json.*;
 
-public final class RegistroActivity extends Activity {
+public class RegistroActivity extends Activity {
     private static final String HOST = "web.spaggiari.eu";
     private static final String LOGIN = "https://" + HOST + "/home/app/default/login.php";
     private static final int RED = 0xffd00000;
@@ -122,7 +122,7 @@ public final class RegistroActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         cache=new OfflineRegister(this);
-        prefs=getSharedPreferences("portal",MODE_PRIVATE);
+        prefs=getSharedPreferences(Profiles.storage("portal"),MODE_PRIVATE);
         keepSession=prefs.getBoolean("resume",false);
         remember=keepSession;
         regular = Typeface.createFromAsset(getAssets(), "Gilroy-Regular.otf");
@@ -144,7 +144,7 @@ public final class RegistroActivity extends Activity {
         LinearLayout bar = layout(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setBackgroundColor(RED);
-        bar.addView(text("Il mio registro",19,Color.WHITE,true),new LinearLayout.LayoutParams(0,AUTO,1));
+        bar.addView(text(Profiles.second?"Profilo 2":"Il mio registro",19,Color.WHITE,true),new LinearLayout.LayoutParams(0,AUTO,1));
         bar.addView(button("Esci",v -> signOut()));
         root.addView(bar);
         status = text("ClasseViva+  /  Beta indipendente",14,MUTED,false);
@@ -181,8 +181,21 @@ public final class RegistroActivity extends Activity {
             remember=stay.isChecked();
             openPortal();
         }));
+        if(canOpenSecond()) {
+            Button other=button("Apri profilo 2",v->openSecond());
+            other.setBackgroundColor(background);
+            other.setTextColor(INK);
+            intro.addView(other);
+        }
         scroll.addView(intro);
         content.addView(scroll);
+    }
+    private boolean canOpenSecond(){
+        return android.os.Build.VERSION.SDK_INT>=28 && !Profiles.second;
+    }
+    private void openSecond(){
+        if(canOpenSecond())startActivity(new android.content.Intent(this,Profiles.SecondActivity.class)
+            .putExtra("dark",getIntent().getBooleanExtra("dark",false)));
     }
     static boolean allowed(Uri url) {
         return "https".equals(url.getScheme()) && HOST.equals(url.getHost())
@@ -299,6 +312,7 @@ public final class RegistroActivity extends Activity {
                     loading.setVisibility(View.GONE);
                     if (data != null) Toast.makeText(this, "Registro aggiornato", Toast.LENGTH_SHORT).show();
                     if (remember && !keepSession) {
+                        CookieManager.getInstance().flush();
                         keepSession=true;
                         prefs.edit().putBoolean("resume",true).apply();
                     }
@@ -458,6 +472,7 @@ public final class RegistroActivity extends Activity {
                     if("cvplus://exit".equals(action)) signOut();
                     if("cvplus://close".equals(action)) finish();
                     if(sync.isEnabled()) {
+                        if("cvplus://second".equals(action))openSecond();
                         if("cvplus://refresh".equals(action)) refresh(data.optString("month"));
                         if(action.matches("cvplus://month/20[0-9]{2}(0[1-9]|1[0-2])")) refresh(r.getUrl().getLastPathSegment());
                         if(keepSession && "cvplus://background".equals(action)) {
@@ -510,6 +525,8 @@ public final class RegistroActivity extends Activity {
         if(!DASHBOARD.equals(dashboard.getUrl()) || data==null) return;
         String theme=getIntent().getBooleanExtra("dark",false)?"dark":"light";
         try {
+            data.put("slot",Profiles.second?2:1);
+            data.put("canOpenSecond",canOpenSecond());
             data.put("background",prefs.getBoolean("background",false));
             data.put("alerts",getSystemService(android.app.NotificationManager.class).areNotificationsEnabled());
             data.put("offline",offline);

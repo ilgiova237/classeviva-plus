@@ -4,6 +4,12 @@ Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La
 
 <img src="docs/oggi.png" width="30%" alt="Oggi"> <img src="docs/registro.png" width="30%" alt="Registro"> <img src="docs/materie.png" width="30%" alt="Materie">
 
+## 0.9.0 Beta · Due profili
+
+Da Android 9, apri **Menu → Apri profilo 2** oppure usa il pulsante nella schermata di accesso. Accedi al secondo profilo e scegli se mantenere la sessione. **Chiudi** torna alla schermata precedente. Ogni profilo ha cookie, preferenze, chiave della copia offline, avvisi e sincronizzazione indipendenti. **Esci** agisce sul profilo aperto. Chi ha accesso al telefono sbloccato può aprire entrambi. Android 8 mantiene il profilo principale.
+
+Con accesso mantenuto, **Menu → Sincronizzazione** mostra anche eventuali sezioni non disponibili. La prova Android con dati simulati copre l’aggiornamento fino alla 0.9.0 e la disconnessione separata.
+
 ## 0.8.0 Beta · Grafica e movimento
 
 - Avvio a 30 fps su 81 fotogrammi. La composizione segue le tre fasce dell’immagine di riferimento 1080 × 1920 con il nome della beta e la dicitura indipendente.

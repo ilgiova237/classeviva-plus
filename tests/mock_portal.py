@@ -47,6 +47,11 @@ method += """
             "UTF-8",new ByteArrayInputStream(body.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
     }
 """
+if version=="0.9.0":
+    method=method.replace("        return new WebResourceResponse((path", """
+        if(Profiles.second) body=body.replace("fixture=active","fixture=second")
+            .replace("Profilo prova","Secondo simulato").replace("Test 0.9.0","Scienze");
+        return new WebResourceResponse((path""")
 source.write_text(code.replace(marker,marker+method))
 
 job = source.with_name("RegisterJob.java")

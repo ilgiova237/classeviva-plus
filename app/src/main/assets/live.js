@@ -406,7 +406,8 @@ function liveRender() {
     body =
       '<article class="card"><h3>' +
       esc(profile.profile) +
-      "</h3>Registro personale</article>" +
+      "</h3>Profilo "+(profile.slot===2?"2":"1")+
+      (profile.canOpenSecond?'<a class="profile-link" href="cvplus://second">Apri profilo 2 '+arrow+'</a>':profile.slot===2?' · Chiudi per tornare':"")+"</article>" +
       '<div class="grid">' +
       link("grades", "Valutazioni") +
       Object.entries(labels)
@@ -448,8 +449,13 @@ function liveRender() {
             : "") +
           "</article>"
         : '<p class="small">Attiva la copia offline per sincronizzare anche ad app chiusa.</p>');
+    const unavailable=Object.entries({...services,...labels,grades:"Valutazioni",agenda:"Agenda"})
+      .filter(([key])=>profile[key]===null).map(([,name])=>name);
+    body+='<article class="card"><h3>Stato dei dati</h3>'+
+      (unavailable.length?"Sezioni non disponibili · "+unavailable.join(", "):"Nessuna sezione segnalata come non disponibile.")+
+      '<p class="small">Le sezioni disponibili dipendono dalla scuola e dal profilo.</p></article>';
   } else if (services[page]) {
-    body = items(page) + portalLink();
+    body = items(page) + (page==="talks"?link("teachers","Docenti e disponibilità"):"")+portalLink();
   } else if (page === "agenda") body = calendar();
   else if (page === "absences") {
     const rows = profile.absences || [];
@@ -524,7 +530,7 @@ function liveRender() {
     (profile.offline ? "Offline · " : "") +
     esc(time) +
     " · " +
-    esc(profile.profile) +
+    (profile.slot===2?"Profilo 2 · ":"")+esc(profile.profile) +
     "</div>" +
     more;
   const main = document.querySelector("main");
