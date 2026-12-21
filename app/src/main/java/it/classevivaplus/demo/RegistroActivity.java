@@ -351,7 +351,7 @@ public final class RegistroActivity extends Activity {
                         if(keepSession && "cvplus://copy".equals(action)) {
                             if(prefs.getBoolean("copy",false)) {
                                 forgetCopy();
-                                if(offline){finish();return;}
+                                if(offline){finish();return true;}
                             } else if(!offline) {
                                 prefs.edit().putBoolean("copy",true).apply();
                                 saveCopy();
