@@ -32,9 +32,17 @@ const { pathToFileURL } = require("node:url"),
             "Analisi del testo",
             "8+",
             "green",
+            "Primo",
+            8,
+            100,
           ],
           [day, "Geografia", "Scritto", "<img src=x>", "5", "red"],
         ],
+        averages: true,
+        homework: [[day, "Algebra", "Rossi", "Sistemi"]],
+        absences: [[day, "Ritardo breve", "Giustificato", ""]],
+        messages: [[day, "Avviso", "Docente", "Lettura"]],
+        board: [[day, "Circolare", "Da leggere", "Scadenza"]],
         agenda: [
           [
             day + "T08:30:00",
@@ -50,7 +58,8 @@ const { pathToFileURL } = require("node:url"),
           ([text, theme, keep]) => receive(text, "09:37", theme, keep),
           [
             Buffer.from(JSON.stringify(v)).toString("base64"),
-            width === 430 ? "dark" : "light", width !== 390,
+            width === 430 ? "dark" : "light",
+            width !== 390,
           ],
         );
       const click = async (selector) => p.locator(selector).first().click();
@@ -60,11 +69,36 @@ const { pathToFileURL } = require("node:url"),
         assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
         if (process.env.PREVIEW && width !== 320)
           await p.screenshot({
-            path: "../Anteprima-040/" + n + width + ".png",
+            path: "../Anteprima-050/" + n + width + ".png",
           });
       };
       await send(data);
-      assert.equal(await p.locator("header a[href=\"cvplus://close\"]").count(), width === 390 ? 0 : 1);
+      assert.equal(
+        await p.locator('header a[href="cvplus://close"]').count(),
+        width === 390 ? 0 : 1,
+      );
+      assert.ok((await p.innerText("main")).includes("Sistemi"));
+      await click('nav a[href="#menu"]');
+      await snap("menu");
+      for (const key of [
+        "messages",
+        "board",
+        "absences",
+        "homework",
+        "stats",
+      ]) {
+        await click('a[href="#' + key + '"]');
+        if (key === "stats") {
+          await p.selectOption("#period", "1");
+          assert.ok((await p.innerText("main")).includes("8,00"));
+          await snap("medie");
+        } else {
+          await click(".row");
+          await click("dialog button");
+        }
+        await click('nav a[href="#menu"]');
+      }
+      await click('nav a[href="#register"]');
       await snap("registro");
       await click('a[href="#grades/1"]');
       assert.equal(await p.locator("dialog img").count(), 0);
@@ -82,7 +116,10 @@ const { pathToFileURL } = require("node:url"),
       assert.ok(await p.evaluate(() => liveBack()));
       await p.evaluate(() => pending(true));
       await send(data);
-      assert.equal(await p.locator("header a[href=\"cvplus://close\"]").count(), width === 390 ? 0 : 1);
+      assert.equal(
+        await p.locator('header a[href="cvplus://close"]').count(),
+        width === 390 ? 0 : 1,
+      );
       assert.ok((await p.innerText("main")).includes("Poesia"));
       await click('nav a[href="#register"]');
       await click('a[href="#grades"]');
@@ -91,7 +128,10 @@ const { pathToFileURL } = require("node:url"),
       await click('a[href="#subject/0"]');
       assert.equal(await p.locator(".row").count(), 1);
       await click('nav a[href="#agenda"]');
-      await send({ ...data, agenda: null });
+      await click('[data-date="' + day + '"]');
+      await snap("agenda");
+      await send({ ...data, agenda: null, offline: true });
+      assert.match(await p.innerText("header"), /Offline/);
       assert.ok((await p.innerText("main")).includes("non disponibile"));
       assert.equal(await p.evaluate(() => localStorage.length), 0);
       assert.deepEqual(errors, []);

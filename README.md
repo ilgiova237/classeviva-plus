@@ -4,6 +4,15 @@ Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La
 
 <img src="docs/oggi.png" width="30%" alt="Oggi"> <img src="docs/registro.png" width="30%" alt="Registro"> <img src="docs/materie.png" width="30%" alt="Materie">
 
+## 0.5.0 Beta · Registro personale
+
+Con **Mantieni l’accesso** attivo la beta riapre direttamente Oggi sul profilo della sessione valida. Chiudi torna alla demo. Aggiorna manualmente oppure torna nell’app dopo almeno cinque minuti dall’ultima lettura per aggiornare il registro.
+
+- **Registro** include assenze, ritardi, uscite e statistiche per materia e periodo. Le medie indicative rispettano le opzioni disponibili della scuola. I voti annullati, non numerici o esclusi dalla media non contano.
+- **Agenda** consente di sfogliare i mesi e scegliere un giorno. In **Didattica** trovi lezioni e compiti. **Menu** include Bacheca e Messaggi. I campi dipendono dalle risposte disponibili. Per allegati, firme e risposte usa il portale.
+- **Menu → Salva copia offline cifrata** è facoltativo e disponibile con accesso mantenuto. Chi può aprire l’app sul dispositivo può consultarla anche senza rete. Conserva solo l’ultima sincronizzazione, incluso il mese consultato, con chiave Android Keystore. Il cambio di profilo rilevato, la scadenza rilevata e l’uscita rimuovono la copia. È possibile eliminarla dal Menu.
+- Riferimento per le letture GET [open-viva/endpoints](https://github.com/open-viva/endpoints). Test con risposte simulate, senza credenziali scolastiche. I messaggi diretti sono sperimentali.
+
 ## 0.4.1 Beta · Mantieni l’accesso
 
 In **Menu → Il mio registro · Dati reali** seleziona **Mantieni l’accesso su questo telefono** prima di aprire il portale. Usalo solo su un dispositivo personale. Accedi e tocca **Leggi dati**.
@@ -23,7 +32,7 @@ Apri **Menu → Il mio registro · Dati reali → Apri web.spaggiari.eu**. Selez
 - Cerca nei voti, nelle lezioni e in agenda. Tocca una voce per aprire il dettaglio. Usa Aggiorna o trascina verso il basso. Esci torna alla demo.
 - La guida iniziale si può saltare e riaprire dal Menu. Le animazioni rispettano le preferenze di movimento ridotto.
 
-Il registro personale usa una vista locale separata dalla demo. L’app non salva i voti per consultarli offline. La WebView del portale gestisce la sessione. Le altre funzioni della demo restano simulate. La lettura dipende dalle API web non ufficialmente documentate e dagli accessi supportati da web.spaggiari.eu. Test con dati fittizi, senza account scolastici reali.
+Il registro personale usa una vista locale separata dalla demo. Nella 0.4.0 i voti non sono disponibili offline. La WebView del portale gestisce la sessione. Le altre funzioni della demo restano simulate. La lettura dipende dalle API web non ufficialmente documentate e dagli accessi supportati da web.spaggiari.eu. Test con dati fittizi, senza account scolastici reali.
 
 Per ripetere i controlli del profilo personale con dati sintetici usa `node tests/live.cjs` con Playwright Core e Chrome. Per i casi di errore usa `node tests/registro.cjs`.
 
