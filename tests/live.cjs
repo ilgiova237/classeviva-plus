@@ -38,6 +38,18 @@ const { pathToFileURL } = require("node:url"),
           ],
           [day, "Geografia", "Scritto", "<img src=x>", "5", "red"],
         ],
+        copy: true,
+        background: false,
+        materials: [
+          [
+            day,
+            "Lezione",
+            "Scienze",
+            "",
+            [["students/42/didactics/item/1", "<img src=x>"]],
+          ],
+        ],
+        payments: [[day, "Gita", "", "42 €"]],
         averages: true,
         homework: [[day, "Algebra", "Rossi", "Sistemi"]],
         absences: [[day, "Ritardo breve", "Giustificato", ""]],
@@ -69,7 +81,7 @@ const { pathToFileURL } = require("node:url"),
         assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
         if (process.env.PREVIEW && width !== 320)
           await p.screenshot({
-            path: "../Anteprima-050/" + n + width + ".png",
+            path: "../Anteprima-070/" + n + width + ".png",
           });
       };
       await send(data);
@@ -80,6 +92,23 @@ const { pathToFileURL } = require("node:url"),
       assert.ok((await p.innerText("main")).includes("Sistemi"));
       await click('nav a[href="#menu"]');
       await snap("menu");
+      await click('a[href="#services"]');
+      await snap("servizi");
+      await click('a[href="#materials"]');
+      await click(".row");
+      assert.equal(await p.locator("dialog img").count(), 0);
+      assert.equal(
+        await p.locator('a[href="cvplus://file/materials/0/0"]').count(),
+        1,
+      );
+      await click("dialog button");
+      await click('nav a[href="#menu"]');
+      if (width !== 390) {
+        await click('a[href="#sync"]');
+        await snap("sync");
+        assert.ok(await p.isVisible('a[href="cvplus://background"]'));
+        await click('nav a[href="#menu"]');
+      }
       for (const key of [
         "messages",
         "board",

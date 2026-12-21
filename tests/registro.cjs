@@ -25,7 +25,10 @@ async function run(profile, grades, week, site = origin, more = []) {
     assert.ok(url.startsWith(origin + "/rest/w1/"));
     assert.equal(opts.redirect, "error");
     assert.equal(opts.mode, "same-origin");
-    assert.equal(opts.method, "GET");
+    assert.equal(
+      opts.method,
+      url.endsWith("/students/42/documents") ? "POST" : "GET",
+    );
     assert.equal(opts.cache, "no-store");
   }
   if (!ok) {
@@ -58,7 +61,7 @@ async function run(profile, grades, week, site = origin, more = []) {
     },
     { agenda: [{ notes: "Prova" }], lessons: [] },
   );
-  assert.equal(calls.length, 8);
+  assert.equal(calls.length, 15);
   assert.match(calls[2][0], /students\/42\/overview\/all26\/\d{8}\/\d{8}$/);
   assert.equal(value.grades.length, 2);
   assert.equal(value.grades[0][4], "8");
@@ -79,7 +82,19 @@ async function run(profile, grades, week, site = origin, more = []) {
     [
       { events: [{ evtCode: "ABU0", isJustified: true }] },
       { items: [{ homeworkDesc: "Analisi" }] },
-      { items: [{ cntTitle: "Incontro" }] },
+      {
+        items: [
+          {
+            cntTitle: "Incontro",
+            pubId: 6,
+            evtCode: "CF",
+            attachments: [
+              { attachNum: 1, fileName: "file.pdf" },
+              { attachNum: "../bad" },
+            ],
+          },
+        ],
+      },
       { communications: [{ title: "Avviso" }] },
       {
         functions: {
@@ -91,8 +106,31 @@ async function run(profile, grades, week, site = origin, more = []) {
           },
         },
       },
+      {
+        didacticts: [
+          { folders: [{ contents: [{ contentId: 1, contentName: "Testo" }] }] },
+        ],
+      },
+      { NTCL: [{ ntText: "Nota" }] },
+      { schoolReports: [{ title: "Pagella" }] },
+      { teachers: [{ teacherName: "Docente" }] },
+      { talks: [{ frameDate: "2026-10-10" }] },
+      {
+        items: [
+          { evtDesc: "Gita", payPlan: [{ amountDue: 42, payKey: "segreto" }] },
+        ],
+      },
+      { overallTalks: [] },
     ],
   );
+  assert.equal(extra.value.materials[0][1], "Testo");
+  assert.equal(extra.value.notes[0][3], "Nota");
+  assert.equal(extra.value.reports[0][1], "Pagella");
+  assert.equal(extra.value.teachers[0][1], "Docente");
+  assert.equal(extra.value.talks[0][0], "2026-10-10");
+  assert.equal(extra.value.payments[0][3], "42,00 €");
+  assert.equal(extra.value.board[0][4].length, 1);
+  assert.ok(!JSON.stringify(extra.value).includes("segreto"));
   assert.equal(extra.value.absences[0][1], "Uscita anticipata");
   assert.equal(extra.value.grades[0][7], null);
   assert.equal(extra.value.grades[1][8], 50);

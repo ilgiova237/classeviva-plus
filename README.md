@@ -4,13 +4,23 @@ Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La
 
 <img src="docs/oggi.png" width="30%" alt="Oggi"> <img src="docs/registro.png" width="30%" alt="Registro"> <img src="docs/materie.png" width="30%" alt="Materie">
 
+## 0.7.0 Beta · Sincronizzazione e servizi
+
+Installa sopra la beta precedente. Se hai attivato Mantieni l’accesso, apri **Menu → Sincronizzazione → Salva copia offline cifrata → Attiva sincronizzazione**. Autorizza le notifiche per gli avvisi generici su nuovi voti, assenze e circolari. Android programma un controllo ogni 30 minuti circa con rete disponibile. Il sistema può rimandarlo. La copia offline contiene anche i servizi disponibili e viene sostituita dall’ultima lettura. Disattiva la sincronizzazione dal medesimo pannello. Eliminare la copia o uscire disattiva anche il controllo.
+
+**Menu → Servizi** raccoglie materiali, note, pagelle e documenti, docenti, colloqui e pagamenti. I dati dipendono da profilo, scuola e formato delle risposte. Bacheca e Materiali consentono di salvare allegati compatibili fino a 8 MB scegliendo la destinazione Android. I file esportati rimangono nella posizione scelta anche dopo l’uscita.
+
+Dal pannello Servizi puoi aprire il portale con la stessa sessione. Seleziona lì il profilo o il servizio per giustificazioni, prenotazioni, firme, mensa, documenti e pagamenti. I siti esterni restano esclusi. Usa **Torna al registro e aggiorna** al termine. Non vengono memorizzati più account contemporaneamente.
+
+Letture basate sulla [documentazione della community](https://github.com/open-viva/endpoints). L’indice documenti richiede una POST vuota. Nessuna risposta, firma, prenotazione o conferma di lettura viene inviata dal sincronizzatore. Le prove usano dati simulati.
+
 ## 0.5.0 Beta · Registro personale
 
 Con **Mantieni l’accesso** attivo la beta riapre direttamente Oggi sul profilo della sessione valida. Chiudi torna alla demo. Aggiorna manualmente oppure torna nell’app dopo almeno cinque minuti dall’ultima lettura per aggiornare il registro.
 
 - **Registro** include assenze, ritardi, uscite e statistiche per materia e periodo. Le medie indicative rispettano le opzioni disponibili della scuola. I voti annullati, non numerici o esclusi dalla media non contano.
 - **Agenda** consente di sfogliare i mesi e scegliere un giorno. In **Didattica** trovi lezioni e compiti. **Menu** include Bacheca e Messaggi. I campi dipendono dalle risposte disponibili. Per allegati, firme e risposte usa il portale.
-- **Menu → Salva copia offline cifrata** è facoltativo e disponibile con accesso mantenuto. Chi può aprire l’app sul dispositivo può consultarla anche senza rete. Conserva solo l’ultima sincronizzazione, incluso il mese consultato, con chiave Android Keystore. Il cambio di profilo rilevato, la scadenza rilevata e l’uscita rimuovono la copia. È possibile eliminarla dal Menu.
+- **Menu → Sincronizzazione → Salva copia offline cifrata** è facoltativo e disponibile con accesso mantenuto. Chi può aprire l’app sul dispositivo può consultarla anche senza rete. Conserva solo l’ultima sincronizzazione, incluso il mese consultato, con chiave Android Keystore. Il cambio di profilo rilevato, la scadenza rilevata e l’uscita rimuovono la copia. È possibile eliminarla dal Menu.
 - Riferimento per le letture GET [open-viva/endpoints](https://github.com/open-viva/endpoints). Test con risposte simulate, senza credenziali scolastiche. I messaggi diretti sono sperimentali.
 
 ## 0.4.1 Beta · Mantieni l’accesso
