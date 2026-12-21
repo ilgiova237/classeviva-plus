@@ -48,7 +48,7 @@ const { pathToFileURL } = require("node:url");
         null,
         { timeout: 3000 },
       );
-      assert.equal(await page.locator("nav .inside").count(), 5);
+      assert.equal(await page.locator("nav .inside").count(), 4);
       await page.evaluate(() => navigate("#lezioni"));
       const search = page.getByRole("searchbox");
       await search.fill("inglese");

@@ -326,10 +326,103 @@ main .grid + .card {
   border-radius: 19px;
   background: var(--surface);
 }
-.state-card img {width: min(45%, 148px); aspect-ratio: 1;}
+.state-card img {
+  width: min(45%, 148px);
+  aspect-ratio: 1;
+}
 .state-card:has(img[src="offline_sticker.svg"]) {
   display: flex;
   padding: 8px 12px;
   text-align: left;
 }
-.state-card img[src="offline_sticker.svg"] {width: 56px;}
+.state-card img[src="offline_sticker.svg"] {
+  width: 56px;
+}
+
+body[data-screen="today"] .days {
+  margin-top: 5px;
+}
+.strip-month {
+  margin-top: 6px;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+body[data-screen="today"] .days button {
+  padding: 8px 0;
+  border-radius: 50px;
+}
+body[data-screen="today"] .days b {
+  height: auto;
+  width: auto;
+  margin-top: 3px;
+}
+body[data-screen="today"] .chosen {
+  background: white;
+  color: var(--red);
+}
+body[data-screen="today"] .chosen b::before {
+  display: none;
+}
+body[data-screen="today"] .row .tile-icon,
+body[data-screen="today"] .row > svg {
+  display: none;
+}
+body[data-screen="today"] .row p {
+  border-top: 1px solid #8884;
+  padding-top: 8px;
+  margin-top: 8px;
+}
+body[data-screen="today"] section {
+  margin-bottom: 22px;
+}
+body[data-screen="today"] h3 a {
+  border: 1px solid currentColor;
+  color: var(--accent, var(--red));
+  font-size: 12px;
+  padding: 5px 12px;
+  border-radius: 24px;
+}
+.dashboard-mean {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+}
+.dashboard-mean strong {
+  display: grid;
+  place-items: center;
+  border: 12px solid #608c20;
+  width: 98px;
+  height: 98px;
+  border-radius: 50%;
+  font-size: 18px;
+}
+.dashboard-mean .low {
+  border-color: var(--red);
+}
+.dashboard-mean small {
+  display: block;
+  margin: 6px 0;
+}
+.agenda-rail {
+  border-left: 2px solid #ac7777;
+  margin-left: 6px;
+  padding-left: 16px;
+}
+.agenda-rail h3 {
+  position: relative;
+  margin: 18px 0 10px;
+}
+.agenda-rail h3::before {
+  content: "";
+  position: absolute;
+  left: -21px;
+  top: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ac7777;
+}
+body[data-screen="grades"] .row {
+  padding-block: 10px;
+}
