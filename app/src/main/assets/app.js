@@ -474,6 +474,7 @@ function render() {
   $(".tabs .active")?.scrollIntoView({ inline: "center" });
   window.scrollTo(0, history.state?.scroll || 0);
   if ($(".carousel")) $(".carousel").scrollLeft = history.state?.rail || 0;
+  moveStrip();
   enhancePage(page);
   transitionPage();
 }

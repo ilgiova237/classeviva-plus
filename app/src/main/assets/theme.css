@@ -137,7 +137,9 @@
   z-index: 10;
   pointer-events: none;
 }
-[data-appearance="dark"] .splash { background: #111; }
+[data-appearance="dark"] .splash {
+  background: #111;
+}
 .splash canvas {
   position: absolute;
   width: 100%;
@@ -146,8 +148,37 @@
 .splash b {
   z-index: 1;
   opacity: 0;
-  font: italic 1000 clamp(28px, 9vw, 44px) Arial;
-  letter-spacing: -2px;
+  position: absolute;
+  inset: 0;
+  display: block;
+  font:
+    800 min(3.94vw, 20.1px) / 1 Gilroy,
+    sans-serif;
+}
+.splash b > span {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+.splash .brand {
+  top: 43.46%;
+  font: 400 min(14.06vw, 71.7px) / 1 cvv_icons;
+}
+.splash .brand sup {
+  font:
+    800 0.63em Gilroy,
+    sans-serif;
+  vertical-align: top;
+}
+.splash .audience {
+  top: 57.19%;
+  letter-spacing: 0.14em;
+}
+.splash .edition {
+  top: 93.1%;
+  letter-spacing: 0.1em;
+  font-size: 0.81em;
 }
 @media (prefers-reduced-motion: no-preference) {
   .card[href],

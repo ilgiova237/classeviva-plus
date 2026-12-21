@@ -193,11 +193,50 @@ function gradeBadge(row, mini = false) {
     "</span>"
   );
 }
+const sectionIcons = {
+  grades: "notebook-tabs",
+  agenda: "calendar-days",
+  homework: "list-checks",
+  materials: "folder",
+  lessons: "book-open",
+  absences: "clock",
+  board: "mail",
+  messages: "mail-open",
+  subjects: "graduation-cap",
+  stats: "chart-column",
+  sync: "database",
+  services: "layout-grid",
+  teachers: "users",
+  talks: "calendar",
+  payments: "wallet",
+  reports: "files",
+  notes: "file-text",
+};
+function leading(key, row) {
+  if (key === "grades") return gradeBadge(row);
+  if (key === "absences") {
+    const code = row[1].startsWith("Ritardo")
+      ? "R"
+      : row[1] === "Uscita anticipata"
+        ? "U"
+        : "A";
+    return '<span class="badge event ' + code + '">' + code + "</span>";
+  }
+  return sectionIcons[key]
+    ? '<span class="tile-icon">' + schoolIcon(sectionIcons[key]) + "</span>"
+    : "";
+}
 function link(target, label) {
   return (
     '<a class="card between" href="#' +
     target +
-    '"><b>' +
+    '">' +
+    (sectionIcons[target]
+      ? '<span class="tile-icon">' +
+        schoolIcon(sectionIcons[target]) +
+        "</span>"
+      : "") +
+    "<b>" +
     esc(label) +
     "</b>" +
     arrow +
@@ -227,11 +266,11 @@ function items(key, filter = () => true, mini = false) {
           '<a class="row" href="' +
           href +
           '">' +
-          (grade ? gradeBadge(row) : "") +
+          leading(key, row) +
           "<div><b>" +
           esc(row[1]) +
           "</b><small>" +
-          schoolIcon("calendar") +
+          (row[0] ? schoolIcon("calendar") : "") +
           " " +
           esc(dateLabel(row[0])) +
           " " +
@@ -246,6 +285,7 @@ function items(key, filter = () => true, mini = false) {
       .join("") || '<p class="small">Nessun elemento nel periodo.</p>'
   );
 }
+let lastView;
 function liveRender() {
   const [page, num] = stack[stack.length - 1].split("/");
   const all = profile.grades || [];
@@ -313,6 +353,16 @@ function liveRender() {
       }) +
       "</h2>" +
       latest +
+      ["absences", "notes"]
+        .map((key) =>
+          profile[key]?.some(same)
+            ? "<h3>" +
+              (labels[key] || services[key]) +
+              "</h3>" +
+              items(key, same)
+            : "",
+        )
+        .join("") +
       "<h3>Agenda</h3>" +
       items("agenda", same) +
       "<h3>Lezioni</h3>" +
@@ -499,14 +549,49 @@ function liveRender() {
       body;
   }
   main.innerHTML = body;
-  if (main.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches)
-    main.animate(
-      [
-        { opacity: 0.25, transform: "translateY(12px)" },
-        { opacity: 1, transform: "none" },
-      ],
-      { duration: 225, easing: "ease-out" },
-    );
+  const tab = document.querySelector(".tabs .active");
+  if (tab) tab.scrollIntoView({ inline: "center", block: "nearest" });
+  moveStrip();
+  const next = {
+    page,
+    depth: stack.length,
+    day,
+    index: pages.findIndex((p) => p[0] === stack[0]),
+    tab: tab ? [...tab.parentNode.children].indexOf(tab) : -1,
+  };
+  const old = lastView;
+  lastView = next;
+  if (main.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const sameTabSet = old && old.tab >= 0 && next.tab >= 0;
+    const horizontal =
+      old && (old.day !== day || sameTabSet || old.index !== next.index);
+    const direction = old
+      ? Math.sign(
+          day - old.day ||
+            (sameTabSet ? next.tab - old.tab : 0) ||
+            next.index - old.index ||
+            next.depth - old.depth,
+        )
+      : 0;
+    const effect = horizontal
+      ? "translateX(" + direction * 30 + "px)"
+      : direction < 0
+        ? "scale(1.025)"
+        : "scale(.965)";
+    if (!old || direction || page !== old.page) {
+      main.animate(
+        [
+          { opacity: 0.18, transform: effect },
+          { opacity: 1, transform: "none" },
+        ],
+        {
+          duration: direction < 0 ? 225 : 270,
+          easing: "cubic-bezier(.2,0,0,1)",
+          id: "register-route",
+        },
+      );
+    }
+  }
   document.querySelector("nav").innerHTML = pages
     .map(
       ([id, label, icon]) =>
@@ -530,7 +615,7 @@ function liveRender() {
 function liveBack() {
   const sheet = document.querySelector("dialog[open]");
   if (sheet) {
-    sheet.close();
+    sheet.dismiss();
     return true;
   }
   if (stack.length === 1) return false;
@@ -605,6 +690,9 @@ function pending(active) {
   const main = document.querySelector("main");
   main.setAttribute("aria-busy", String(active));
   document.body.classList.toggle("refreshing", active);
+  const indicator = document.querySelector(".refresh-indicator");
+  indicator.hidden = !active;
+  indicator.style.removeProperty("transform");
 }
 function detailsSheet(key, id) {
   const record = profile[key][id];
@@ -637,19 +725,10 @@ function detailsSheet(key, id) {
   }
   if (["absences", "messages", "board"].includes(key))
     sheet.insertAdjacentHTML("beforeend", portalLink());
-  sheet.querySelector("button").onclick = () => sheet.close();
+  sheet.querySelector("button").onclick = () => sheet.dismiss();
   sheet.onclose = () => sheet.remove();
   document.body.append(sheet);
-  sheet.showModal();
-  if (sheet.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches)
-    sheet.animate(
-      [{ transform: "translateY(100%)" }, { transform: "translateY(0)" }],
-      { duration: 250, easing: "cubic-bezier(.2,0,0,1)" },
-    );
-  sheet.onclick = (e) => {
-    if (e.target === sheet && e.clientY < sheet.getBoundingClientRect().top)
-      sheet.close();
-  };
+  openPanel(sheet);
 }
 document.addEventListener("input", (e) => {
   if (e.target.type !== "search") return;
@@ -659,3 +738,44 @@ document.addEventListener("input", (e) => {
     row.hidden = !row.textContent.toLocaleLowerCase("it").includes(query);
   document.querySelector(".no-match").hidden = rows.some((r) => !r.hidden);
 });
+
+// Android owns the refresh request. Mirror its 100 dp pull threshold visually.
+let origin;
+document.addEventListener(
+  "touchstart",
+  (e) => {
+    origin =
+      window.scrollY === 0 &&
+      e.touches.length === 1 &&
+      !e.target.closest("dialog,nav") &&
+      !document.body.classList.contains("refreshing")
+        ? e.touches[0]
+        : null;
+  },
+  { passive: true },
+);
+document.addEventListener(
+  "touchmove",
+  (e) => {
+    if (!origin || !e.touches.length) return;
+    const dy = e.touches[0].clientY - origin.clientY;
+    const progress = Math.min(1, dy / 100);
+    const icon = document.querySelector(".refresh-indicator");
+    icon.hidden =
+      dy < 12 || Math.abs(e.touches[0].clientX - origin.clientX) > 55;
+    if (!icon.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+      icon.style.transform =
+        "translateY(" +
+        (progress - 1) * 52 +
+        "px) rotate(" +
+        progress * 270 +
+        "deg)";
+  },
+  { passive: true },
+);
+for (const event of ["touchend", "touchcancel"])
+  document.addEventListener(event, () => {
+    origin = null;
+    if (!document.body.classList.contains("refreshing"))
+      document.querySelector(".refresh-indicator").hidden = true;
+  });

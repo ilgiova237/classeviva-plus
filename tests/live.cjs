@@ -81,7 +81,7 @@ const { pathToFileURL } = require("node:url"),
         assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
         if (process.env.PREVIEW && width !== 320)
           await p.screenshot({
-            path: "../Anteprima-070/" + n + width + ".png",
+            path: "../Anteprima-080/" + n + width + ".png",
           });
       };
       await send(data);
@@ -134,6 +134,14 @@ const { pathToFileURL } = require("node:url"),
       await click("dialog button");
       await click('nav a[href="#today"]');
       await snap("oggi");
+      await click('[data-day="2"]');
+      assert.ok(await p.isVisible('[data-day="2"].chosen'));
+      await click('[data-day="0"]');
+      await p.setViewportSize({ width: width + 4, height: 844 });
+      await p.setViewportSize({ width, height: 844 });
+      await p.waitForTimeout(100);
+      assert.equal(await p.locator("nav .outside").count(), 5);
+      assert.equal(await p.locator("nav .inside").count(), 5);
       assert.ok((await p.innerText("main")).includes("Porta il quaderno"));
       await click('nav a[href="#didactics"]');
       await click('a[href="#lessons"]');
@@ -142,6 +150,13 @@ const { pathToFileURL } = require("node:url"),
       await p.fill("input", "poesia");
       await click(".row");
       await snap("lezione");
+      const drag = await p.locator(".panel-handle").boundingBox();
+      await p.mouse.move(drag.x + 50, drag.y + 12);
+      await p.mouse.down();
+      await p.mouse.move(drag.x + 50, drag.y + 126, { steps: 6 });
+      await p.mouse.up();
+      await p.waitForSelector("dialog", { state: "detached" });
+      await click(".row");
       assert.ok(await p.evaluate(() => liveBack()));
       await p.evaluate(() => pending(true));
       await send(data);
