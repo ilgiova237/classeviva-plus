@@ -1,0 +1,361 @@
+@font-face {
+  font-family: MaterialIcons;
+  src: url("MaterialIcons-Regular.otf");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: font_awesome_regular;
+  src: url("font_awesome_regular.otf");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: font_awesome_solid;
+  src: url("font_awesome_solid.otf");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: font_awesome_duotone;
+  src: url("font_awesome_duotone.otf");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: CupertinoIcons;
+  src: url("CupertinoIcons.ttf");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: cvv_icons;
+  src: url("cvv_icons.ttf");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: gs_icons;
+  src: url("gs_icons.ttf");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: BentonSansPro;
+  src: url("BentonSansPro-Light.otf");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: BentonSansPro;
+  src: url("BentonSansPro-LightItalic.otf");
+  font-weight: 300;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: BentonSansPro;
+  src: url("BentonSansPro-Book.otf");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: BentonSansPro;
+  src: url("BentonSansPro-BookItalic.otf");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: BentonSansPro;
+  src: url("BentonSansPro-Medium.otf");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: BentonSansPro;
+  src: url("BentonSansPro-MediumItalic.otf");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: BentonSansPro;
+  src: url("BentonSansPro-Bold.otf");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: BentonSansPro;
+  src: url("BentonSansPro-BoldItalic.otf");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: Gilroy;
+  src: url("Gilroy-Regular.otf");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: Gilroy;
+  src: url("Gilroy-RegularItalic.otf");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: Gilroy;
+  src: url("Gilroy-Medium.otf");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: Gilroy;
+  src: url("Gilroy-MediumItalic.otf");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: Gilroy;
+  src: url("Gilroy-SemiBold.otf");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: Gilroy;
+  src: url("Gilroy-SemiBoldItalic.otf");
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: Gilroy;
+  src: url("Gilroy-Bold.otf");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: Gilroy;
+  src: url("Gilroy-BoldItalic.otf");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: Gilroy;
+  src: url("Gilroy-ExtraBold.otf");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: Gilroy;
+  src: url("Gilroy-ExtraBoldItalic.otf");
+  font-weight: 800;
+  font-style: italic;
+  font-display: swap;
+}
+body {
+  font:
+    14px/1.45 Gilroy,
+    P,
+    Arial,
+    sans-serif;
+}
+small,
+.small,
+.month,
+.days button {
+  font-family: BentonSansPro, P, sans-serif;
+}
+.title,
+h2,
+h3,
+.badge,
+.ring,
+.tabs a,
+.days b,
+.action {
+  font-family: Gilroy, P, sans-serif;
+  font-weight: 800;
+}
+.title,
+.days b {
+  line-height: 1.2;
+}
+.logo {
+  font:
+    800 24px/1.1 Gilroy,
+    P,
+    sans-serif;
+  letter-spacing: -0.8px;
+}
+.logo span {
+  font: 400 18px/1 cvv_icons;
+  letter-spacing: normal;
+}
+.school-icon {
+  overflow: visible;
+}
+.school-icon text {
+  font-style: normal;
+  letter-spacing: normal;
+}
+nav {
+  isolation: isolate;
+  overflow: hidden;
+}
+nav a {
+  position: relative;
+  font-weight: 600;
+}
+nav .selection {
+  position: absolute;
+  inset-block: 5px;
+  border-radius: 32px;
+  background: #d0000010;
+  pointer-events: none;
+}
+nav a.active,
+[data-appearance="dark"] nav a.active {
+  background: transparent;
+}
+nav a.active {
+  color: #686868;
+}
+nav .inside {
+  position: absolute;
+  inset: 0;
+  padding: inherit;
+  color: var(--red);
+  pointer-events: none;
+  clip-path: var(--clip);
+  font-weight: 700;
+}
+[data-appearance="dark"] nav .selection {
+  background: #ffffff17;
+}
+[data-appearance="dark"] nav a.active {
+  color: #d1d1d1;
+}
+[data-appearance="dark"] nav .inside {
+  color: var(--accent);
+}
+.days button {
+  position: relative;
+}
+.days .active b {
+  background: white;
+  color: var(--red);
+}
+.days button b {
+  font-weight: 700;
+}
+.grade-detail {
+  text-align: center;
+  padding: 25px 18px;
+}
+.grade-detail .badge {
+  width: 78px;
+  height: 78px;
+  font-size: 30px;
+  margin: auto;
+}
+.grade-detail p {
+  margin-bottom: 0;
+}
+.empty-tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  color: #686868;
+}
+[data-appearance="dark"] .empty-tile {
+  color: #d1d1d1;
+}
+.timeline {
+  border-left: 2px solid #8883;
+  margin: 0 0 14px 7px;
+  padding-left: 17px;
+}
+.timeline .lesson {
+  position: relative;
+}
+.timeline .lesson::before {
+  content: "";
+  position: absolute;
+  left: -24px;
+  top: 21px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--red);
+  border: 2px solid var(--bg);
+}
+@media (max-width: 370px) {
+  body {
+    font-size: 12px;
+  }
+  .logo {
+    font-size: 21px;
+  }
+  .logo span {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .grade-detail {
+    animation: sheet-in 0.26s cubic-bezier(0.2, 0, 0, 1);
+  }
+  .sort.lift {
+    animation: wobble 0.24s ease-in-out infinite alternate;
+  }
+  @keyframes sheet-in {
+    from {
+      transform: translateY(24px);
+      opacity: 0;
+    }
+  }
+  @keyframes wobble {
+    from {
+      rotate: -0.6deg;
+    }
+    to {
+      rotate: 0.6deg;
+    }
+  }
+}
+.size-row {margin-top:12px}
+.size-row select {padding:8px 14px}
+.sized .wide {grid-column:1/-1}
+.sized .compact {padding:12px 9px;min-width:0}
+.compact .ring {margin:6px auto;width:90px;height:90px}
+.compact h3 {font-size:13px}
+.mini-row {font-size:12px;gap:6px;margin-top:5px}
+.meal-month {margin-top:10px}
+.meal-month summary {font-weight:700;color:var(--red)}
+[data-appearance="dark"] .meal-month summary {color:var(--accent)}
+.meal-month .month-grid {gap:6px 1px}
+.meal-month .selected {outline:2px solid currentColor}
+.rail-button {padding:5px;color:var(--red)}
+.rail-button:first-of-type {margin-left:7px}
+.rail-button svg {width:15px;height:15px}
+[data-appearance="dark"] .rail-button {color:var(--accent)}
+.filters-sheet {border:0;border-radius:22px 22px 0 0;background:var(--surface);color:inherit;width:min(100%,510px);margin:auto auto 0;padding:22px}
+.filters-sheet::backdrop {background:#0006}
+.filters-sheet>button {width:100%;padding:14px 0;border-top:1px solid #8883}
+.filters-sheet svg {color:var(--red)}

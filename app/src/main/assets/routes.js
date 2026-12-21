@@ -101,10 +101,10 @@ function otherScreen(page, id) {
       return view("Badge · Demo", badgeView(true), "badge");
     case "scanner":
       return view(
-        "Lettore · Demo",
+        "Lettore",
         box(
           "Inquadra un codice",
-          `<div class="scan">${icon("scan-line")}</div>${hint("Anteprima offline senza accesso alla fotocamera.")}${action("codice", "Prova il badge di esempio")}`,
+          `<div class="scan">${icon("scan-line")}</div>${hint("Scatta una foto ravvicinata o scegli un’immagine. Il risultato viene mostrato solo su questo dispositivo. Il lettore non effettua accessi.")}<a class="action launch" href="cvplus://photo">Scatta foto</a><a class="action launch outline" href="cvplus://pick">Scegli immagine</a>${action("codice", "Prova il badge di esempio")}`,
         ),
         "badge",
       );
@@ -140,7 +140,7 @@ function otherScreen(page, id) {
     case "versione":
       return view(
         "Versione applicazione",
-        box("ClasseViva+", "0.3.3 Beta · Android") +
+        box("ClasseViva+", "0.3.4 Beta · Android") +
           entry("migrazione", "Studenti e Famiglie", "info") +
           entry("web", "Risorse della demo", "book-open"),
         "impostazioni",

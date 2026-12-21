@@ -27,7 +27,7 @@ function registry(grades, absence, shortcuts) {
   if (demo.get("overall"))
     appointments.push("<p>Colloquio generale · 8 novembre · 15:00</p>");
   const content = {
-    grades,
+    grades: gradePanels(grades),
     absence,
     shortcuts,
     due: `<a class="card" href="#compiti"><div class="between"><b>Compiti</b>${arrow}</div>${remaining.map((d) => `<p class="between"><span>${tasks[d][0]}</span><small>${d} ottobre</small></p>`).join("") || "<p>Tutti i compiti sono svolti</p>"}</a>`,
@@ -42,7 +42,7 @@ function registry(grades, absence, shortcuts) {
   );
 }
 function configure() {
-  return `<p class="small">Scegli le schede da mostrare e usa le frecce o trascina la maniglia per ordinarle.</p>${layout.map((k, i) => `<div data-tile="${k}" class="row sort"><button class="handle" aria-label="Trascina ${tiles[k]}">${icon("grip-vertical")}</button><label class="grow"><input type="checkbox" data-show="${k}" ${demo.get("hide-" + k) ? "" : "checked"}>${tiles[k]}</label><button aria-label="Sposta su ${tiles[k]}" data-move="-1" ${i === 0 ? "disabled" : ""}>${icon("chevron-up")}</button><button aria-label="Sposta giù ${tiles[k]}" data-move="1" ${i === layout.length - 1 ? "disabled" : ""}>${icon("chevron-down")}</button></div>`).join("")}<button class="action outline" id="reset-layout">Ripristina ordine e schede</button>`;
+  return `<p class="small">Scegli le schede da mostrare e usa le frecce o trascina la maniglia per ordinarle.</p>${layout.map((k, i) => `<div data-tile="${k}" class="row sort"><button class="handle" aria-label="Trascina ${tiles[k]}">${icon("grip-vertical")}</button><label class="grow"><input type="checkbox" data-show="${k}" ${demo.get("hide-" + k) ? "" : "checked"}>${tiles[k]}</label><button aria-label="Sposta su ${tiles[k]}" data-move="-1" ${i === 0 ? "disabled" : ""}>${icon("chevron-up")}</button><button aria-label="Sposta giù ${tiles[k]}" data-move="1" ${i === layout.length - 1 ? "disabled" : ""}>${icon("chevron-down")}</button></div>`).join("")}${sizeOptions()}<button class="action outline" id="reset-layout">Ripristina ordine e schede</button>`;
 }
 function saveLayout() {
   try {
@@ -114,7 +114,7 @@ function filterList(input) {
   const q = normalize(input.value.trim());
   let count = 0;
   for (const el of document.querySelectorAll(
-    "main > .row, main > article, main > details, main > div.card",
+    "main > .row, main > article, main > details, main > .timeline > details, main > div.card",
   )) {
     el.hidden = !normalize(el.textContent).includes(q);
     if (!el.hidden) count++;
@@ -137,7 +137,7 @@ function todayExtra(day) {
       ? `<h2>Agenda</h2>${schedule.map(([, kind, name, time]) => `<a class="card" href="#agenda/${kind}"><small>${kind}</small><h3>${name}</h3>${time}</a>`).join("")}`
       : "") +
     (todayLessons.length
-      ? `<h2>Lezioni</h2>${todayLessons.map(([, time, s, topic, detail]) => `<details class="card lesson"><summary><small>${time}</small><div class="between"><b>${s}</b>${icon("chevron-down")}</div>${topic}</summary><hr>${detail}</details>`).join("")}`
+      ? `<h2>Lezioni</h2><div class="timeline">${todayLessons.map(([, time, s, topic, detail]) => `<details class="card lesson"><summary><small>${time}</small><div class="between"><b>${s}</b>${icon("chevron-down")}</div>${topic}</summary><hr>${detail}</details>`).join("")}</div>`
       : "") +
     (day === 30
       ? `<h2>Note e annotazioni</h2>${card("note", "Materiale per la prossima lezione")}`
@@ -156,6 +156,8 @@ document.addEventListener("click", (e) => {
   const btn = e.target.closest("button");
   if (!btn) return;
   if (btn.id === "reset-layout") {
+    demo.set("mini-mean", false);
+    demo.set("mini-list", false);
     layout = Object.keys(tiles);
     layout.forEach((k) => demo.set("hide-" + k, false));
     saveLayout();

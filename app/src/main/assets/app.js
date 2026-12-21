@@ -1,5 +1,5 @@
 const $ = (s) => document.querySelector(s);
-const icon = (n) => icons[n];
+const icon = schoolIcon;
 const arrow = `<span class="arrow">${icon("arrow-right")}</span>`;
 const nav = [
   ["oggi", "Oggi", "calendar"],
@@ -104,7 +104,7 @@ const teachers = {
 const homework = (d) =>
   tasks[d]
     ? `<article class="card"><h3>${tasks[d][0].toUpperCase()}</h3><small>${icon("user-round")} ${teachers[tasks[d][0]]} &nbsp; ${icon("clock")} 07:30 - 08:30</small><hr>${tasks[d].slice(1, 3).join("<br>")}${tasks[d][3] ? `<details><summary class="small">${icon("chevron-down")} Vedi di più</summary>${tasks[d][3]}</details>` : ""}<button class="task-toggle" data-task="${d}" aria-pressed="${demo.get("task" + d)}">${demo.get("task" + d) ? icon("check-circle") + " Svolto" : icon("circle") + " Segna come svolto"}</button></article>`
-    : '<p class="small">Nessun compito assegnato</p>';
+    : `<div class="card empty-tile">${icon("list-checks")}Nessun compito assegnato</div>`;
 // Keep filters and day changes in the current Android back-stack entry.
 function navigate(hash, replace = false) {
   if (hash === location.hash) return;
@@ -185,7 +185,8 @@ function transitionPage() {
       transform: "translateX(" + x / 2 + "px)",
     });
   if (now.nav !== old.nav)
-    play($("nav .active svg"), { transform: "translateY(3px) scale(.8)" }, 210);
+    document.querySelectorAll("nav .active svg").forEach(el =>
+      play(el, { transform: "translateY(3px) scale(.8)" }, 210));
 }
 function render() {
   const [page, arg] = location.hash.slice(1).split("/");
@@ -264,7 +265,7 @@ function render() {
                 })
                 .join("")}</div>`
             : id === "2"
-              ? "<p>Nessuna valutazione</p>"
+              ? `<div class="card empty-tile">${icon("notebook-tabs")}Nessuna valutazione</div>`
               : marks.map(gradeRow).join("");
         body += entry("medie", "Media e medie periodali", "chart-column");
         break;
@@ -280,7 +281,7 @@ function render() {
         const m = marks[id] || marks[0];
         title = "Dettaglio valutazione";
         parent = "voti";
-        body = `<article class="card">${badge(m)}<h2>${m[0]}</h2>${m[2]} ottobre 2024 · Scritto/Grafico<hr>${m[3]}</article>`;
+        body = `<article class="card grade-detail">${badge(m)}<h2>${m[0]}</h2><small>${icon("calendar")} ${m[2]} ottobre 2024 · Scritto/Grafico</small><p>1° Quadrimestre</p><hr><b>${m[3]}</b><p class="small">${teachers[m[0]] || ""}</p></article>`;
         break;
       }
       case "assenze":
@@ -360,13 +361,13 @@ function render() {
         title = "Lezioni";
         parent = "didattica";
         body =
-          searchBox("Lezioni") +
+          searchBox("Lezioni") + '<div class="timeline">' +
           lessons
             .map(
               ([day, time, subject, topic, description]) =>
                 `<details class="card lesson"><summary><small>${day} ottobre 2024 · ${time}</small><div class="between"><b>${subject}</b>${icon("chevron-down")}</div>${topic}</summary><hr><small>${icon("user-round")} ${teachers[subject]}</small><p>${description}</p></details>`,
             )
-            .join("");
+            .join("") + "</div>";
         break;
       case "shop":
         title = "Shop";
@@ -436,7 +437,7 @@ function render() {
           (_, i) => selected - date.getDay() + i,
         );
         const d = selected;
-        custom = `<div class="between"><div><div class="logo">CLASSEVIVA+</div><div class="month">${date.toLocaleDateString("it-IT", { month: "long", year: "numeric" })} · Demo</div></div><div class="flex"><a href="#registro" aria-label="Registro">${icon("book-user")}</a><a href="#agenda" aria-label="Agenda">${icon("calendar-days")}</a><a href="#profilo" aria-label="Profilo"><span class="avatar">AL</span></a></div></div><div class="days">${days.map((n, i) => `<button data-day="${n}" ${n < 1 || n > 365 ? "disabled" : ""} class="${n === d ? "active" : ""}">${["dom", "lun", "mar", "mer", "gio", "ven", "sab"][i]}<b>${new Date(2024, 9, n).getDate()}</b></button>`).join("")}</div>`;
+        custom = `<div class="between"><div><div class="logo" aria-label="ClasseViva+"><span aria-hidden="true">&#xe902;</span>+</div><div class="month">${date.toLocaleDateString("it-IT", { month: "long", year: "numeric" })} · Demo</div></div><div class="flex"><a href="#registro" aria-label="Registro">${icon("book-user")}</a><a href="#agenda" aria-label="Agenda">${icon("calendar-days")}</a><a href="#profilo" aria-label="Profilo"><span class="avatar">AL</span></a></div></div><div class="days">${days.map((n, i) => `<button data-day="${n}" ${n < 1 || n > 365 ? "disabled" : ""} class="${n === d ? "active" : ""}">${["dom", "lun", "mar", "mer", "gio", "ven", "sab"][i]}<b>${new Date(2024, 9, n).getDate()}</b></button>`).join("")}</div>`;
         const ev = events.find((e) => e[1] === d);
         body =
           (ev
@@ -469,9 +470,11 @@ function render() {
         )
         .join("");
   $("nav").hidden = !!parent;
+  capsule($("nav"), parent ? -1 : nav.findIndex(([key]) => key === section));
   $(".tabs .active")?.scrollIntoView({ inline: "center" });
   window.scrollTo(0, history.state?.scroll || 0);
   if ($(".carousel")) $(".carousel").scrollLeft = history.state?.rail || 0;
+  enhancePage(page);
   transitionPage();
 }
 document.addEventListener("click", (e) => {
