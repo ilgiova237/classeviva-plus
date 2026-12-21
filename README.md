@@ -4,6 +4,10 @@ Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La
 
 <img src="docs/oggi.png" width="30%" alt="Oggi"> <img src="docs/registro.png" width="30%" alt="Registro"> <img src="docs/materie.png" width="30%" alt="Materie">
 
+## 0.9.1 Beta · Temi e stati del registro
+
+Le tre anteprime dei temi e le illustrazioni per pagine vuote e copia offline provengono dal pacchetto Android 7402 fornito per il confronto. I cinque SVG sono inclusi localmente. La disposizione dei componenti è ricostruita.
+
 ## 0.9.0 Beta · Due profili
 
 Da Android 9, apri **Menu → Apri profilo 2** oppure usa il pulsante nella schermata di accesso. Accedi al secondo profilo e scegli se mantenere la sessione. **Chiudi** torna alla schermata precedente. Ogni profilo ha cookie, preferenze, chiave della copia offline, avvisi e sincronizzazione indipendenti. **Esci** agisce sul profilo aperto. Chi ha accesso al telefono sbloccato può aprire entrambi. Android 8 mantiene il profilo principale.

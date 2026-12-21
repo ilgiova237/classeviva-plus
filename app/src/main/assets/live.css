@@ -315,3 +315,21 @@ main .grid + .card {
   font-weight: 700;
   color: var(--accent, var(--red));
 }
+
+.state-card {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 18px 12px;
+  margin-bottom: 12px;
+  border-radius: 19px;
+  background: var(--surface);
+}
+.state-card img {width: min(45%, 148px); aspect-ratio: 1;}
+.state-card:has(img[src="offline_sticker.svg"]) {
+  display: flex;
+  padding: 8px 12px;
+  text-align: left;
+}
+.state-card img[src="offline_sticker.svg"] {width: 56px;}

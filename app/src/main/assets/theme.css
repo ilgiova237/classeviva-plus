@@ -77,39 +77,7 @@
   font-size: 13px;
   width: 32%;
 }
-.phone {
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 3px;
-  height: 110px;
-  width: 61px;
-  border: 1px solid #d1d1d1;
-  border-radius: 11px;
-  background: white;
-}
-.phone b {
-  color: #d00000;
-  font: italic 900 10px Arial;
-}
-.phone i {
-  width: 49px;
-  height: 13px;
-  background: #e8e8e8;
-  border-radius: 5px;
-}
-.phone.dark {
-  background: #222;
-}
-.phone.dark i {
-  background: #606060;
-}
-.phone.system {
-  background: linear-gradient(90deg, white 50%, #222 50%);
-}
-.phone.system i {
-  background: linear-gradient(90deg, #e8e8e8 50%, #6f6f6f 50%);
-}
+.phone { display: block; height: 100px; width: auto; max-width: 100%; }
 .radio {
   height: 20px;
   width: 20px;

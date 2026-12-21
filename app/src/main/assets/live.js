@@ -243,8 +243,15 @@ function link(target, label) {
     "</a>"
   );
 }
+function emptyState(message, offline=false) {
+  return '<div class="state-card"><img alt="" src="'+
+    (offline?"offline_sticker":"empty_page_sticker")+'.svg"><b>'+message+'</b></div>';
+}
 function items(key, filter = () => true, mini = false) {
   const rows = profile[key];
+  const standalone=stack[stack.length-1]===key && key!=="agenda";
+  if(standalone && !rows) return emptyState("Sezione non disponibile.",profile.offline);
+  if(standalone && !rows.length) return emptyState("Nessun elemento nel periodo.");
   if (!rows) return '<p class="small">Sezione non disponibile.</p>';
   return (
     rows
@@ -551,9 +558,11 @@ function liveRender() {
     body =
       '<label class="finder">' +
       schoolIcon("search") +
-      '<input type="search" aria-label="Cerca" placeholder="Cerca"></label><p hidden class="no-match">Nessun risultato</p>' +
+      '<input type="search" aria-label="Cerca" placeholder="Cerca"></label><div hidden class="no-match">' + emptyState("Nessun risultato") + '</div>' +
       body;
   }
+  if(profile.offline && (page==="sync" || page==="menu"))
+    body=emptyState("Stai consultando la copia offline",true)+body;
   main.innerHTML = body;
   const tab = document.querySelector(".tabs .active");
   if (tab) tab.scrollIntoView({ inline: "center", block: "nearest" });
