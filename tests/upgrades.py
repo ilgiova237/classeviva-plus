@@ -7,7 +7,7 @@ import android as ui
 
 package = "it.classevivaplus.demo"
 ui.width, ui.height = 720, 1520
-codes = {"0.4.1":13, "0.5.0":14, "0.7.0":16, "0.7.1":17, "0.8.0":17}
+codes = {"0.4.1":13, "0.5.0":14, "0.7.0":16, "0.7.1":17, "0.8.0":17, "0.9.0":18}
 apk_dir = Path(os.environ["RUNNER_TEMP"])
 
 
@@ -56,9 +56,34 @@ def no_resume():
 assert os.environ.get("GITHUB_ACTIONS") == "true" and ui.adb("get-serialno").startswith(b"emulator-")
 # Separate emulator scenarios. No uninstall or data reset within an upgrade chain.
 enter("0.4.1")
-for target in ["0.5.0", "0.7.0", "0.8.0"]:
+for target in ["0.5.0", "0.7.0", "0.8.0", "0.9.0"]:
     install(target, update=True)
     check_profile(target)
+ui.find_label("Menu", True)
+ui.find_label("Apri profilo 2", True)
+ui.find_label("Mantieni", True)
+ui.find_label("Apri web.spaggiari.eu", True)
+ui.find_label("Leggi dati", True)
+ui.find_label("Secondo simulato")
+ui.find_label("Scienze")
+ui.find_label("Menu", True)
+ui.find_label("Sincronizzazione", True)
+ui.find_label("Salva copia offline", True)
+ui.find_label("Elimina copia offline")
+files=ui.adb("exec-out","run-as",package,"ls","no_backup").splitlines()
+assert b"register.v1.second" in files and b"register.v1" not in files
+ui.find_label("Chiudi",True)
+ui.find_label("Apri profilo 2", True)
+ui.find_label("Secondo simulato")
+ui.find_label("Menu", True)
+ui.find_label("Esci e rimuovi", True)
+time.sleep(3)
+assert b"register.v1.second" not in ui.adb("exec-out","run-as",package,"ls","no_backup")
+ui.adb("shell","am","force-stop",package)
+ui.start()
+time.sleep(12)
+check_profile("0.9.0")
+print("Verified independent profile logout",flush=True)
 ui.find_label("Menu", True)
 ui.find_label("Esci e rimuovi", True)
 time.sleep(3)

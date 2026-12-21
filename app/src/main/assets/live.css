@@ -306,3 +306,12 @@ main .row p {
 main .grid + .card {
   margin-top: 12px;
 }
+
+.profile-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  font-weight: 700;
+  color: var(--accent, var(--red));
+}

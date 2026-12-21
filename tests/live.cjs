@@ -38,7 +38,7 @@ const { pathToFileURL } = require("node:url"),
           ],
           [day, "Geografia", "Scritto", "<img src=x>", "5", "red"],
         ],
-        copy: true,
+        canOpenSecond:true,slot:1,copy: true,
         background: false,
         materials: [
           [
@@ -81,7 +81,7 @@ const { pathToFileURL } = require("node:url"),
         assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
         if (process.env.PREVIEW && width !== 320)
           await p.screenshot({
-            path: "../Anteprima-080/" + n + width + ".png",
+            path: "../Anteprima-090/" + n + width + ".png",
           });
       };
       await send(data);
@@ -92,6 +92,7 @@ const { pathToFileURL } = require("node:url"),
       assert.ok((await p.innerText("main")).includes("Sistemi"));
       await click('nav a[href="#menu"]');
       await snap("menu");
+      assert.ok(await p.isVisible('a[href="cvplus://second"]'));
       await click('a[href="#services"]');
       await snap("servizi");
       await click('a[href="#materials"]');

@@ -12,8 +12,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
 import org.json.*;
 
-public final class RegisterJob extends JobService {
-    private static final int ID=70;
+public class RegisterJob extends JobService {
+    private static final int ID=Profiles.second?71:70;
     private static final String CHANNEL="registro";
     private static final String HOME="https://web.spaggiari.eu/";
     static boolean visible;
@@ -25,11 +25,11 @@ public final class RegisterJob extends JobService {
     private boolean started;
 
     private static SharedPreferences prefs(Context c) {
-        return c.getSharedPreferences("portal",MODE_PRIVATE);
+        return c.getSharedPreferences(Profiles.storage("portal"),MODE_PRIVATE);
     }
     static boolean enable(Context c) {
         if(!prefs(c).getBoolean("resume",false)||!prefs(c).getBoolean("copy",false)) return false;
-        JobInfo job=new JobInfo.Builder(ID,new ComponentName(c,RegisterJob.class))
+        JobInfo job=new JobInfo.Builder(ID,new ComponentName(c,Profiles.second?Profiles.SecondJob.class:RegisterJob.class))
             .setPeriodic(30*60*1000L).setPersisted(true)
             .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).build();
         boolean ok=c.getSystemService(JobScheduler.class).schedule(job)==JobScheduler.RESULT_SUCCESS;
@@ -120,17 +120,18 @@ public final class RegisterJob extends JobService {
             disable(this);
             return;
         }
-        boolean changed=additions(old,fresh,"grades",9)||additions(old,fresh,"absences",4)||additions(old,fresh,"board",5);
+        int changed=(additions(old,fresh,"grades",9)?1:0)
+            +(additions(old,fresh,"absences",4)?1:0)+(additions(old,fresh,"board",5)?1:0);
         fresh.put("saved",LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
-        if(!cache.save(fresh)||!changed)return;
+        if(!cache.save(fresh)||changed==0)return;
         NotificationManager manager=getSystemService(NotificationManager.class);
         if(!manager.areNotificationsEnabled())return;
         manager.createNotificationChannel(new NotificationChannel(CHANNEL,"Novità del registro",NotificationManager.IMPORTANCE_DEFAULT));
-        PendingIntent open=PendingIntent.getActivity(this,ID,new Intent(this,MainActivity.class)
+        PendingIntent open=PendingIntent.getActivity(this,ID,new Intent(this,Profiles.second?Profiles.SecondActivity.class:MainActivity.class)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK),PendingIntent.FLAG_IMMUTABLE);
         manager.notify(ID,new Notification.Builder(this,CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle("ClasseViva+")
-            .setContentText("Ci sono novità nel registro").setAutoCancel(true)
+            .setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle(Profiles.second?"ClasseViva+ · Profilo 2":"ClasseViva+ · Profilo 1")
+            .setContentText(changed==1?"Ci sono novità nel registro":"Novità in "+changed+" sezioni del registro").setAutoCancel(true)
             .setVisibility(Notification.VISIBILITY_PRIVATE).setContentIntent(open).build());
     }
     private void finishJob(){

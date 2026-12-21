@@ -14,9 +14,9 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 import org.json.JSONObject;
 
-// One active school profile. No credentials or WebView storage in this snapshot.
+// One snapshot per profile. No credentials or WebView storage in this snapshot.
 final class OfflineRegister {
-    private static final String ALIAS = "register.v1";
+    private static final String ALIAS = Profiles.storage("register.v1");
     private final AtomicFile file;
 
     OfflineRegister(Context context) {

@@ -30,12 +30,13 @@ jobs:
       - if: inputs.upgrades
         run: |
           set -eu
-          for version in 0.4.1 0.5.0 0.7.0 0.7.1 0.8.0; do
+          for version in 0.4.1 0.5.0 0.7.0 0.7.1 0.8.0 0.9.0; do
             case "$version" in
               0.4.1) commit=6e7aa2eb7b97ceaeb2028a4fd82d76e06d58724e ;;
               0.5.0) commit=74a1fdcd948edd9fb1f7ef44f17c664dff493513 ;;
               0.7.*) commit=38594a2da435c71e1f44ebef63d205b90aff2eff ;;
               0.8.0) commit=29085374fd6f251c84a32dbd81250506eb1dff86 ;;
+              0.9.0) commit="$GITHUB_SHA" ;;
             esac
             dir="$RUNNER_TEMP/build-$version"
             mkdir "$dir"
