@@ -299,7 +299,11 @@ function items(key, filter = () => true, mini = false) {
             gradeBadge(row, true) +
             "<b>" +
             esc(row[1].toUpperCase()) +
-            "</b></a>"
+            "</b>" +
+            (document.body.dataset.screen === "register"
+              ? "<small>" + esc(row[2].split("·")[0]) + "</small>"
+              : "") +
+            "</a>"
           );
         return (
           '<a class="row" href="' +
@@ -324,6 +328,67 @@ function items(key, filter = () => true, mini = false) {
       .join("") || '<p class="small">Nessun elemento nel periodo.</p>'
   );
 }
+function initials() {
+  return esc(
+    profile.profile
+      .split("·")[0]
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((s) => s[0])
+      .join("")
+      .toUpperCase() || "•",
+  );
+}
+function accountCards() {
+  return (
+    '<div class="accounts"><article class="card"><span class="monogram">' +
+    initials() +
+    "</span><b>" +
+    esc(profile.profile) +
+    "</b><small>Profilo " +
+    (profile.slot === 2 ? 2 : 1) +
+    "</small><strong>Attivo</strong></article>" +
+    (profile.canOpenSecond
+      ? '<a class="card" href="cvplus://second">' +
+        schoolIcon("users") +
+        "Apri profilo 2</a>"
+      : "") +
+    "</div>"
+  );
+}
+function attendanceCard() {
+  if (!profile.absences) return "";
+  const groups = [
+    ["Assenza", "Assenze", "A"],
+    ["Ritardo", "Ritardi", "R"],
+    ["Uscita", "Uscite", "U"],
+  ];
+  return (
+    '<a class="card attendance-summary" href="#absences"><h3 class="between">Assenze' +
+    arrow +
+    '</h3><div class="grid">' +
+    groups
+      .map(([prefix, label, code]) => {
+        const list = profile.absences.filter((row) =>
+          row[1].startsWith(prefix),
+        );
+        return (
+          '<div class="flex"><span class="badge event ' +
+          code +
+          '">' +
+          list.length +
+          "</span><div><b>" +
+          label +
+          "</b><small>" +
+          list.filter((row) => row[2].includes("Da giustificare")).length +
+          " da giustificare</small></div></div>"
+        );
+      })
+      .join("") +
+    "</div></a>"
+  );
+}
 let lastView;
 function liveRender() {
   const [page, num] = stack[stack.length - 1].split("/");
@@ -340,7 +405,7 @@ function liveRender() {
       (page === "agenda" ? "Agenda" : pages.find((p) => p[0] === page)?.[1]) ||
       labels[page] ||
       services[page] ||
-      "Valutazioni",
+      (page === "account" ? "Account" : "Valutazioni"),
     body = "",
     more = "";
   if (num !== undefined && page !== "subject") {
@@ -408,6 +473,7 @@ function liveRender() {
     body =
       dashboardSummary(all) +
       latest +
+      attendanceCard() +
       '<div class="grid">' +
       link("agenda", "Agenda") +
       link("lessons", "Lezioni") +
@@ -428,20 +494,16 @@ function liveRender() {
         "lessons",
         (r) => r[0] >= localDate(days[3]) && r[0] <= localDate(days[9]),
       );
+  } else if (page === "account") {
+    body =
+      accountCards() +
+      link("services", "Servizi") +
+      (remembered ? link("sync", "Sincronizzazione") : "") +
+      '<a class="action outline" href="cvplus://exit">Esci e rimuovi la sessione</a>';
   } else if (page === "menu") {
     body =
-      '<article class="card"><h3>' +
-      esc(profile.profile) +
-      "</h3>Profilo " +
-      (profile.slot === 2 ? "2" : "1") +
-      (profile.canOpenSecond
-        ? '<a class="profile-link" href="cvplus://second">Apri profilo 2 ' +
-          arrow +
-          "</a>"
-        : profile.slot === 2
-          ? " · Chiudi per tornare"
-          : "") +
-      "</article>" +
+      accountCards() +
+      link("account", "Account") +
       '<div class="grid">' +
       link("grades", "Valutazioni") +
       Object.entries(labels)
@@ -568,11 +630,22 @@ function liveRender() {
     '<div class="between"><div class="title">' +
     back +
     title +
-    '</div><a href="cvplus://refresh">Aggiorna</a>' +
+    "</div>" +
+    (page === "today"
+      ? '<div class="top-tools"><a href="cvplus://refresh" aria-label="Aggiorna">' +
+        schoolIcon("refresh") +
+        '</a><a href="#agenda" aria-label="Agenda">' +
+        schoolIcon("calendar-days") +
+        '</a><a class="monogram" aria-label="Account" href="#account">' +
+        initials() +
+        "</a></div>"
+      : '<a href="cvplus://refresh">Aggiorna</a>') +
     (remembered
       ? '<a href="cvplus://close">Chiudi</a>'
       : '<a href="cvplus://exit">Esci</a>') +
-    '</div><div class="account">' +
+    '</div><div class="account' +
+    (profile.offline ? " offline" : "") +
+    '">' +
     (profile.offline ? "Offline · " : "") +
     esc(time) +
     " · " +

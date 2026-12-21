@@ -81,7 +81,7 @@ const { pathToFileURL } = require("node:url"),
         assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
         if (process.env.PREVIEW && width !== 320)
           await p.screenshot({
-            path: "../Anteprima-092/" + n + width + ".png",
+            path: "../Anteprima-093/" + n + width + ".png",
           });
       };
       await send(data);
@@ -135,6 +135,10 @@ const { pathToFileURL } = require("node:url"),
       await click("dialog button");
       await click('nav a[href="#today"]');
       await snap("oggi");
+      await click('header a[href="#account"]');
+      await snap("account");
+      assert.ok((await p.innerText("header")).includes("Account"));
+      await click('nav a[href="#today"]');
       await click('[data-day="2"]');
       assert.ok(await p.isVisible('[data-day="2"].chosen'));
       await click('[data-day="3"]');

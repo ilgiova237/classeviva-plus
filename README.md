@@ -4,6 +4,10 @@ Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La
 
 <img src="docs/oggi.png" width="30%" alt="Oggi"> <img src="docs/registro.png" width="30%" alt="Registro"> <img src="docs/materie.png" width="30%" alt="Materie">
 
+## 0.9.3 Beta · Dettagli grafici
+
+Il registro personale ha una nuova intestazione in Oggi con accesso ad Agenda e Account. La Dashboard mostra il tipo delle ultime valutazioni e il riepilogo delle assenze. Aggiornati i colori del tema scuro e la disposizione dei profili. Verifiche grafiche in Chrome con dati simulati.
+
 ## 0.9.2 Beta · Navigazione
 
 La barra comprende Oggi, Dashboard, Funzioni ed Extra. In Extra trovi profili e sincronizzazione. Funzioni raggruppa i servizi su tre colonne. Oggi dà precedenza ai compiti. La Dashboard mostra la media indicativa del periodo dell’ultimo voto quando la scuola la consente. Il tema scuro e la disposizione seguono il riferimento Android. Restano differenze nelle schede, nella navigazione secondaria e nei servizi disponibili.

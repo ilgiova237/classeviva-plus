@@ -1,5 +1,6 @@
 // Asset names follow the 7402 manifest. Glyph assignments are visual matches.
 const schoolGlyphs = {
+  refresh: "sf021",
   rocket: "sf135",
   dashboard: "sf61b",
   pin: "sf08d",
