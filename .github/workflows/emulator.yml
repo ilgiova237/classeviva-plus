@@ -49,6 +49,8 @@ jobs:
           sleep 24
           adb install app/build/outputs/apk/debug/app-debug.apk
           python -m pip install --quiet Pillow
+          # This disposable AVD starts MainActivity directly via adb.
+          adb shell pm disable-user --user 0 com.android.launcher3
           python tests/android.py
       - uses: actions/upload-artifact@v4
         if: always()
