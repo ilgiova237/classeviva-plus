@@ -14,7 +14,9 @@ const { pathToFileURL } = require("node:url");
         pathToFileURL(path.resolve("app/src/main/assets/index.html")).href,
       );
       const check = async (name) => {
-        await p.waitForTimeout(150);
+        await p.evaluate(() => Promise.all(
+          document.getAnimations().filter(a => a.id === "route").map(a => a.finished),
+        ));
         if (process.env.SCREENSHOTS && width === 390)
           await p.screenshot({ path: "docs/" + name + ".png" });
         assert.equal(
