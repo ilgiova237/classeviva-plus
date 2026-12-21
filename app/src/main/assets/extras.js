@@ -159,7 +159,7 @@ function enhancePage(page) {
       sheet.className = "filters-sheet";
       sheet.innerHTML =
         '<div class="between"><h3>Filtra agenda</h3><button>Chiudi</button></div>';
-      sheet.querySelector("button").onclick = () => sheet.close();
+      sheet.querySelector("button").onclick = () => sheet.dismiss();
       for (const tab of tabs) {
         const option = document.createElement("button");
         option.className = "between";
@@ -173,7 +173,7 @@ function enhancePage(page) {
       }
       sheet.onclose = () => sheet.remove();
       document.body.append(sheet);
-      sheet.showModal();
+      openPanel(sheet);
     };
     if (typeof HTMLDialogElement !== "undefined") finder.append(filter);
   }

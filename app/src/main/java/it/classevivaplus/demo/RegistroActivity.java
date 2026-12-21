@@ -84,6 +84,14 @@ public final class RegistroActivity extends Activity {
     private String updated;
     private Typeface regular, heavy;
     private ProgressBar loading;
+    private DashboardLoading placeholder;
+    private void stopPlaceholder(){
+        if(placeholder==null)return;
+        content.removeView(placeholder);
+        placeholder=null;
+        portal.setVisibility(View.VISIBLE);
+        sync.setVisibility(View.VISIBLE);
+    }
 
     private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
     private LinearLayout layout(int direction) {
@@ -233,6 +241,13 @@ public final class RegistroActivity extends Activity {
         sync.setEnabled(false);
         content.addView(sync,FULL,AUTO);
         if (resuming) {
+            portal.setVisibility(View.GONE);
+            sync.setVisibility(View.GONE);
+            placeholder=new DashboardLoading(this,getIntent().getBooleanExtra("dark",false));
+            content.addView(placeholder,new LinearLayout.LayoutParams(FULL,0,1));
+            root.postDelayed(()->{
+                if(placeholder!=null && !isFinishing() && !isDestroyed())stopPlaceholder();
+            },20000);
             status.setText("Verifica della sessione su web.spaggiari.eu…");
             portal.loadUrl("https://"+HOST+"/");
             return;
@@ -303,6 +318,7 @@ public final class RegistroActivity extends Activity {
         },200);
     }
     private void failure(String reason) {
+        stopPlaceholder();
         loading.setVisibility(View.GONE);
         sync.setEnabled(true);
         String msg;
@@ -410,6 +426,7 @@ public final class RegistroActivity extends Activity {
         portal.loadUrl("https://"+HOST+"/");
     }
     private void showData() {
+        stopPlaceholder();
         if(services){
             services=false;
             dashboard.setVisibility(View.VISIBLE);
@@ -533,6 +550,7 @@ public final class RegistroActivity extends Activity {
     }
     @Override protected void onDestroy() {
         generation++;
+        placeholder=null;
         data=null;
         if (portal!=null) {
             content.removeAllViews();

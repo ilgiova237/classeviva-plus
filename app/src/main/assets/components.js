@@ -87,14 +87,31 @@ const capsule = (() => {
     const width = target.offsetWidth;
     const goal = target.offsetLeft;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Read layout once. The outside and inside layers share the same moving edges.
+    const cells = links.map((a) => [a, a.offsetLeft, a.offsetWidth]);
     const draw = () => {
       pill.style.left = left + "px";
       pill.style.width = Math.max(width * 0.7, right - left) + "px";
 
-      for (const a of links) {
-        const x = a.offsetLeft;
+      const stretch = Math.min(1, Math.abs(right - left - width) / width);
+      pill.style.transform = "scaleY(" + (1 - 0.13 * stretch) + ")";
+      for (const [a, x, w] of cells) {
         const insetL = Math.max(0, left - x);
-        const insetR = Math.max(0, x + a.offsetWidth - right);
+        const insetR = Math.max(0, x + w - right);
+        const lo = Math.max(0, Math.min(w, left - x)),
+          hi = Math.max(0, Math.min(w, right - x));
+        a.style.setProperty(
+          "--outside",
+          "polygon(0 0," +
+            lo +
+            "px 0," +
+            lo +
+            "px 100%," +
+            hi +
+            "px 100%," +
+            hi +
+            "px 0,100% 0,100% 100%,0 100%)",
+        );
         a.style.setProperty(
           "--clip",
           "inset(0 " + insetR + "px 0 " + insetL + "px round 32px)",
@@ -106,7 +123,12 @@ const capsule = (() => {
       copy.className = "inside";
       copy.setAttribute("aria-hidden", "true");
       copy.innerHTML = a.innerHTML;
-      a.append(copy);
+      const outer = document.createElement("span");
+      outer.className = "outside";
+      outer.append(...a.childNodes);
+      a.append(outer, copy);
+      if (a === target) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
     }
     function finish() {
       left = goal;
@@ -147,6 +169,9 @@ const capsule = (() => {
 window.addEventListener("resize", () => {
   const bar = document.querySelector("nav");
   bar.querySelectorAll(".inside,.selection").forEach((el) => el.remove());
+  bar
+    .querySelectorAll(".outside")
+    .forEach((el) => el.replaceWith(...el.childNodes));
   capsule(
     bar,
     [...bar.querySelectorAll("a")].findIndex((a) =>
@@ -154,3 +179,100 @@ window.addEventListener("resize", () => {
     ),
   );
 });
+
+// Preserve the selected date or tab position across replacement of the header.
+let stripPosition;
+function moveStrip() {
+  const item = document.querySelector(
+    ".days .chosen b,.days .active b,.tabs a.active",
+  );
+  const prev = stripPosition;
+  stripPosition = null;
+  if (!item) return;
+  const box = item.getBoundingClientRect();
+  const date = !!item.closest(".days");
+  stripPosition = { date, x: box.left, width: box.width };
+  if (
+    !prev ||
+    date !== prev.date ||
+    !box.width ||
+    !item.animate ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+  )
+    return;
+  const delta = prev.x - box.left;
+  if (Math.abs(delta) < 1) return;
+  item.animate(
+    [
+      {
+        transform:
+          "translateX(" + delta + "px) scaleX(" + prev.width / box.width + ")",
+      },
+      { transform: "none" },
+    ],
+    {
+      duration: 255,
+      easing: "cubic-bezier(.2,0,0,1)",
+      pseudoElement: "::before",
+    },
+  );
+}
+function openPanel(sheet) {
+  const handle = document.createElement("div");
+  handle.className = "panel-handle";
+  handle.setAttribute("aria-hidden", "true");
+  sheet.prepend(handle);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  let start,
+    offset = 0,
+    closing = false;
+  const move = (y) => (sheet.style.transform = "translateY(" + y + "px)");
+  const close = () => {
+    if (closing) return;
+    closing = true;
+    if (reduce.matches || !sheet.animate) return sheet.close();
+    sheet.classList.add("leaving");
+    sheet.animate(
+      [
+        { transform: "translateY(" + offset + "px)" },
+        { transform: "translateY(100%)" },
+      ],
+      { duration: 195, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" },
+    ).onfinish = () => sheet.close();
+  };
+  sheet.dismiss = close;
+  sheet.oncancel = (e) => {
+    e.preventDefault();
+    close();
+  };
+  sheet.onclick = (e) => {
+    if (e.target === sheet && e.clientY < sheet.getBoundingClientRect().top)
+      close();
+  };
+  handle.onpointerdown = (e) => {
+    if (closing) return;
+    handle.setPointerCapture(e.pointerId);
+    start = e.clientY;
+  };
+  handle.onpointermove = (e) => {
+    if (start === undefined) return;
+    offset = Math.max(0, e.clientY - start);
+    move(offset);
+  };
+  handle.onpointerup = handle.onpointercancel = (e) => {
+    start = undefined;
+    if (
+      e.type === "pointerup" &&
+      offset > Math.min(sheet.offsetHeight * 0.24, 95)
+    )
+      return close();
+    if (!reduce.matches && sheet.animate)
+      sheet.animate(
+        [{ transform: "translateY(" + offset + "px)" }, { transform: "none" }],
+        { duration: 200, easing: "ease-out" },
+      );
+    offset = 0;
+    move(0);
+  };
+  sheet.showModal();
+}

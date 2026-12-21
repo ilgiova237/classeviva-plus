@@ -4,6 +4,14 @@ Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La
 
 <img src="docs/oggi.png" width="30%" alt="Oggi"> <img src="docs/registro.png" width="30%" alt="Registro"> <img src="docs/materie.png" width="30%" alt="Materie">
 
+## 0.8.0 Beta · Grafica e movimento
+
+- Avvio a 30 fps su 81 fotogrammi. La composizione segue le tre fasce dell’immagine di riferimento 1080 × 1920 con il nome della beta e la dicitura indipendente.
+- Barra di navigazione traslucida con due livelli di icone e deformazione della selezione, indicatore mobile per data e schede, transizioni direzionali, pannelli trascinabili, segnale di aggiornamento e caricamento del registro.
+- Oggi mostra anche le assenze e le note disponibili del giorno. Menu, Registro e Servizi usano icone per sezione.
+
+Con REA sono stati verificati l’APK 7402 e la libreria Flutter arm64. I riferimenti statici includono GsFrostedNavJellyDeform, GsFrostedNavOutsidePillClipper, GsDateStrip, GsBottomSheet, DashboardShimmer e GsRefreshIndicator. I tempi della sequenza iniziale sono ricavati dalle risorse animate. Per le interazioni sono state scelte durate e curve di ricostruzione. Manca un confronto visivo sincronizzato sullo stesso dispositivo.
+
 ## 0.7.0 Beta · Sincronizzazione e servizi
 
 Installa sopra la beta precedente. Se hai attivato Mantieni l’accesso, apri **Menu → Sincronizzazione → Salva copia offline cifrata → Attiva sincronizzazione**. Autorizza le notifiche per gli avvisi generici su nuovi voti, assenze e circolari. Android programma un controllo ogni 30 minuti circa con rete disponibile. Il sistema può rimandarlo. La copia offline contiene anche i servizi disponibili e viene sostituita dall’ultima lettura. Disattiva la sincronizzazione dal medesimo pannello. Eliminare la copia o uscire disattiva anche il controllo.

@@ -437,7 +437,7 @@ nav .inside {
 }
 @media (prefers-reduced-motion: no-preference) {
   .filters-sheet[open] {
-    animation: panelUp 0.26s cubic-bezier(0.2, 0, 0.2, 1);
+    animation: panelSlide 0.26s cubic-bezier(0.2, 0, 0.2, 1);
   }
   .filters-sheet[open]::backdrop {
     animation: dimIn 0.2s ease-out;
@@ -460,6 +460,82 @@ nav .inside {
   @keyframes dimIn {
     from {
       opacity: 0;
+    }
+  }
+}
+
+nav .outside {
+  display: block;
+  clip-path: var(--outside);
+}
+nav .inside {
+  clip-path: var(--clip);
+}
+nav .selection {
+  transform-origin: center;
+}
+@supports (backdrop-filter: blur(1px)) {
+  body nav {
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(22px) saturate(155%);
+  }
+  [data-appearance="dark"] body nav {
+    background: rgba(49, 49, 49, 0.83);
+  }
+}
+.days .active b,
+.days button.chosen b,
+header .tabs .active {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+}
+.days .active b::before,
+.days .chosen b::before,
+.tabs .active::before {
+  position: absolute;
+  content: "";
+  inset: 0;
+  z-index: -1;
+  background: white;
+  border-radius: inherit;
+  transform-origin: left center;
+}
+.filters-sheet {
+  padding-top: 0;
+  max-width: 100%;
+  overscroll-behavior: contain;
+}
+.panel-handle {
+  display: grid;
+  place-items: center;
+  height: 32px;
+  touch-action: none;
+  cursor: grab;
+}
+.panel-handle::before {
+  content: "";
+  background: currentColor;
+  opacity: 0.24;
+  border-radius: 8px;
+  width: 40px;
+  height: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .filters-sheet.leaving::backdrop {
+    animation: dimIn 0.19s ease-in reverse forwards;
+  }
+  @keyframes panelSlide {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  .month-grid button[aria-pressed="true"] {
+    animation: stamp 0.23s ease-out;
+  }
+  @keyframes stamp {
+    from {
+      transform: scale(0.82);
     }
   }
 }
