@@ -38,7 +38,9 @@ const { pathToFileURL } = require("node:url"),
           ],
           [day, "Geografia", "Scritto", "<img src=x>", "5", "red"],
         ],
-        canOpenSecond:true,slot:1,copy: true,
+        canOpenSecond: true,
+        slot: 1,
+        copy: true,
         background: false,
         materials: [
           [
@@ -154,7 +156,7 @@ const { pathToFileURL } = require("node:url"),
       await click('a[href="#lessons"]');
       await p.fill("input", "niente");
       assert.ok(await p.isVisible(".no-match"));
-      await p.locator(".no-match img").evaluate(img=>img.decode());
+      await p.locator(".no-match img").evaluate((img) => img.decode());
       await p.fill("input", "poesia");
       await click(".row");
       await snap("lezione");
@@ -176,6 +178,9 @@ const { pathToFileURL } = require("node:url"),
       await click('nav a[href="#register"]');
       await click('a[href="#grades"]');
       await snap("voti");
+      await p.selectOption(".section-filter", "1");
+      assert.equal(await p.locator(".row:visible").count(), 1);
+      await p.selectOption(".section-filter", "0");
       await click('a[href="#subjects"]');
       await click('a[href="#subject/0"]');
       assert.equal(await p.locator(".row").count(), 1);
@@ -183,18 +188,33 @@ const { pathToFileURL } = require("node:url"),
       await click('a[href="#agenda"]');
       await click('[data-date="' + day + '"]');
       await snap("agenda");
-      await send({ ...data, agenda: null, offline: true });
+      await send({
+        ...data,
+        agenda: null,
+        offline: true,
+        stale: { grades: "09:12" },
+      });
       assert.match(await p.innerText("header"), /Offline/);
+      assert.ok(await p.isVisible(".stale"));
       assert.ok((await p.innerText("main")).includes("non disponibile"));
       assert.equal(await p.evaluate(() => localStorage.length), 0);
       assert.deepEqual(errors, []);
       await click('nav a[href="#menu"]');
-      await p.locator('img[src="offline_sticker.svg"]').evaluate(img=>img.decode());
-      await p.goto(pathToFileURL(path.resolve("app/src/main/assets/index.html")).href+"#impostazioni");
-      await p.waitForSelector(".phone",{timeout:3000});
-      assert.equal(await p.locator(".phone").count(),3);
-      await p.locator(".phone").evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
-      assert.deepEqual(errors,[]);
+      await p
+        .locator('img[src="offline_sticker.svg"]')
+        .evaluate((img) => img.decode());
+      await p.goto(
+        pathToFileURL(path.resolve("app/src/main/assets/index.html")).href +
+          "#impostazioni",
+      );
+      await p.waitForSelector(".phone", { timeout: 3000 });
+      assert.equal(await p.locator(".phone").count(), 3);
+      await p
+        .locator(".phone")
+        .evaluateAll((images) =>
+          Promise.all(images.map((img) => img.decode())),
+        );
+      assert.deepEqual(errors, []);
       await p.close();
       console.log(width, "OK");
     }

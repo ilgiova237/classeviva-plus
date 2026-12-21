@@ -497,7 +497,9 @@ function liveRender() {
   } else if (page === "account") {
     body =
       accountCards() +
-      (profile.slot===2?"":'<a class="card" href="cvplus://digital">SPID o CIE · Accesso ufficiale</a>')+
+      (profile.slot === 2
+        ? ""
+        : '<a class="card" href="cvplus://digital">SPID o CIE · Accesso ufficiale</a>') +
       link("services", "Servizi") +
       (remembered ? link("sync", "Sincronizzazione") : "") +
       '<a class="action outline" href="cvplus://exit">Esci e rimuovi la sessione</a>';
@@ -536,7 +538,7 @@ function liveRender() {
           "</a>"
         : "") +
       (profile.copy
-        ? '<article class="card"><h3>In background</h3><p>Controllo ogni 30 minuti circa con rete e sessione attive. Avvisi per nuovi voti, assenze e circolari.</p><a class="action" href="cvplus://background">' +
+        ? '<article class="card"><h3>In background</h3><p>Controllo ogni 30 minuti circa con rete e sessione attive. Avvisi per nuovi voti, assenze, compiti e circolari.</p><a class="action" href="cvplus://background">' +
           (profile.background
             ? "Disattiva sincronizzazione"
             : "Attiva sincronizzazione") +
@@ -546,6 +548,11 @@ function liveRender() {
             : "") +
           "</article>"
         : '<p class="small">Attiva la copia offline per sincronizzare anche ad app chiusa.</p>');
+    if (profile.copy && profile.background)
+      body +=
+        '<a class="card" href="cvplus://alerts">' +
+        (profile.notify === false ? "Attiva avvisi" : "Silenzia avvisi") +
+        "</a>";
     const unavailable = Object.entries({
       ...services,
       ...labels,
@@ -679,6 +686,50 @@ function liveRender() {
   }
   if (profile.offline && (page === "sync" || page === "menu"))
     body = emptyState("Stai consultando la copia offline", true) + body;
+  const filters = {
+    board: ["Tutte le comunicazioni", "Da leggere", "Con allegati", "In corso"],
+    homework: ["Tutti i compiti", "Da svolgere", "Svolti"],
+    absences: [
+      "Tutti gli eventi",
+      "Da giustificare",
+      "Ritardi",
+      "Uscite anticipate",
+    ],
+    grades: ["Tutte le materie", ...subjects],
+    lessons: [
+      "Tutte le materie",
+      ...new Set((profile.lessons || []).map((r) => r[1])),
+    ],
+  };
+  if (filters[page] && body.includes('class="row"'))
+    body =
+      '<select class="section-filter" aria-label="Filtra">' +
+      filters[page]
+        .map((v, i) => '<option value="' + i + '">' + esc(v) + "</option>")
+        .join("") +
+      "</select>" +
+      body;
+  const stale = Object.entries(profile.stale || {});
+  if (stale.length) {
+    const names = {
+      ...services,
+      ...labels,
+      grades: "Valutazioni",
+      agenda: "Agenda",
+    };
+    body =
+      '<details class="card stale"><summary>Dati non aggiornati · ' +
+      stale.length +
+      "</summary>" +
+      stale
+        .map(
+          ([key, when]) =>
+            "<p>" + esc(names[key] || key) + " · " + esc(when) + "</p>",
+        )
+        .join("") +
+      "</details>" +
+      body;
+  }
   main.innerHTML = body;
   const tab = document.querySelector(".tabs .active");
   if (tab) tab.scrollIntoView({ inline: "center", block: "nearest" });
@@ -861,13 +912,41 @@ function detailsSheet(key, id) {
   document.body.append(sheet);
   openPanel(sheet);
 }
-document.addEventListener("input", (e) => {
-  if (e.target.type !== "search") return;
-  const query = e.target.value.trim().toLocaleLowerCase("it");
+function filterRows() {
+  const dropdown = document.querySelector(".section-filter");
+  const idx = dropdown?.selectedIndex || 0;
+  const query = document
+    .querySelector('main input[type="search"]')
+    .value.trim()
+    .toLocaleLowerCase("it");
   const rows = [...document.querySelectorAll("main .row")];
-  for (const row of rows)
-    row.hidden = !row.textContent.toLocaleLowerCase("it").includes(query);
+  for (const row of rows) {
+    const [key, id] = row.hash.slice(1).split("/");
+    const r = profile[key][id];
+    let match = true;
+    if (idx) {
+      if (key === "board") match = [true, r[6], r[4]?.length, r[7]][idx];
+      if (key === "homework") match = idx === 1 ? !r[5] : r[5];
+      if (key === "absences")
+        match = [
+          true,
+          r[2].includes("Da giustificare"),
+          r[1].startsWith("Ritardo"),
+          r[1].startsWith("Uscita"),
+        ][idx];
+      if (key === "grades" || key === "lessons")
+        match = r[1] === dropdown.selectedOptions[0].textContent;
+    }
+    row.hidden =
+      !match || !row.textContent.toLocaleLowerCase("it").includes(query);
+  }
   document.querySelector(".no-match").hidden = rows.some((r) => !r.hidden);
+}
+document.addEventListener("input", (e) => {
+  if (e.target.type === "search") filterRows();
+});
+document.addEventListener("change", (e) => {
+  if (e.target.matches(".section-filter")) filterRows();
 });
 
 // Android owns the refresh request. Mirror its 100 dp pull threshold visually.

@@ -303,7 +303,7 @@ public class RegistroActivity extends Activity {
                 if (generation!=id || isFinishing()) return;
                 if (value==null || "null".equals(value)) {
                     if (remaining>0) poll(id,remaining-1);
-                    else failure("network");
+                    else disconnected();
                     return;
                 }
                 try {
@@ -319,6 +319,7 @@ public class RegistroActivity extends Activity {
                     }
                     if(keepSession && prefs.getBoolean("copy",false)){
                         JSONObject previous=data==null?cache.read():data;
+                        OfflineRegister.recover(previous,response);
                         if(previous==null || !previous.optString("identity").equals(response.getString("identity"))) forgetCopy();
                     }
                     data = response;
@@ -477,10 +478,17 @@ public class RegistroActivity extends Activity {
                         if("cvplus://second".equals(action))openSecond();
                         if("cvplus://refresh".equals(action)) refresh(data.optString("month"));
                         if(action.matches("cvplus://month/20[0-9]{2}(0[1-9]|1[0-2])")) refresh(r.getUrl().getLastPathSegment());
+                        if(keepSession && "cvplus://alerts".equals(action)){
+                            boolean enabled=!prefs.getBoolean("notify",true);
+                            prefs.edit().putBoolean("notify",enabled).apply();
+                            if(enabled && android.os.Build.VERSION.SDK_INT>=33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=0)
+                                requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},70);
+                            deliver();
+                        }
                         if(keepSession && "cvplus://background".equals(action)) {
                             if(prefs.getBoolean("background",false))RegisterJob.disable(RegistroActivity.this);
                             else if(RegisterJob.enable(RegistroActivity.this)){
-                                if(android.os.Build.VERSION.SDK_INT>=33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=0)
+                                if(prefs.getBoolean("notify",true) && android.os.Build.VERSION.SDK_INT>=33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=0)
                                     requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},70);
                             }else Toast.makeText(RegistroActivity.this,"Attiva prima la copia offline",Toast.LENGTH_SHORT).show();
                             deliver();
@@ -529,6 +537,7 @@ public class RegistroActivity extends Activity {
         try {
             data.put("slot",Profiles.second?2:1);
             data.put("canOpenSecond",canOpenSecond());
+            data.put("notify",prefs.getBoolean("notify",true));
             data.put("background",prefs.getBoolean("background",false));
             data.put("alerts",getSystemService(android.app.NotificationManager.class).areNotificationsEnabled());
             data.put("offline",offline);

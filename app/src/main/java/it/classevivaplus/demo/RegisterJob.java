@@ -120,14 +120,16 @@ public class RegisterJob extends JobService {
             disable(this);
             return;
         }
+        OfflineRegister.recover(old,fresh);
         int changed=(additions(old,fresh,"grades",9)?1:0)
-            +(additions(old,fresh,"absences",4)?1:0)+(additions(old,fresh,"board",5)?1:0);
+            +(additions(old,fresh,"absences",4)?1:0)+(additions(old,fresh,"board",5)?1:0)
+            +(additions(old,fresh,"homework",4)?1:0);
         fresh.put("saved",LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
-        if(!cache.save(fresh)||changed==0)return;
+        if(!cache.save(fresh)||changed==0||!prefs(this).getBoolean("notify",true))return;
         NotificationManager manager=getSystemService(NotificationManager.class);
         if(!manager.areNotificationsEnabled())return;
         manager.createNotificationChannel(new NotificationChannel(CHANNEL,"Novità del registro",NotificationManager.IMPORTANCE_DEFAULT));
-        PendingIntent open=PendingIntent.getActivity(this,ID,new Intent(this,Profiles.second?Profiles.SecondActivity.class:MainActivity.class)
+        PendingIntent open=PendingIntent.getActivity(this,ID,new Intent(this,Profiles.second?Profiles.SecondActivity.class:RegistroActivity.class)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK),PendingIntent.FLAG_IMMUTABLE);
         manager.notify(ID,new Notification.Builder(this,CHANNEL)
             .setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle(Profiles.second?"ClasseViva+ · Profilo 2":"ClasseViva+ · Profilo 1")

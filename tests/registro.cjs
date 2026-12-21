@@ -13,8 +13,8 @@ async function run(profile, grades, week, site = origin, more = []) {
       calls.push([url, opts]);
       const obj = [profile, grades, week, ...more][calls.length - 1];
       return {
-        status: obj === 401 ? 401 : 200,
-        ok: obj !== null,
+        status: typeof obj === "number" ? obj : 200,
+        ok: obj !== null && typeof obj !== "number",
         headers: new Map([["content-type", "application/json"]]),
         json: async () => obj,
       };
@@ -139,5 +139,13 @@ async function run(profile, grades, week, site = origin, more = []) {
   assert.equal(extra.value.messages[0][1], "Avviso");
   assert.equal(extra.value.averages, true);
   assert.equal(value.averages, false);
+  assert.equal(
+    (await run(me, 503, { agenda: [] })).value.interrupted[0],
+    "grades",
+  );
+  assert.equal(
+    (await run(me, 403, { agenda: [] })).value.interrupted.length,
+    0,
+  );
   console.log("Registro OK");
 })();

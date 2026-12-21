@@ -42,6 +42,24 @@ final class OfflineRegister {
             store.deleteEntry(ALIAS);
         } catch (Exception ignored) {}
     }
+    // Carry forward transient failures only. Never restore denied or empty sections.
+    static void recover(JSONObject old, JSONObject fresh) throws org.json.JSONException {
+        org.json.JSONArray interrupted=fresh.optJSONArray("interrupted");
+        if(old==null || interrupted==null || !old.getString("identity").equals(fresh.getString("identity")))return;
+        JSONObject stale=new JSONObject();
+        JSONObject previous=old.optJSONObject("stale");
+        for(String key:new String[]{"grades","absences","homework","board","materials","notes","reports","teachers","payments","messages","agenda","lessons"}){
+            if(!fresh.isNull(key)||old.optJSONArray(key)==null)continue;
+            if((key.equals("agenda")||key.equals("lessons"))&&!old.optString("month").equals(fresh.optString("month")))continue;
+            for(int i=0;i<interrupted.length();i++){
+                if(!key.equals(interrupted.optString(i)))continue;
+                fresh.put(key,old.getJSONArray(key));
+                stale.put(key,previous!=null && previous.has(key)?previous.getString(key):old.optString("saved"));
+                break;
+            }
+        }
+        fresh.put("stale",stale);
+    }
     boolean save(JSONObject snapshot) {
         FileOutputStream stream = null;
         try {
