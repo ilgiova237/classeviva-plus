@@ -1,11 +1,17 @@
 name: Prova Android
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      upgrades:
+        description: Test session across Android package upgrades
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   emulator:
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 24
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -15,8 +21,36 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '8.9'
-      - run: python tests/mock_portal.py
-      - run: gradle :app:assembleDebug
+      - if: inputs.upgrades
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          path: history
+          persist-credentials: false
+      - if: inputs.upgrades
+        run: |
+          set -eu
+          for version in 0.4.1 0.5.0 0.7.0 0.7.1 0.8.0; do
+            case "$version" in
+              0.4.1) commit=6e7aa2eb7b97ceaeb2028a4fd82d76e06d58724e ;;
+              0.5.0) commit=74a1fdcd948edd9fb1f7ef44f17c664dff493513 ;;
+              0.7.*) commit=38594a2da435c71e1f44ebef63d205b90aff2eff ;;
+              0.8.0) commit=29085374fd6f251c84a32dbd81250506eb1dff86 ;;
+            esac
+            dir="$RUNNER_TEMP/build-$version"
+            mkdir "$dir"
+            git -C history archive "$commit" | tar -x -C "$dir"
+            # 0.7.1 is an isolated version-only fixture, never a release.
+            if [ "$version" = 0.7.1 ]; then
+              sed -i "s/versionCode 16/versionCode 17/;s/versionName '0.7.0'/versionName '0.7.1'/" "$dir/app/build.gradle"
+            fi
+            (cd "$dir" && TEST_VERSION="$version" python "$GITHUB_WORKSPACE/tests/mock_portal.py" && gradle :app:assembleDebug)
+            cp "$dir/app/build/outputs/apk/debug/app-debug.apk" "$RUNNER_TEMP/$version.apk"
+          done
+      - if: '!inputs.upgrades'
+        run: |
+          python tests/mock_portal.py
+          gradle :app:assembleDebug
       - name: Avvia Android 14 e verifica ClasseViva+
         shell: bash
         run: |
@@ -47,11 +81,16 @@ jobs:
           adb shell wm density 300
           adb shell input keyevent 82
           sleep 24
-          adb install app/build/outputs/apk/debug/app-debug.apk
+
           python -m pip install --quiet Pillow
           # This disposable AVD starts MainActivity directly via adb.
           adb shell pm disable-user --user 0 com.android.launcher3
-          python tests/android.py
+          if [ "${{ inputs.upgrades }}" = true ]; then
+            python tests/upgrades.py
+          else
+            adb install app/build/outputs/apk/debug/app-debug.apk
+            python tests/android.py
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

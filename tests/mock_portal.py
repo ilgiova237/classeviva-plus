@@ -1,6 +1,7 @@
 """Install offline fixtures in the disposable emulator checkout only."""
 from pathlib import Path
 import json
+import os
 
 source = Path("app/src/main/java/it/classevivaplus/demo/RegistroActivity.java")
 code = source.read_text()
@@ -16,10 +17,23 @@ fixtures = {
         "lessons":[{"subjectDesc":"Italiano","lessonArg":"Poesia"}]
     }
 }
+version=os.environ.get("TEST_VERSION")
+if version:
+    # Only the initial emulator login can issue a cookie. A missing cookie
+    # or explicit expiry must give 401 rather than a cached dashboard.
+    fixtures["/rest/w1/students/42/grades26"]["grades"][0]["subjectDesc"]="Test "+version
+    fixtures["/"] = """<html><body>Offline test<script>
+        if (!document.cookie.includes('fixture=active'))
+            window.fetch=async()=>new Response(null,{status:401});
+        </script></body></html>"""
 method = """
     @Override public WebResourceResponse shouldInterceptRequest(WebView w, WebResourceRequest r) {
         String path = r.getUrl().getPath();
         String body = "";
+        if(path.equals("/") && new File(getFilesDir(),"expired").exists()) {
+            body="<script>window.fetch=async()=>new Response(null,{status:401})</script>";
+            return new WebResourceResponse("text/html","UTF-8",new ByteArrayInputStream(body.getBytes()));
+        }
         if(path.equals("/") && new File(getFilesDir(),"simulateOffline").exists()) {
             body="<script>window.fetch=()=>Promise.reject()</script>";
             return new WebResourceResponse("text/html","UTF-8",new ByteArrayInputStream(body.getBytes()));
@@ -36,6 +50,8 @@ method += """
 source.write_text(code.replace(marker,marker+method))
 
 job = source.with_name("RegisterJob.java")
+if version:
+    raise SystemExit(0)
 job_code=job.read_text()
 assert marker in job_code
 job_method=method.replace("Geografia","Matematica").replace('": 10,','": 11,')
