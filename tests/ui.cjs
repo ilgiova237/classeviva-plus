@@ -141,6 +141,7 @@ const { pathToFileURL } = require("node:url");
       assert.match(await p.locator("main").innerText(), /Nessun colloquio/);
       await check("prenotati");
       await back("menu");
+      await open("didattica");
       await open("shop");
       await p.locator("[data-book-id]").first().click();
       await open("shop/carrello");

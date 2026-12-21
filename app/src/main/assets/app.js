@@ -3,10 +3,9 @@ const icon = schoolIcon;
 const arrow = `<span class="arrow">${icon("arrow-right")}</span>`;
 const nav = [
   ["oggi", "Oggi", "calendar"],
-  ["didattica", "Didattica", "graduation-cap"],
-  ["registro", "Registro", "notebook-tabs"],
-  ["shop", "Shop", "shopping-bag"],
-  ["menu", "Menu", "menu"],
+  ["registro","Dashboard","dashboard"],
+  ["didattica","Funzioni","layout-grid"],
+  ["menu","Extra","rocket"],
 ];
 const marks = [
   ["Italiano", 7.75, 30, "Analisi del testo"],
@@ -203,7 +202,7 @@ function render() {
   } else
     switch (page) {
       case "registro":
-        title = `Registro<a class="customize" aria-label="Personalizza il registro" href="#personalizza">${icon("pen-line")}</a>`;
+        title = `Dashboard<a class="customize" aria-label="Personalizza il registro" href="#personalizza">${icon("pen-line")}</a>`;
         body = registry(
           `<article class="card"><a href="#voti/materie" class="flex" style="justify-content:space-around">${ring(marks, "<small>Media</small>")}<div class="center" style="width:46%"><div class="pill">${avg(marks)}</div><small>1° Quadrimestre</small><div class="pill muted">0</div><small>2° Quadrimestre</small></div></a><hr><a href="#voti"><h3>Valutazioni ${arrow}</h3></a><div class="grid last-grades">${marks
             .slice(0, 4)
@@ -313,7 +312,7 @@ function render() {
         break;
       case "menu":
         section = "menu";
-        title = "Menu";
+        title = "Extra";
         body = menuPage();
         break;
       case "impostazioni":
@@ -340,13 +339,9 @@ function render() {
         body = searchBox("Agenda") + agendaView(id);
         break;
       case "didattica":
-        title = "Didattica";
+        title = "Funzioni";
         section = page;
-        body =
-          card("compiti", "Compiti") +
-          card("agenda", "Agenda") +
-          card("lezioni", "Lezioni") +
-          card("materiali", "Materiale didattico");
+        body = functionTiles(false);
         break;
       case "materiali":
         title = "Materiale didattico";
@@ -371,7 +366,7 @@ function render() {
         break;
       case "shop":
         title = "Shop";
-        section = page;
+        section = "didattica";
         tabs = [
           ["0", "Obbligatori"],
           ["uso", "Già in uso"],
@@ -454,6 +449,7 @@ function render() {
         body += todayExtra(d);
       }
     }
+  document.body.dataset.screen=page||"oggi";
   $("header").innerHTML =
     custom ||
     `<div class="title">${parent ? `<a href="#${parent}" aria-label="Indietro">${icon("chevron-left")}</a>` : ""}${title}</div>` +

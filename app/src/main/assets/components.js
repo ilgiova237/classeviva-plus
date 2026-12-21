@@ -1,5 +1,9 @@
 // Asset names follow the 7402 manifest. Glyph assignments are visual matches.
 const schoolGlyphs = {
+  rocket: "sf135",
+  dashboard: "sf61b",
+  pin: "sf08d",
+  globe: "sf0ac",
   mail: "ff0e0",
   "mail-open": "ff2b6",
   circle: "ff111",
@@ -46,6 +50,8 @@ const schoolGlyphs = {
   "settings-2": "g2a",
 };
 function schoolIcon(key) {
+  if (key === "dashboard")
+    return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="7" cy="7" r="6"/><circle cx="19" cy="5" r="3.5"/><circle cx="6" cy="19" r="3.5"/><path d="M10 10Q18 7 19 14L21 18A3 3 0 1 1 16 21L14 17Z"/></svg>';
   const code = schoolGlyphs[key];
   if (!code) return icons[key];
   const face = {
@@ -275,4 +281,42 @@ function openPanel(sheet) {
     move(0);
   };
   sheet.showModal();
+}
+
+function functionTiles(live) {
+  const tiles = [
+    ["grades", "voti", "Valutazioni", "list-checks"],
+    ["board", "bacheca", "Bacheca", "pin"],
+    ["reports", "scrutini", "Scrutini", "chart-column"],
+    ["absences", "assenze", "Assenze", "user-round"],
+    ["notes", "note", "Note", "pen-line"],
+    ["agenda", "agenda", "Agenda", "calendar-days"],
+    ["lessons", "lezioni", "Lezioni", "book-open"],
+    ["homework", "compiti", "Compiti", "files"],
+    ["materials", "materiali", "Materiali", "folder"],
+    ["talks", "colloqui", "Colloqui", "users"],
+    ["payments", "pagamenti", "PagoOnline", "wallet"],
+    [
+      "services",
+      "shop",
+      live ? "ClasseViva Web" : "Shop",
+      live ? "globe" : "shopping-bag",
+    ],
+  ];
+  return (
+    '<div class="function-tiles">' +
+    tiles
+      .map(
+        ([key, demo, label, icon]) =>
+          '<a class="card" href="#' +
+          (live ? key : demo) +
+          '">' +
+          schoolIcon(icon) +
+          "<b>" +
+          label +
+          "</b></a>",
+      )
+      .join("") +
+    "</div>"
+  );
 }

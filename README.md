@@ -4,6 +4,10 @@ Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La
 
 <img src="docs/oggi.png" width="30%" alt="Oggi"> <img src="docs/registro.png" width="30%" alt="Registro"> <img src="docs/materie.png" width="30%" alt="Materie">
 
+## 0.9.2 Beta · Navigazione
+
+La barra comprende Oggi, Dashboard, Funzioni ed Extra. In Extra trovi profili e sincronizzazione. Funzioni raggruppa i servizi su tre colonne. Oggi dà precedenza ai compiti. La Dashboard mostra la media indicativa del periodo dell’ultimo voto quando la scuola la consente. Il tema scuro e la disposizione seguono il riferimento Android. Restano differenze nelle schede, nella navigazione secondaria e nei servizi disponibili.
+
 ## 0.9.1 Beta · Temi e stati del registro
 
 Le tre anteprime dei temi e le illustrazioni per pagine vuote e copia offline provengono dal pacchetto Android 7402 fornito per il confronto. I cinque SVG sono inclusi localmente. La disposizione dei componenti è ricostruita.

@@ -81,7 +81,7 @@ const { pathToFileURL } = require("node:url"),
         assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
         if (process.env.PREVIEW && width !== 320)
           await p.screenshot({
-            path: "../Anteprima-090/" + n + width + ".png",
+            path: "../Anteprima-092/" + n + width + ".png",
           });
       };
       await send(data);
@@ -137,14 +137,15 @@ const { pathToFileURL } = require("node:url"),
       await snap("oggi");
       await click('[data-day="2"]');
       assert.ok(await p.isVisible('[data-day="2"].chosen'));
-      await click('[data-day="0"]');
+      await click('[data-day="3"]');
       await p.setViewportSize({ width: width + 4, height: 844 });
       await p.setViewportSize({ width, height: 844 });
       await p.waitForTimeout(100);
-      assert.equal(await p.locator("nav .outside").count(), 5);
-      assert.equal(await p.locator("nav .inside").count(), 5);
+      assert.equal(await p.locator("nav .outside").count(), 4);
+      assert.equal(await p.locator("nav .inside").count(), 4);
       assert.ok((await p.innerText("main")).includes("Porta il quaderno"));
       await click('nav a[href="#didactics"]');
+      await snap("funzioni");
       await click('a[href="#lessons"]');
       await p.fill("input", "niente");
       assert.ok(await p.isVisible(".no-match"));
@@ -173,7 +174,8 @@ const { pathToFileURL } = require("node:url"),
       await click('a[href="#subjects"]');
       await click('a[href="#subject/0"]');
       assert.equal(await p.locator(".row").count(), 1);
-      await click('nav a[href="#agenda"]');
+      await click('nav a[href="#didactics"]');
+      await click('a[href="#agenda"]');
       await click('[data-date="' + day + '"]');
       await snap("agenda");
       await send({ ...data, agenda: null, offline: true });

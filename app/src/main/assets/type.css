@@ -539,3 +539,77 @@ header .tabs .active {
     }
   }
 }
+
+/* A55 reference, 1080 x 2340 */
+:root[data-appearance="dark"] {
+  --bg: #111;
+  --surface: #212121;
+  --red: #a00000;
+  --grade-bg: #477611;
+  --grade-text: white;
+  --low-bg: #a00000;
+  --low-text: white;
+}
+body[data-screen] main {
+  padding-inline: max(15px, 4%);
+  border-radius: 26px 26px 0 0;
+}
+body[data-screen] .card,
+body[data-screen] .row {
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+body[data-screen] nav {
+  width: min(86%, 440px);
+  padding: 4px;
+  bottom: 12px;
+}
+[data-appearance="dark"] body nav {
+  background: rgba(34, 34, 34, 0.96);
+}
+[data-appearance="dark"] body nav .selection {
+  background: #bb0000;
+}
+[data-appearance="dark"] body nav .inside {
+  color: white;
+}
+body[data-screen] nav svg {
+  margin-bottom: 1px;
+}
+body[data-screen] nav a {
+  padding: 6px 0;
+}
+body[data-screen] .badge:not(.event) {
+  height: 34px;
+  width: 62px;
+  border-radius: 22px;
+  font-size: 16px;
+}
+body[data-screen] .badge.mini {
+  height: 28px;
+  width: 48px;
+  font-size: 13px;
+}
+.function-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+body[data-screen] .function-tiles a {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  min-height: clamp(82px, 24vw, 110px);
+  margin: 0;
+  padding: 6px;
+  text-align: center;
+  font-size: clamp(12px, 3.55vw, 16px);
+}
+.function-tiles svg {
+  width: 27px;
+  height: 27px;
+}
+[data-appearance="dark"] .function-tiles a {
+  color: white;
+}

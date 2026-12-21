@@ -6,15 +6,14 @@ const esc = (value) =>
     .replaceAll(">", "&gt;");
 const pages = [
   ["today", "Oggi", "calendar"],
-  ["didactics", "Didattica", "graduation-cap"],
-  ["register", "Registro", "notebook-tabs"],
-  ["agenda", "Agenda", "calendar-days"],
-  ["menu", "Menu", "menu"],
+  ["register", "Dashboard", "dashboard"],
+  ["didactics", "Funzioni", "layout-grid"],
+  ["menu", "Extra", "rocket"],
 ];
 let profile,
   time,
   days,
-  day = 0,
+  day = 3,
   stack = ["today"];
 let period = "",
   selected = "";
@@ -105,9 +104,41 @@ function calendar() {
         dateLabel(selected) +
         " · Mostra tutto il mese</button>"
       : "") +
+    '<div class="agenda-rail">' +
     ["agenda", "homework", "lessons"]
       .map((k) => "<h3>" + (labels[k] || "Agenda") + "</h3>" + items(k, filter))
-      .join("")
+      .join("") +
+    "</div>"
+  );
+}
+function meanOf(rows) {
+  const valid = rows.filter(
+    (r) => Number.isFinite(r[7]) && Number.isFinite(r[8]) && r[8] > 0,
+  );
+  const total = valid.reduce((sum, r) => sum + r[8], 0);
+  const average = total
+    ? valid.reduce((sum, r) => sum + r[7] * r[8], 0) / total
+    : null;
+  return average;
+}
+function dashboardSummary(all) {
+  const current = all[0]?.[6];
+  const rows = all.filter((r) => r[6] === current);
+  const average = profile.averages ? meanOf(rows) : null;
+  if (average === null) return "";
+  return (
+    '<a href="#stats" class="card dashboard-mean"><strong class="' +
+    (average < 6 ? "low" : "") +
+    '">' +
+    average.toFixed(2).replace(".", ",") +
+    "</strong><div><h3>Media</h3>" +
+    esc(current || "Tutto l’anno") +
+    '<small>Ultimi voti</small><div class="flex">' +
+    rows
+      .slice(0, 2)
+      .map((r) => gradeBadge(r, true))
+      .join("") +
+    "</div></div></a>"
   );
 }
 function statistics(grades) {
@@ -121,13 +152,7 @@ function statistics(grades) {
     groups.get(r[1]).push(r);
   }
   function summary(name, rows) {
-    const valid = rows.filter(
-      (r) => Number.isFinite(r[7]) && Number.isFinite(r[8]) && r[8] > 0,
-    );
-    const total = valid.reduce((sum, r) => sum + r[8], 0);
-    const average = total
-      ? valid.reduce((sum, r) => sum + r[7] * r[8], 0) / total
-      : null;
+    const average = meanOf(rows);
     return (
       '<article class="card"><div class="between"><b>' +
       esc(name) +
@@ -243,15 +268,22 @@ function link(target, label) {
     "</a>"
   );
 }
-function emptyState(message, offline=false) {
-  return '<div class="state-card"><img alt="" src="'+
-    (offline?"offline_sticker":"empty_page_sticker")+'.svg"><b>'+message+'</b></div>';
+function emptyState(message, offline = false) {
+  return (
+    '<div class="state-card"><img alt="" src="' +
+    (offline ? "offline_sticker" : "empty_page_sticker") +
+    '.svg"><b>' +
+    message +
+    "</b></div>"
+  );
 }
 function items(key, filter = () => true, mini = false) {
   const rows = profile[key];
-  const standalone=stack[stack.length-1]===key && key!=="agenda";
-  if(standalone && !rows) return emptyState("Sezione non disponibile.",profile.offline);
-  if(standalone && !rows.length) return emptyState("Nessun elemento nel periodo.");
+  const standalone = stack[stack.length - 1] === key && key !== "agenda";
+  if (standalone && !rows)
+    return emptyState("Sezione non disponibile.", profile.offline);
+  if (standalone && !rows.length)
+    return emptyState("Nessun elemento nel periodo.");
   if (!rows) return '<p class="small">Sezione non disponibile.</p>';
   return (
     rows
@@ -295,6 +327,7 @@ function items(key, filter = () => true, mini = false) {
 let lastView;
 function liveRender() {
   const [page, num] = stack[stack.length - 1].split("/");
+  document.body.dataset.screen = page;
   const all = profile.grades || [];
   const subjects = [...new Set(all.map((g) => g[1]))];
   const latest =
@@ -304,7 +337,7 @@ function liveRender() {
     items("grades", (_, i) => i < 4, true) +
     "</div></article>";
   let title =
-      pages.find((p) => p[0] === page)?.[1] ||
+      (page === "agenda" ? "Agenda" : pages.find((p) => p[0] === page)?.[1]) ||
       labels[page] ||
       services[page] ||
       "Valutazioni",
@@ -327,67 +360,53 @@ function liveRender() {
   } else if (page === "today") {
     title =
       '<span class="logo"><span aria-hidden="true">&#xe902;</span>+</span>';
+    const date = days[day];
+    const firstDay = Math.max(0, Math.min(3, day - 3));
     more =
-      '<div class="days">' +
+      '<div class="strip-month">' +
+      date.toLocaleDateString("it-IT", { month: "long" }) +
+      '</div><div class="days">' +
       days
-        .map(
-          (d, i) =>
+        .slice(firstDay, firstDay + 7)
+        .map((d, index) => {
+          const i = index + firstDay;
+          return (
             '<button data-day="' +
             i +
             '" class="' +
             (i === day ? "chosen" : "") +
             '">' +
-            d.toLocaleDateString("it-IT", { weekday: "short" }) +
+            d.toLocaleDateString("it-IT", { weekday: "narrow" }) +
             "<b>" +
             d.getDate() +
-            "</b></button>",
-        )
+            "</b></button>"
+          );
+        })
         .join("") +
       "</div>";
-    const same = (r) =>
-      dateLabel(r[0]) ===
-      days[day].toLocaleDateString("it-IT", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-      });
+    const same = (r) => r[0].slice(0, 10) === localDate(date);
     body =
-      "<h2>" +
-      days[day].toLocaleDateString("it-IT", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-      }) +
-      "</h2>" +
-      latest +
-      ["absences", "notes"]
-        .map((key) =>
-          profile[key]?.some(same)
-            ? "<h3>" +
-              (labels[key] || services[key]) +
-              "</h3>" +
-              items(key, same)
-            : "",
-        )
-        .join("") +
-      "<h3>Agenda</h3>" +
-      items("agenda", same) +
-      "<h3>Lezioni</h3>" +
-      items("lessons", same) +
-      "<h3>Compiti</h3>" +
-      items("homework", same);
+      ["homework", "lessons", "agenda", "absences", "notes"]
+        .map((key) => {
+          if (!profile[key]?.some(same)) return "";
+          return (
+            '<section><h3 class="between">' +
+            (labels[key] || services[key] || "Agenda") +
+            '<a href="#' +
+            key +
+            '">Vedi tutti</a></h3>' +
+            items(key, same) +
+            "</section>"
+          );
+        })
+        .join("") ||
+      emptyState("Nessuna attività disponibile per il giorno selezionato.");
+    body += latest;
   } else if (page === "didactics") {
-    body =
-      '<div class="grid">' +
-      link("lessons", "Lezioni") +
-      link("homework", "Compiti") +
-      link("materials", "Materiali") +
-      link("agenda", "Agenda") +
-      "</div><h2>Materie</h2>" +
-      (subjects.map((s, i) => link("subject/" + i, s)).join("") ||
-        '<p class="small">Nessuna materia con voti disponibili.</p>');
+    body = functionTiles(true);
   } else if (page === "register") {
     body =
+      dashboardSummary(all) +
       latest +
       '<div class="grid">' +
       link("agenda", "Agenda") +
@@ -402,19 +421,27 @@ function liveRender() {
         "agenda",
         (r) =>
           r[0].slice(0, 10) >= localDate(new Date()) &&
-          r[0].slice(0, 10) <= localDate(days[6]),
+          r[0].slice(0, 10) <= localDate(days[9]),
       ) +
       "<h2>Lezioni della settimana</h2>" +
       items(
         "lessons",
-        (r) => r[0] >= localDate(days[0]) && r[0] <= localDate(days[6]),
+        (r) => r[0] >= localDate(days[3]) && r[0] <= localDate(days[9]),
       );
   } else if (page === "menu") {
     body =
       '<article class="card"><h3>' +
       esc(profile.profile) +
-      "</h3>Profilo "+(profile.slot===2?"2":"1")+
-      (profile.canOpenSecond?'<a class="profile-link" href="cvplus://second">Apri profilo 2 '+arrow+'</a>':profile.slot===2?' · Chiudi per tornare':"")+"</article>" +
+      "</h3>Profilo " +
+      (profile.slot === 2 ? "2" : "1") +
+      (profile.canOpenSecond
+        ? '<a class="profile-link" href="cvplus://second">Apri profilo 2 ' +
+          arrow +
+          "</a>"
+        : profile.slot === 2
+          ? " · Chiudi per tornare"
+          : "") +
+      "</article>" +
       '<div class="grid">' +
       link("grades", "Valutazioni") +
       Object.entries(labels)
@@ -456,13 +483,25 @@ function liveRender() {
             : "") +
           "</article>"
         : '<p class="small">Attiva la copia offline per sincronizzare anche ad app chiusa.</p>');
-    const unavailable=Object.entries({...services,...labels,grades:"Valutazioni",agenda:"Agenda"})
-      .filter(([key])=>profile[key]===null).map(([,name])=>name);
-    body+='<article class="card"><h3>Stato dei dati</h3>'+
-      (unavailable.length?"Sezioni non disponibili · "+unavailable.join(", "):"Nessuna sezione segnalata come non disponibile.")+
+    const unavailable = Object.entries({
+      ...services,
+      ...labels,
+      grades: "Valutazioni",
+      agenda: "Agenda",
+    })
+      .filter(([key]) => profile[key] === null)
+      .map(([, name]) => name);
+    body +=
+      '<article class="card"><h3>Stato dei dati</h3>' +
+      (unavailable.length
+        ? "Sezioni non disponibili · " + unavailable.join(", ")
+        : "Nessuna sezione segnalata come non disponibile.") +
       '<p class="small">Le sezioni disponibili dipendono dalla scuola e dal profilo.</p></article>';
   } else if (services[page]) {
-    body = items(page) + (page==="talks"?link("teachers","Docenti e disponibilità"):"")+portalLink();
+    body =
+      items(page) +
+      (page === "talks" ? link("teachers", "Docenti e disponibilità") : "") +
+      portalLink();
   } else if (page === "agenda") body = calendar();
   else if (page === "absences") {
     const rows = profile.absences || [];
@@ -537,7 +576,8 @@ function liveRender() {
     (profile.offline ? "Offline · " : "") +
     esc(time) +
     " · " +
-    (profile.slot===2?"Profilo 2 · ":"")+esc(profile.profile) +
+    (profile.slot === 2 ? "Profilo 2 · " : "") +
+    esc(profile.profile) +
     "</div>" +
     more;
   const main = document.querySelector("main");
@@ -558,11 +598,13 @@ function liveRender() {
     body =
       '<label class="finder">' +
       schoolIcon("search") +
-      '<input type="search" aria-label="Cerca" placeholder="Cerca"></label><div hidden class="no-match">' + emptyState("Nessun risultato") + '</div>' +
+      '<input type="search" aria-label="Cerca" placeholder="Cerca"></label><div hidden class="no-match">' +
+      emptyState("Nessun risultato") +
+      "</div>" +
       body;
   }
-  if(profile.offline && (page==="sync" || page==="menu"))
-    body=emptyState("Stai consultando la copia offline",true)+body;
+  if (profile.offline && (page === "sync" || page === "menu"))
+    body = emptyState("Stai consultando la copia offline", true) + body;
   main.innerHTML = body;
   const tab = document.querySelector(".tabs .active");
   if (tab) tab.scrollIntoView({ inline: "center", block: "nearest" });
@@ -643,14 +685,14 @@ function liveUpdate(data, updated) {
   if (profile?.identity !== data.identity) {
     stack = ["today"];
     period = "";
-    day = 0;
+    day = 3;
   }
   if (profile?.month !== data.month) selected = "";
   profile = data;
   time = updated;
-  days = Array.from({ length: 7 }, (_, i) => {
+  days = Array.from({ length: 10 }, (_, i) => {
     const d = new Date();
-    d.setDate(d.getDate() + i);
+    d.setDate(d.getDate() + i - 3);
     return d;
   });
   while (stack.length > 1 && stack[stack.length - 1].includes("/")) stack.pop();
