@@ -190,7 +190,7 @@ function tour() {
     ],
     [
       "Accedi ai tuoi dati",
-      "Apri Il mio registro nel Menu. Accedi sul portale, poi tocca Leggi dati. Usa Esci per tornare alla demo.",
+      "Apri Il mio registro nel Menu. Accedi sul portale, poi tocca Leggi dati. Con Mantieni l’accesso puoi usare Chiudi e ritrovare la sessione.",
     ],
   ];
   const box = document.createElement("aside");

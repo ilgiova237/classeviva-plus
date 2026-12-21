@@ -181,7 +181,7 @@ function liveRender() {
       link("grades", "Valutazioni") +
       link("agenda", "Agenda") +
       link("lessons", "Lezioni") +
-      '<a class="action" href="cvplus://exit">Esci e torna alla demo</a>';
+      '<a class="action" href="cvplus://exit">Esci e rimuovi la sessione</a>';
   } else if (page === "grades" || page === "subjects") {
     more =
       '<div class="tabs"><a href="#grades" class="' +
@@ -210,7 +210,11 @@ function liveRender() {
     '<div class="between"><div class="title">' +
     back +
     title +
-    '</div><a href="cvplus://refresh">Aggiorna</a><a href="cvplus://exit">Esci</a></div><div class="account">' +
+    '</div><a href="cvplus://refresh">Aggiorna</a>' +
+    (remembered
+      ? '<a href="cvplus://close">Chiudi</a>'
+      : '<a href="cvplus://exit">Esci</a>') +
+    '</div><div class="account">' +
     esc(profile.profile) +
     " · " +
     esc(time) +
@@ -306,7 +310,9 @@ document.addEventListener("click", (event) => {
   else stack.push(target);
   liveRender();
 });
-function receive(base64, updated, theme) {
+let remembered = false;
+function receive(base64, updated, theme, keep = false) {
+  remembered = keep;
   const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
   const parsed = JSON.parse(new TextDecoder().decode(bytes));
   document.documentElement.dataset.appearance = theme;
