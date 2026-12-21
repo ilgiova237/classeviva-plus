@@ -7,7 +7,8 @@ code = source.read_text()
 marker = "portal.setWebViewClient(new WebViewClient() {"
 assert marker in code
 fixtures = {
-    "/home/app/default/login.php": "<html><body>Offline test</body></html>",
+    "/home/app/default/login.php": "<html><body>Offline test<script>document.cookie='fixture=active;path=/;Secure'</script></body></html>",
+    "/": "<html><body>Offline test<script>if(!document.cookie.includes('fixture=active'))window.fetch=()=>Promise.reject()</script></body></html>",
     "/rest/w1/misc/whoami": {"id": 42, "nome": "Profilo prova"},
     "/rest/w1/students/42/grades26": {"grades":[{"subjectDesc":"Geografia","displayValue":"8","evtDate":"2026-10-10"}]},
     "/rest/w1/students/42/overview/all26/": {
@@ -22,9 +23,9 @@ method = """
 """
 for path, obj in fixtures.items():
     value = obj if isinstance(obj, str) else json.dumps(obj)
-    method += f'if(path.startsWith("{path}")) body={json.dumps(value)};\n'
+    method += f'if(path.{"equals" if path=="/" else "startsWith"}("{path}")) body={json.dumps(value)};\n'
 method += """
-        return new WebResourceResponse(path.endsWith(".php")?"text/html":"application/json",
+        return new WebResourceResponse((path.equals("/")||path.endsWith(".php"))?"text/html":"application/json",
             "UTF-8",new ByteArrayInputStream(body.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
     }
 """

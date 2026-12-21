@@ -93,6 +93,7 @@ try:
     assert menu!=meal and menu!=after
     adb("shell","input","keyevent","4")
     find_label("Dati reali", True)
+    find_label("Mantieni", True)
     find_label("Apri web.spaggiari.eu", True)
     find_label("Leggi dati", True)
     find_label("Geografia")
@@ -105,6 +106,13 @@ try:
     find_label("Poesia")
     find_label("Aggiorna", True)
     find_label("Poesia")
+    find_label("Chiudi", True)
+    find_label("Dati reali", True)
+    find_label("Geografia")
+    find_label("Menu", True)
+    find_label("Esci e rimuovi", True)
+    find_label("Dati reali", True)
+    find_label("Mantieni")
     find_label("Esci", True)
     find_label("Dati reali")
 finally:

@@ -117,7 +117,7 @@ function otherScreen(page, id) {
         "Privacy",
         box(
           "Informativa della demo",
-          "I dati di esempio e le preferenze sono memorizzati sul dispositivo. La demo resta offline. Il mio registro usa Internet per collegarsi a web.spaggiari.eu. Chiudi la sessione con Esci. Rimuovendo i dati dell’app dalle impostazioni Android si azzerano le preferenze.",
+          "I dati di esempio e le preferenze sono memorizzati sul dispositivo. La demo resta offline. Il mio registro usa Internet per collegarsi a web.spaggiari.eu. Con Mantieni l’accesso, Chiudi conserva la sessione. Menu → Esci la rimuove dal dispositivo. Rimuovendo i dati dell’app dalle impostazioni Android si azzerano le preferenze.",
         ) + entry("spazio", "Dati e spazio", "database"),
         "impostazioni",
       );
@@ -140,7 +140,7 @@ function otherScreen(page, id) {
     case "versione":
       return view(
         "Versione applicazione",
-        box("ClasseViva+", "0.4.0 Beta · Android") +
+        box("ClasseViva+", "0.4.1 Beta · Android") +
           entry("migrazione", "Studenti e Famiglie", "info") +
           entry("web", "Risorse della demo", "book-open"),
         "impostazioni",

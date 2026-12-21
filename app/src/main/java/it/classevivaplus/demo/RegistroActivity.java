@@ -24,7 +24,17 @@ public final class RegistroActivity extends Activity {
     private static final int FULL = -1, AUTO = -2;
     private static final String DASHBOARD = "file:///android_asset/live.html";
     private WebView dashboard;
-    private boolean ready;
+    private boolean ready, remember, resuming, keepSession;
+    private android.content.SharedPreferences prefs;
+
+    private void signOut() {
+        keepSession=false;
+        remember=false;
+        resuming=false;
+        generation++;
+        prefs.edit().remove("resume").apply();
+        finish();
+    }
     private LinearLayout root, content;
     private WebView portal;
     private TextView status;
@@ -63,6 +73,9 @@ public final class RegistroActivity extends Activity {
     }
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        prefs=getSharedPreferences("portal",MODE_PRIVATE);
+        keepSession=prefs.getBoolean("resume",false);
+        remember=keepSession;
         regular = Typeface.createFromAsset(getAssets(), "Gilroy-Regular.otf");
         heavy = Typeface.createFromAsset(getAssets(), "Gilroy-Bold.otf");
         if (getIntent().getBooleanExtra("dark", false)) {
@@ -83,7 +96,7 @@ public final class RegistroActivity extends Activity {
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setBackgroundColor(RED);
         bar.addView(text("Il mio registro",19,Color.WHITE,true),new LinearLayout.LayoutParams(0,AUTO,1));
-        bar.addView(button("Esci",v -> finish()));
+        bar.addView(button("Esci",v -> signOut()));
         root.addView(bar);
         status = text("ClasseViva+  /  Beta indipendente",14,MUTED,false);
         root.addView(status);
@@ -95,6 +108,11 @@ public final class RegistroActivity extends Activity {
         content = layout(LinearLayout.VERTICAL);
         root.addView(content,new LinearLayout.LayoutParams(FULL,0,1));
         setContentView(root);
+        if (keepSession) {
+            resuming=true;
+            openPortal();
+            return;
+        }
         ScrollView scroll = new ScrollView(this);
         LinearLayout intro = layout(LinearLayout.VERTICAL);
         intro.setPadding(dp(6),dp(20),dp(6),dp(16));
@@ -102,8 +120,18 @@ public final class RegistroActivity extends Activity {
         intro.addView(text("Voti dell’anno, agenda e lezioni dei prossimi sette giorni.",17,INK,false));
         intro.addView(text("1   Accedi su web.spaggiari.eu e scegli il tuo profilo.",16,INK,true));
         intro.addView(text("2   Tocca «Leggi dati» dopo l’accesso.",16,INK,true));
-        intro.addView(text("La beta legge i dati tramite API web non ufficialmente documentate. Le funzioni del portale restano reali. Usa Esci per chiudere la sessione locale e tornare alla demo.",15,MUTED,false));
-        intro.addView(button("Apri web.spaggiari.eu", v -> openPortal()));
+        intro.addView(text("Le azioni nel portale sono reali. La beta legge i dati tramite API web non ufficialmente documentate.",15,MUTED,false));
+        CheckBox stay=new CheckBox(this);
+        stay.setText("Mantieni l’accesso su questo telefono");
+        stay.setTextColor(INK);
+        stay.setTypeface(heavy);
+        stay.setButtonTintList(android.content.res.ColorStateList.valueOf(INK));
+        intro.addView(stay);
+        intro.addView(text("Solo su dispositivi personali. Chiudi conserva la sessione finché valida. Menu → Esci la rimuove dal telefono.",14,MUTED,false));
+        intro.addView(button("Apri web.spaggiari.eu", v -> {
+            remember=stay.isChecked();
+            openPortal();
+        }));
         scroll.addView(intro);
         content.addView(scroll);
     }
@@ -140,10 +168,17 @@ public final class RegistroActivity extends Activity {
                 }
             }
             @Override public void onPageFinished(WebView w,String url) {
-                if (allowed(Uri.parse(url)) && url.equals(w.getUrl())) sync.setEnabled(true);
+                if (!allowed(Uri.parse(url)) || !url.equals(w.getUrl()) || isFinishing()) return;
+                if (resuming) {
+                    resuming=false;
+                    load();
+                } else if (data==null) sync.setEnabled(true);
             }
             @Override public void onReceivedError(WebView w,WebResourceRequest r,WebResourceError e) {
-                if (r.isForMainFrame()) status.setText("Pagina non disponibile. Controlla la rete e riprova.");
+                if (r.isForMainFrame()) {
+                    resuming=false;
+                    status.setText("Pagina non disponibile. Controlla la rete e riprova.");
+                }
             }
         });
         status.setText("https://web.spaggiari.eu");
@@ -151,6 +186,11 @@ public final class RegistroActivity extends Activity {
         sync = button("Leggi dati",v -> load());
         sync.setEnabled(false);
         content.addView(sync,FULL,AUTO);
+        if (resuming) {
+            status.setText("Verifica della sessione su web.spaggiari.eu…");
+            portal.loadUrl("https://"+HOST+"/");
+            return;
+        }
         CookieManager.getInstance().removeAllCookies(done -> {
             if (portal != null && !isFinishing()) portal.loadUrl(LOGIN);
         });
@@ -191,6 +231,10 @@ public final class RegistroActivity extends Activity {
                     if (response.has("error")) { failure(response.optString("error")); return; }
                     loading.setVisibility(View.GONE);
                     if (data != null) Toast.makeText(this, "Registro aggiornato", Toast.LENGTH_SHORT).show();
+                    if (remember && !keepSession) {
+                        keepSession=true;
+                        prefs.edit().putBoolean("resume",true).apply();
+                    }
                     data = response;
                     updated = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"));
                     showData();
@@ -210,12 +254,17 @@ public final class RegistroActivity extends Activity {
         if (data!=null) msg+=" Ultima lettura alle "+updated+".";
         if (ready && "login".equals(reason)) {
             Toast.makeText(this,"Sessione scaduta. Accedi di nuovo.",Toast.LENGTH_LONG).show();
-            finish();
+            signOut();
             return;
         }
         if (ready) {
             dashboard.evaluateJavascript("pending(false)",null);
             Toast.makeText(this,msg,Toast.LENGTH_LONG).show();
+        }
+        if (!ready && keepSession && "login".equals(reason)) {
+            keepSession=false;
+            prefs.edit().remove("resume").apply();
+            if (!LOGIN.equals(portal.getUrl())) portal.loadUrl(LOGIN);
         }
         status.setText(msg);
     }
@@ -240,7 +289,8 @@ public final class RegistroActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r) {
                 if(r.isForMainFrame() && r.hasGesture()){
                     String action=r.getUrl().toString();
-                    if("cvplus://exit".equals(action)) finish();
+                    if("cvplus://exit".equals(action)) signOut();
+                    if("cvplus://close".equals(action)) finish();
                     if("cvplus://refresh".equals(action) && sync.isEnabled()) load();
                 }
                 return true;
@@ -271,7 +321,7 @@ public final class RegistroActivity extends Activity {
         String theme=getIntent().getBooleanExtra("dark",false)?"dark":"light";
         String payload=android.util.Base64.encodeToString(data.toString().getBytes(
             java.nio.charset.StandardCharsets.UTF_8),android.util.Base64.NO_WRAP);
-        dashboard.evaluateJavascript("receive('"+payload+"','"+updated+"','"+theme+"')",ok->{
+        dashboard.evaluateJavascript("receive('"+payload+"','"+updated+"','"+theme+"',"+keepSession+")",ok->{
             if(isFinishing() || isDestroyed()) return;
             sync.setEnabled(true);
             if(!"true".equals(ok)){
@@ -286,6 +336,10 @@ public final class RegistroActivity extends Activity {
             if(!"true".equals(handled)) finish();
         });
     }
+    @Override protected void onStop() {
+        if (keepSession && portal!=null) CookieManager.getInstance().flush();
+        super.onStop();
+    }
     @Override protected void onDestroy() {
         generation++;
         data=null;
@@ -298,8 +352,10 @@ public final class RegistroActivity extends Activity {
             portal.clearCache(true);
             portal.destroy();
             portal=null;
-            CookieManager.getInstance().removeAllCookies(done -> CookieManager.getInstance().flush());
-            WebStorage.getInstance().deleteOrigin("https://"+HOST);
+            if (!keepSession) {
+                CookieManager.getInstance().removeAllCookies(done -> CookieManager.getInstance().flush());
+                WebStorage.getInstance().deleteOrigin("https://"+HOST);
+            }
         }
         super.onDestroy();
     }
