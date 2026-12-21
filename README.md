@@ -4,6 +4,12 @@ Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La
 
 <img src="docs/oggi.png" width="30%" alt="Oggi"> <img src="docs/registro.png" width="30%" alt="Registro"> <img src="docs/materie.png" width="30%" alt="Materie">
 
+## 0.9.4 Beta · Accesso SPID e CIE
+
+In Extra o in Account del profilo principale scegli **SPID o CIE · Accesso ufficiale**. Seleziona **Apri automaticamente all’avvio della beta**, poi **App ufficiale** o **Sito Spaggiari**. Per cambiare scelta torna alla beta con Indietro e riapri la stessa voce.
+
+La beta memorizza solo la destinazione. L’autenticazione, la durata della sessione e il logout sono gestiti dal servizio esterno. Disattivare l’apertura non disconnette l’account. L’accesso esterno non alimenta il registro, le notifiche o le copie offline della beta. I due profili interni non separano gli account dell’app ufficiale o del browser.
+
 ## 0.9.3 Beta · Dettagli grafici
 
 Il registro personale ha una nuova intestazione in Oggi con accesso ad Agenda e Account. La Dashboard mostra il tipo delle ultime valutazioni e il riepilogo delle assenze. Aggiornati i colori del tema scuro e la disposizione dei profili. Verifiche grafiche in Chrome con dati simulati.

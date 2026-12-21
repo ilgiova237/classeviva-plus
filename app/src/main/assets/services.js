@@ -63,6 +63,7 @@ function menuPage() {
       .map(([url, t, i]) => `<a href="#${url}">${icon(i)}${t}</a>`)
       .join("")}</div>` +
     '<a class="action launch" href="cvplus://registro">Il mio registro · Dati reali</a>' +
+    '<a class="action outline" href="cvplus://digital">SPID o CIE · Accesso ufficiale</a>' +
     menuGroups
       .map(
         ([title, items]) =>

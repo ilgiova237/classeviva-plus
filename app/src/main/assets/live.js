@@ -497,6 +497,7 @@ function liveRender() {
   } else if (page === "account") {
     body =
       accountCards() +
+      (profile.slot===2?"":'<a class="card" href="cvplus://digital">SPID o CIE · Accesso ufficiale</a>')+
       link("services", "Servizi") +
       (remembered ? link("sync", "Sincronizzazione") : "") +
       '<a class="action outline" href="cvplus://exit">Esci e rimuovi la sessione</a>';
