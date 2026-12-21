@@ -1,0 +1,102 @@
+const { chromium } = require("playwright-core"),
+  assert = require("node:assert/strict");
+const { pathToFileURL } = require("node:url"),
+  path = require("node:path");
+(async () => {
+  const b = await chromium.launch({ channel: "chrome" });
+  try {
+    for (const width of [320, 390, 430]) {
+      const p = await b.newPage({
+        viewport: { width, height: 844 },
+        reducedMotion: width === 320 ? "reduce" : "no-preference",
+      });
+      const errors = [];
+      p.on("pageerror", (e) => errors.push(e.message));
+      p.on("request", (r) => {
+        if (!r.url().startsWith("file:")) errors.push(r.url());
+      });
+      p.setDefaultTimeout(3000);
+      await p.goto(
+        pathToFileURL(path.resolve("app/src/main/assets/live.html")).href,
+      );
+      const day = await p.evaluate(() =>
+        new Date().toLocaleDateString("sv-SE"),
+      );
+      const data = {
+        profile: "Sofia · 3A",
+        grades: [
+          [
+            day,
+            "Italiano",
+            "Orale · Primo periodo",
+            "Analisi del testo",
+            "8+",
+            "green",
+          ],
+          [day, "Geografia", "Scritto", "<img src=x>", "5", "red"],
+        ],
+        agenda: [
+          [
+            day + "T08:30:00",
+            "Laboratorio",
+            "08:30 · Scienze",
+            "Porta il quaderno",
+          ],
+        ],
+        lessons: [[day, "Italiano", "1ª ora", "Poesia"]],
+      };
+      const send = async (v) =>
+        p.evaluate(
+          ([text, theme]) => receive(text, "09:37", theme),
+          [
+            Buffer.from(JSON.stringify(v)).toString("base64"),
+            width === 430 ? "dark" : "light",
+          ],
+        );
+      const click = async (selector) => p.locator(selector).first().click();
+      const snap = async (n) => {
+        await p.evaluate(() => document.fonts.ready);
+        await p.waitForTimeout(500);
+        assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
+        if (process.env.PREVIEW && width !== 320)
+          await p.screenshot({
+            path: "../Anteprima-040/" + n + width + ".png",
+          });
+      };
+      await send(data);
+      await snap("registro");
+      await click('a[href="#grades/1"]');
+      assert.equal(await p.locator("dialog img").count(), 0);
+      await click("dialog button");
+      await click('nav a[href="#today"]');
+      await snap("oggi");
+      assert.ok((await p.innerText("main")).includes("Porta il quaderno"));
+      await click('nav a[href="#didactics"]');
+      await click('a[href="#lessons"]');
+      await p.fill("input", "niente");
+      assert.ok(await p.isVisible(".no-match"));
+      await p.fill("input", "poesia");
+      await click(".row");
+      await snap("lezione");
+      assert.ok(await p.evaluate(() => liveBack()));
+      await p.evaluate(() => pending(true));
+      await send(data);
+      assert.ok((await p.innerText("main")).includes("Poesia"));
+      await click('nav a[href="#register"]');
+      await click('a[href="#grades"]');
+      await snap("voti");
+      await click('a[href="#subjects"]');
+      await click('a[href="#subject/0"]');
+      assert.equal(await p.locator(".row").count(), 1);
+      await click('nav a[href="#agenda"]');
+      await send({ ...data, agenda: null });
+      assert.ok((await p.innerText("main")).includes("non disponibile"));
+      assert.equal(await p.evaluate(() => localStorage.length), 0);
+      assert.deepEqual(errors, []);
+      await p.close();
+      console.log(width, "OK");
+    }
+  } finally {
+    await b.close();
+  }
+})();

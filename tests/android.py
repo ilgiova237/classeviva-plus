@@ -96,8 +96,11 @@ try:
     find_label("Apri web.spaggiari.eu", True)
     find_label("Leggi dati", True)
     find_label("Geografia")
+    find_label("Oggi", True)
+    find_label("Registro", True)
     find_label("Agenda", True)
     find_label("Porta il quaderno")
+    find_label("Didattica", True)
     find_label("Lezioni", True)
     find_label("Poesia")
     find_label("Aggiorna", True)
@@ -108,5 +111,3 @@ finally:
     logs=adb("logcat","-d","-t","2400").decode(errors="replace").splitlines()
     for line in [row for row in logs if any(x in row for x in ["chromium","AndroidRuntime","WebViewFactory","it.classevivaplus.demo/.MainActivity"])][-24:]:
         print(line[:380])
-
-
