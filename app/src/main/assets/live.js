@@ -21,7 +21,21 @@ let period = "",
 const pad = (n) => String(n).padStart(2, "0");
 const localDate = (d) =>
   d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const services = {
+  materials: "Materiali",
+  notes: "Note",
+  reports: "Pagelle e documenti",
+  teachers: "Docenti",
+  talks: "Colloqui",
+  payments: "Pagamenti",
+};
+const portalLink = () =>
+  profile.offline
+    ? '<p class="small">Portale non disponibile offline.</p>'
+    : '<a class="action" href="cvplus://portal">Apri web.spaggiari.eu</a>';
 const labels = {
+  services: "Servizi",
+  sync: "Sincronizzazione",
   lessons: "Lezioni",
   homework: "Compiti",
   absences: "Assenze",
@@ -243,7 +257,10 @@ function liveRender() {
     items("grades", (_, i) => i < 4, true) +
     "</div></article>";
   let title =
-      pages.find((p) => p[0] === page)?.[1] || labels[page] || "Valutazioni",
+      pages.find((p) => p[0] === page)?.[1] ||
+      labels[page] ||
+      services[page] ||
+      "Valutazioni",
     body = "",
     more = "";
   if (num !== undefined && page !== "subject") {
@@ -307,6 +324,7 @@ function liveRender() {
       '<div class="grid">' +
       link("lessons", "Lezioni") +
       link("homework", "Compiti") +
+      link("materials", "Materiali") +
       link("agenda", "Agenda") +
       "</div><h2>Materie</h2>" +
       (subjects.map((s, i) => link("subject/" + i, s)).join("") ||
@@ -342,9 +360,26 @@ function liveRender() {
       '<div class="grid">' +
       link("grades", "Valutazioni") +
       Object.entries(labels)
+        .filter(([k]) => k !== "sync" || remembered)
         .map(([k, v]) => link(k, v))
         .join("") +
       "</div>" +
+      '<a class="action" href="cvplus://exit">Esci e rimuovi la sessione</a>';
+  } else if (page === "services") {
+    body =
+      '<div class="grid">' +
+      Object.entries(services)
+        .map(([k, v]) => link(k, v))
+        .join("") +
+      '</div><article class="card"><h3>Portale della scuola</h3><p>Per cambiare profilo, giustificare, prenotare, firmare o consultare la mensa, seleziona il servizio disponibile nel portale.</p>' +
+      portalLink() +
+      "</article>";
+  } else if (page === "sync") {
+    body =
+      '<article class="card"><h3>Ultima lettura</h3>' +
+      esc(time) +
+      (profile.offline ? " · Offline" : "") +
+      "<p>La copia cifrata è accessibile a chi può aprire l’app su questo telefono.</p></article>" +
       (remembered
         ? '<a class="card between" href="cvplus://copy">' +
           (profile.copy
@@ -352,7 +387,19 @@ function liveRender() {
             : "Salva copia offline cifrata") +
           "</a>"
         : "") +
-      '<a class="action" href="cvplus://exit">Esci e rimuovi la sessione</a>';
+      (profile.copy
+        ? '<article class="card"><h3>In background</h3><p>Controllo ogni 30 minuti circa con rete e sessione attive. Avvisi per nuovi voti, assenze e circolari.</p><a class="action" href="cvplus://background">' +
+          (profile.background
+            ? "Disattiva sincronizzazione"
+            : "Attiva sincronizzazione") +
+          "</a>" +
+          (profile.background && !profile.alerts
+            ? "<p>Notifiche disattivate nelle impostazioni Android.</p>"
+            : "") +
+          "</article>"
+        : '<p class="small">Attiva la copia offline per sincronizzare anche ad app chiusa.</p>');
+  } else if (services[page]) {
+    body = items(page) + portalLink();
   } else if (page === "agenda") body = calendar();
   else if (page === "absences") {
     const rows = profile.absences || [];
@@ -441,6 +488,7 @@ function liveRender() {
       "homework",
       "board",
       "messages",
+      ...Object.keys(services),
     ].includes(page) &&
     body.includes('class="row"')
   ) {
@@ -526,7 +574,7 @@ document.addEventListener("click", (event) => {
   event.preventDefault();
   const target = a.hash.slice(1);
   if (
-    /^(grades|agenda|lessons|homework|board|messages|absences)\/\d+$/.test(
+    /^(grades|agenda|lessons|homework|board|messages|absences|materials|reports|notes|teachers|payments|talks)\/\d+$/.test(
       target,
     ) &&
     typeof HTMLDialogElement !== "undefined"
@@ -574,6 +622,21 @@ function detailsSheet(key, id) {
     "</small><p>" +
     esc(record[3] || "Nessuna annotazione") +
     "</p>";
+  if (
+    !profile.offline &&
+    ["materials", "board"].includes(key) &&
+    Array.isArray(record[4])
+  ) {
+    record[4].forEach((file, index) => {
+      const save = document.createElement("a");
+      save.className = "card between";
+      save.href = "cvplus://file/" + key + "/" + id + "/" + index;
+      save.textContent = "Scarica · " + file[1];
+      sheet.append(save);
+    });
+  }
+  if (["absences", "messages", "board"].includes(key))
+    sheet.insertAdjacentHTML("beforeend", portalLink());
   sheet.querySelector("button").onclick = () => sheet.close();
   sheet.onclose = () => sheet.remove();
   document.body.append(sheet);

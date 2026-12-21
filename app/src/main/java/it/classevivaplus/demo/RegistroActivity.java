@@ -32,10 +32,12 @@ public final class RegistroActivity extends Activity {
     private String month="";
     private long refreshed;
     private void forgetCopy() {
+        RegisterJob.disable(this);
         cache.clear();
         prefs.edit().remove("copy").apply();
     }
     private void saveCopy() {
+        RegisterJob.revision++;
         if (!cache.save(data)) {
             forgetCopy();
             Toast.makeText(this,"Copia offline non disponibile",Toast.LENGTH_LONG).show();
@@ -174,7 +176,7 @@ public final class RegistroActivity extends Activity {
         scroll.addView(intro);
         content.addView(scroll);
     }
-    private static boolean allowed(Uri url) {
+    static boolean allowed(Uri url) {
         return "https".equals(url.getScheme()) && HOST.equals(url.getHost())
             && url.getUserInfo()==null && (url.getPort()==-1 || url.getPort()==443);
     }
@@ -211,7 +213,7 @@ public final class RegistroActivity extends Activity {
                 if (resuming) {
                     resuming=false;
                     load();
-                } else if (data==null) sync.setEnabled(true);
+                } else if (data==null || services) sync.setEnabled(true);
             }
             @Override public void onReceivedError(WebView w,WebResourceRequest r,WebResourceError e) {
                 if (r.isForMainFrame()) {
@@ -239,22 +241,27 @@ public final class RegistroActivity extends Activity {
             if (portal != null && !isFinishing()) portal.loadUrl(LOGIN);
         });
     }
+    static String script(android.content.Context ctx,String month) throws IOException {
+        StringBuilder script = new StringBuilder();
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(ctx.getAssets().open("registro.js"),"UTF-8"))) {
+            String line;
+            while ((line=r.readLine())!=null) script.append(line).append('\n');
+        }
+        return script.toString().replace("__MONTH__",month);
+    }
     private void load() {
         if (portal.getUrl()==null || !allowed(Uri.parse(portal.getUrl()))) {
             failure("login");
             return;
         }
-        StringBuilder script = new StringBuilder();
-        try (BufferedReader r = new BufferedReader(new InputStreamReader(getAssets().open("registro.js"),"UTF-8"))) {
-            String line;
-            while ((line=r.readLine())!=null) script.append(line).append('\n');
-        } catch (IOException ex) { failure("format"); return; }
+        String source;
+        try {source=script(this,month);} catch(IOException ex){failure("format");return;}
         int id = ++generation;
         sync.setEnabled(false);
         loading.setVisibility(View.VISIBLE);
         if(ready) dashboard.evaluateJavascript("pending(true)",null);
         status.setText("Lettura da web.spaggiari.eu…");
-        portal.evaluateJavascript(script.toString().replace("__MONTH__",month), ok -> {
+        portal.evaluateJavascript(source, ok -> {
             if (id!=generation) return;
             if ("true".equals(ok)) poll(id,100);
             else failure("login");
@@ -322,7 +329,95 @@ public final class RegistroActivity extends Activity {
         }
         status.setText(msg);
     }
+    @Override public void onRequestPermissionsResult(int code,String[] names,int[] results){
+        super.onRequestPermissionsResult(code,names,results);
+        if(code==70 && ready)deliver();
+    }
+    private byte[] pendingFile;
+    private void download(java.util.List<String> args) {
+        try {
+            JSONArray file=data.getJSONArray(args.get(0)).getJSONArray(Integer.parseInt(args.get(1)))
+                .getJSONArray(4).getJSONArray(Integer.parseInt(args.get(2)));
+            String path=file.getString(0);
+            if(!path.matches("students/[0-9]+/(noticeboard/attach/[A-Z_0-9]+/[0-9]+/[0-9]+|didactics/item/[0-9]+)"))return;
+            String name=file.getString(1).replaceAll("[^a-zA-Z0-9 _.-]","_");
+            if(name.length()>160)name=name.substring(name.length()-160);
+            final String title=name;
+            int id=++generation;
+            sync.setEnabled(false);
+            Toast.makeText(this,"Download in corso…",Toast.LENGTH_SHORT).show();
+            String js="(()=>{if(location.origin!=='https://web.spaggiari.eu')return false;"
+                +"window.__cvFile=null;fetch('/rest/w1/"+path+"',{mode:'same-origin',redirect:'error',cache:'no-store'})"
+                +".then(async r=>{if(!r.ok||/html|json/i.test(r.headers.get('content-type'))||+r.headers.get('content-length')>8388608)throw 0;"
+                +"const b=await r.blob();if(!b.size||b.size>8388608)throw 0;const f=new FileReader();"
+                +"f.onload=()=>window.__cvFile=f.result.split(',')[1];f.readAsDataURL(b)})"
+                +".catch(()=>window.__cvFile=false);return true})()";
+            portal.evaluateJavascript(js,v->pollFile(id,title,120));
+        }catch(JSONException|NumberFormatException e){fileError();}
+    }
+    private void fileError(){
+        sync.setEnabled(true);
+        Toast.makeText(this,"File non disponibile o superiore a 8 MB",Toast.LENGTH_LONG).show();
+    }
+    private void pollFile(int id,String name,int left){
+        root.postDelayed(()->{
+            if(id!=generation || isFinishing())return;
+            portal.evaluateJavascript("(()=>{const v=window.__cvFile;if(v)delete window.__cvFile;return v})()",v->{
+                if(id!=generation || isFinishing())return;
+                if("null".equals(v) && left>0){pollFile(id,name,left-1);return;}
+                try{
+                    if(v==null || !v.startsWith("\"") || v.length()>11200000){fileError();return;}
+                    String b64=new JSONTokener(v).nextValue().toString();
+                    pendingFile=android.util.Base64.decode(b64,android.util.Base64.DEFAULT);
+                    startActivityForResult(new android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT)
+                        .addCategory(android.content.Intent.CATEGORY_OPENABLE).setType("application/octet-stream")
+                        .putExtra(android.content.Intent.EXTRA_TITLE,name),71);
+                }catch(Exception e){pendingFile=null;fileError();}
+            });
+        },250);
+    }
+    @Override protected void onActivityResult(int request,int result,android.content.Intent intent){
+        super.onActivityResult(request,result,intent);
+        if(request!=71)return;
+        byte[] file=pendingFile;
+        pendingFile=null;
+        sync.setEnabled(true);
+        if(result!=RESULT_OK || intent==null || file==null || intent.getData()==null ||
+            !"content".equals(intent.getData().getScheme()))return;
+        Uri destination=intent.getData();
+        new Thread(()->{
+            try(OutputStream out=getContentResolver().openOutputStream(destination,"wt")){
+                if(out==null)throw new IOException();
+                out.write(file);
+            }catch(Exception e){
+                runOnUiThread(()->Toast.makeText(this,"Salvataggio non riuscito",Toast.LENGTH_LONG).show());
+                return;
+            }
+            runOnUiThread(()->Toast.makeText(this,"File salvato",Toast.LENGTH_SHORT).show());
+        }).start();
+    }
+    private boolean services;
+    private void openServices(){
+        services=true;
+        dashboard.setVisibility(View.GONE);
+        root.getChildAt(0).setVisibility(View.VISIBLE);
+        status.setVisibility(View.VISIBLE);
+        status.setText("web.spaggiari.eu · Le operazioni sul portale sono reali.");
+        portal.setVisibility(View.VISIBLE);
+        sync.setVisibility(View.VISIBLE);
+        sync.setText("Torna al registro e aggiorna");
+        sync.setEnabled(false);
+        portal.loadUrl("https://"+HOST+"/");
+    }
     private void showData() {
+        if(services){
+            services=false;
+            dashboard.setVisibility(View.VISIBLE);
+            root.getChildAt(0).setVisibility(View.GONE);
+            status.setVisibility(View.GONE);
+            portal.setVisibility(View.GONE);
+            sync.setVisibility(View.GONE);
+        }
         if (dashboard != null) {
             if (ready) deliver();
             return;
@@ -348,6 +443,17 @@ public final class RegistroActivity extends Activity {
                     if(sync.isEnabled()) {
                         if("cvplus://refresh".equals(action)) refresh(data.optString("month"));
                         if(action.matches("cvplus://month/20[0-9]{2}(0[1-9]|1[0-2])")) refresh(r.getUrl().getLastPathSegment());
+                        if(keepSession && "cvplus://background".equals(action)) {
+                            if(prefs.getBoolean("background",false))RegisterJob.disable(RegistroActivity.this);
+                            else if(RegisterJob.enable(RegistroActivity.this)){
+                                if(android.os.Build.VERSION.SDK_INT>=33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=0)
+                                    requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},70);
+                            }else Toast.makeText(RegistroActivity.this,"Attiva prima la copia offline",Toast.LENGTH_SHORT).show();
+                            deliver();
+                        }
+                        if(!offline && action.matches("cvplus://file/(board|materials)/[0-9]+/[0-9]+"))
+                            download(r.getUrl().getPathSegments());
+                        if("cvplus://portal".equals(action) && !offline) openServices();
                         if(keepSession && "cvplus://copy".equals(action)) {
                             if(prefs.getBoolean("copy",false)) {
                                 forgetCopy();
@@ -387,6 +493,8 @@ public final class RegistroActivity extends Activity {
         if(!DASHBOARD.equals(dashboard.getUrl()) || data==null) return;
         String theme=getIntent().getBooleanExtra("dark",false)?"dark":"light";
         try {
+            data.put("background",prefs.getBoolean("background",false));
+            data.put("alerts",getSystemService(android.app.NotificationManager.class).areNotificationsEnabled());
             data.put("offline",offline);
             data.put("copy",prefs.getBoolean("copy",false));
         } catch(JSONException impossible) {return;}
@@ -402,6 +510,10 @@ public final class RegistroActivity extends Activity {
         });
     }
     @Override public void onBackPressed(){
+        if(services){
+            if(sync.isEnabled())load();else finish();
+            return;
+        }
         if(!ready){super.onBackPressed();return;}
         dashboard.evaluateJavascript("liveBack()",handled->{
             if(!"true".equals(handled)) finish();
@@ -409,11 +521,14 @@ public final class RegistroActivity extends Activity {
     }
     @Override protected void onResume() {
         super.onResume();
-        if(ready && sync.isEnabled() && android.os.SystemClock.elapsedRealtime()-refreshed>300000)
+        RegisterJob.visible=true;
+        RegisterJob.revision++;
+        if(!services && ready && sync.isEnabled() && android.os.SystemClock.elapsedRealtime()-refreshed>300000)
             refresh(data.optString("month"));
     }
     @Override protected void onStop() {
         if (keepSession && portal!=null) CookieManager.getInstance().flush();
+        RegisterJob.visible=false;
         super.onStop();
     }
     @Override protected void onDestroy() {

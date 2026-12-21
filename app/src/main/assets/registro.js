@@ -5,7 +5,8 @@
   window.__cvPlusRead = result;
   const read = async (path) => {
     const response = await fetch("https://web.spaggiari.eu/rest/w1/" + path, {
-      method: "GET",
+      // The document index requires an empty POST. Never mark a document as read.
+      method: /^students\/\d+\/documents$/.test(path) ? "POST" : "GET",
       credentials: "same-origin",
       mode: "same-origin",
       cache: "no-store",
@@ -54,21 +55,44 @@
         return null;
       }
     };
-    const [grades, week, attendance, work, board, messages, config, upcoming] =
-      await Promise.all([
-        optional(root + "grades26"),
-        optional(root + "overview/all26/" + month + "01/" + stamp(until)),
-        optional(root + "absences/details/"),
-        optional(root + "homeworks/index"),
-        optional(root + "noticeboard"),
-        optional("noticeboarduser/" + user.id + "/communications"),
-        optional(root + "_functions"),
-        month === current
-          ? null
-          : optional(
-              root + "overview/all26/" + stamp(now) + "/" + stamp(through),
-            ),
-      ]);
+    const parent = "parents/" + user.id + "/";
+    const [
+      grades,
+      week,
+      attendance,
+      work,
+      board,
+      messages,
+      config,
+      upcoming,
+      materials,
+      notes,
+      docs,
+      teachers,
+      talks,
+      payments,
+      meetings,
+    ] = await Promise.all([
+      optional(root + "grades26"),
+      optional(root + "overview/all26/" + month + "01/" + stamp(until)),
+      optional(root + "absences/details/"),
+      optional(root + "homeworks/index"),
+      optional(root + "noticeboard"),
+      optional("noticeboarduser/" + user.id + "/communications"),
+      optional(root + "_functions"),
+      month === current
+        ? null
+        : optional(
+            root + "overview/all26/" + stamp(now) + "/" + stamp(through),
+          ),
+      optional(root + "didactics"),
+      optional(root + "notes/all/"),
+      optional(root + "documents"),
+      optional(parent + "talks/teachers"),
+      optional(parent + "talks/mytalks"),
+      optional(parent + "pagoonline/payments"),
+      optional(parent + "overalltalks/list"),
+    ]);
     // Keep Oggi populated when Agenda is browsing a different month.
     function combined(key, field) {
       const monthRows = week?.[key],
@@ -88,7 +112,111 @@
       ABR1: "Ritardo breve",
       ABU0: "Uscita anticipata",
     };
+    const list = (v) =>
+      Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : [];
+    const types = {
+      NTTE: "Annotazione",
+      NTCL: "Nota disciplinare",
+      NTWN: "Richiamo",
+      NTST: "Sanzione",
+    };
+    const file = (path, name) =>
+      /^(noticeboard\/attach\/[A-Z_0-9]+\/\d+\/\d+|didactics\/item\/\d+)$/.test(
+        path,
+      )
+        ? [[root + path, clean(name) || "Allegato"]]
+        : [];
+    const folders = materials?.didacticts ?? materials?.didactics;
+    const euro = (v) =>
+      Number.isFinite(v) ? v.toFixed(2).replace(".", ",") + " €" : "";
     const resultData = {
+      materials: Array.isArray(folders)
+        ? list(folders).flatMap((t) =>
+            list(t.folders).flatMap((f) => {
+              const entries = list(f.contents ?? f.items);
+              return entries.length
+                ? entries.map((x) => [
+                    clean(x.shareDT || x.pubDT),
+                    clean(x.contentName || x.name || x.title) || "Materiale",
+                    join(t.teacherName, f.folderName),
+                    clean(x.description),
+                    file("didactics/item/" + x.contentId, x.contentName),
+                  ])
+                : [
+                    [
+                      "",
+                      clean(f.folderName) || "Cartella",
+                      clean(t.teacherName),
+                      "Consulta sul portale.",
+                    ],
+                  ];
+            }),
+          )
+        : null,
+      notes:
+        notes && Object.keys(types).some((k) => Array.isArray(notes[k]))
+          ? rows(
+              Object.keys(types).flatMap((k) =>
+                list(notes[k]).map((x) => ({ ...x, category: types[k] })),
+              ),
+              (x) => [
+                clean(x.evtDate || x.evtDatetime),
+                x.category,
+                clean(x.authorName || x.teacherName),
+                clean(x.ntText || x.notes || x.text),
+              ],
+              true,
+            )
+          : null,
+      reports:
+        Array.isArray(docs?.schoolReports) || Array.isArray(docs?.documents)
+          ? rows(
+              [...list(docs.schoolReports), ...list(docs.documents)],
+              (x) => [
+                clean(x.pubDT || x.date),
+                clean(x.title || x.documentName || x.description) ||
+                  "Documento",
+                join(x.schoolYear, x.periodDesc),
+                "Apri il portale per consultare il documento.",
+              ],
+              true,
+            )
+          : null,
+      teachers: rows(teachers?.teachers, (x) => [
+        "",
+        clean(x.teacherName),
+        list(x.subjects)
+          .map((y) => clean(y.description))
+          .join(", "),
+        x.hasOpenTalks ? "Colloqui aperti" : "Nessun colloquio aperto",
+      ]),
+      talks:
+        Array.isArray(talks?.talks) || Array.isArray(meetings?.overallTalks)
+          ? rows(
+              [...list(talks?.talks), ...list(meetings?.overallTalks)],
+              (x) => [
+                clean(x.frameDate || x.date),
+                clean(x.teacherName || x.description) || "Colloquio generale",
+                join(x.frameTimeRange || x.time, x.framePlace),
+                clean(x.message),
+              ],
+            )
+          : null,
+      payments: Array.isArray(payments?.items)
+        ? list(payments.items).flatMap((x) =>
+            (list(x.payPlan).length ? list(x.payPlan) : [{}]).map((y) => [
+              clean(y.deadlineDate),
+              clean(x.evtDesc) || "Pagamento",
+              clean(x.payReasonDesc),
+              join(
+                euro(y.amountDue),
+                euro(y.amountPaid) && "Versato " + euro(y.amountPaid),
+                y.payExpired ? "Scaduto" : "",
+              ),
+            ]),
+          )
+        : null,
+
       month,
       through: stamp(until),
       identity: JSON.stringify([
@@ -115,6 +243,7 @@
                   : "",
           ),
           clean(e.justifReasonDesc),
+          clean(e.evtId),
         ],
         true,
       ),
@@ -141,8 +270,20 @@
           join(
             b.cntContent,
             b.cntValidTo && "Scadenza " + clean(b.cntValidTo),
-            b.cntHasAttach ? "Allegati sul portale" : "",
+            b.cntHasAttach ? "Allegati disponibili" : "",
           ),
+          list(b.attachments).flatMap((x) =>
+            file(
+              "noticeboard/attach/" +
+                b.evtCode +
+                "/" +
+                b.pubId +
+                "/" +
+                x.attachNum,
+              x.fileName,
+            ),
+          ),
+          clean(b.pubId),
         ],
         true,
       ),
@@ -174,6 +315,7 @@
           options?.["opt:votiWeightEnab"] === true
             ? (g.weightFactor ?? 100)
             : 100,
+          clean(g.evtId),
         ],
         true,
       ),
@@ -202,6 +344,12 @@
         "absences",
         "board",
         "messages",
+        "teachers",
+        "notes",
+        "materials",
+        "talks",
+        "payments",
+        "reports",
       ].some((key) => resultData[key])
     )
       throw "unavailable";

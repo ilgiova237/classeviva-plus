@@ -197,3 +197,4 @@ main .row p {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+main .grid + .card { margin-top: 12px; }
