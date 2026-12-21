@@ -181,6 +181,7 @@ public class RegistroActivity extends Activity {
             remember=stay.isChecked();
             openPortal();
         }));
+        if(!Profiles.second)intro.addView(button("SPID o CIE · Accesso ufficiale",v->DigitalAccess.choose(this)));
         if(canOpenSecond()) {
             Button other=button("Apri profilo 2",v->openSecond());
             other.setBackgroundColor(background);
@@ -469,6 +470,7 @@ public class RegistroActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r) {
                 if(r.isForMainFrame() && r.hasGesture()){
                     String action=r.getUrl().toString();
+                    if(!Profiles.second && "cvplus://digital".equals(action))DigitalAccess.choose(RegistroActivity.this);
                     if("cvplus://exit".equals(action)) signOut();
                     if("cvplus://close".equals(action)) finish();
                     if(sync.isEnabled()) {

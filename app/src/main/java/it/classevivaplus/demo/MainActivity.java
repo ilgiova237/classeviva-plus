@@ -16,6 +16,7 @@ public class MainActivity extends Activity {
         }
         super.onCreate(state);
         getWindow().setStatusBarColor(0xffd00000);
+        boolean digital=state==null && DigitalAccess.resume(this);
         page = new WebView(this);
         page.setBackgroundColor(mode == Configuration.UI_MODE_NIGHT_YES ? 0xff111111 : 0xfff0f0f0);
         getWindow().setNavigationBarColor(mode == Configuration.UI_MODE_NIGHT_YES ? 0xff111111 : 0xfff0f0f0);
@@ -32,7 +33,7 @@ public class MainActivity extends Activity {
         page.getSettings().setAllowFileAccess(false);
         page.getSettings().setAllowContentAccess(false);
         page.setWebViewClient(new WebViewClient() {
-            private boolean resumeOnce = state==null && getSharedPreferences("portal",MODE_PRIVATE).getBoolean("resume",false);
+            private boolean resumeOnce = !digital && state==null && getSharedPreferences("portal",MODE_PRIVATE).getBoolean("resume",false);
             @Override public void onPageFinished(WebView view,String url) {
                 if(resumeOnce && url.startsWith("file:///android_asset/index.html")){
                     resumeOnce=false;
@@ -48,6 +49,10 @@ public class MainActivity extends Activity {
                 });
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                if(request.isForMainFrame() && request.hasGesture() && "cvplus://digital".equals(request.getUrl().toString())){
+                    DigitalAccess.choose(MainActivity.this);
+                    return true;
+                }
                 if (request.isForMainFrame() && request.hasGesture() &&
                         LocalTools.open(MainActivity.this,request.getUrl().toString())) return true;
                 if (request.isForMainFrame() && request.hasGesture()
@@ -61,7 +66,7 @@ public class MainActivity extends Activity {
         setContentView(page);
         if (state == null || page.restoreState(state) == null)
             page.loadUrl("file:///android_asset/index.html" +
-                (getSharedPreferences("portal",MODE_PRIVATE).getBoolean("resume",false)?"#menu":""));
+                (digital || getSharedPreferences("portal",MODE_PRIVATE).getBoolean("resume",false)?"#menu":""));
     }
     @Override protected void onSaveInstanceState(Bundle state) {
         page.saveState(state);

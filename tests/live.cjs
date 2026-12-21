@@ -137,6 +137,7 @@ const { pathToFileURL } = require("node:url"),
       await snap("oggi");
       await click('header a[href="#account"]');
       await snap("account");
+      assert.ok(await p.isVisible('a[href="cvplus://digital"]'));
       assert.ok((await p.innerText("header")).includes("Account"));
       await click('nav a[href="#today"]');
       await click('[data-day="2"]');
