@@ -4,6 +4,19 @@ Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La
 
 <img src="docs/oggi.png" width="30%" alt="Oggi"> <img src="docs/registro.png" width="30%" alt="Registro"> <img src="docs/materie.png" width="30%" alt="Materie">
 
+## 0.4.0 Beta · Registro personale
+
+Apri **Menu → Il mio registro · Dati reali → Apri web.spaggiari.eu**. Seleziona il profilo sul portale e tocca **Leggi dati**.
+
+- In Registro trovi le ultime valutazioni, le materie, gli impegni e le lezioni.
+- In Oggi puoi scegliere tra oggi e i sei giorni successivi. Didattica raggruppa materie e lezioni. Agenda mostra gli impegni della settimana.
+- Cerca nei voti, nelle lezioni e in agenda. Tocca una voce per aprire il dettaglio. Usa Aggiorna o trascina verso il basso. Esci torna alla demo.
+- La guida iniziale si può saltare e riaprire dal Menu. Le animazioni rispettano le preferenze di movimento ridotto.
+
+Il registro personale usa una vista locale separata dalla demo. L’app non salva i voti per consultarli offline. La WebView del portale gestisce la sessione. Le altre funzioni della demo restano simulate. La lettura dipende dalle API web non ufficialmente documentate e dagli accessi supportati da web.spaggiari.eu. Test con dati fittizi, senza account scolastici reali.
+
+Per ripetere i controlli del profilo personale con dati sintetici usa `node tests/live.cjs` con Playwright Core e Chrome. Per i casi di errore usa `node tests/registro.cjs`.
+
 ## 0.3.0 Beta · Il mio registro
 
 Dal Menu tocca **Il mio registro · Dati reali** e poi **Apri web.spaggiari.eu**. Accedi sul portale, seleziona il profilo e tocca **Leggi dati**.
