@@ -95,7 +95,7 @@ function canteen(id) {
   const dates = next ? mealDays.slice(4) : mealDays.slice(0, 4);
   return `<article class="card"><div class="between"><b>Saldo disponibile</b><strong class="ok">${balance}</strong></div><small>${reserved.length} pasti prenotati · ${euro(4)} a pasto</small></article>
 <section class="card"><div class="between"><a aria-label="Ottobre" href="#mensa/30">${icon("chevron-left")}</a><b>${next ? "Novembre" : "Ottobre"} 2024</b><a aria-label="Novembre" href="#mensa/35">${icon("chevron-right")}</a></div>
-<div class="meal-week">${dates.map((n) => `<a href="#mensa/${n}" class="${selected === n ? "chosen" : ""}"><small>${dayName(n).slice(0, 3)}</small><b>${new Date(2024, 9, n).getDate()}</b><i class="${demo.get("meal" + n) ? "booked" : ""}"></i></a>`).join("")}</div><small>Giorni di servizio · Demo</small></section>
+<div class="meal-week">${dates.map((n) => `<a href="#mensa/${n}" class="${selected === n ? "chosen" : ""}"><small>${dayName(n).slice(0, 3)}</small><b>${new Date(2024, 9, n).getDate()}</b><i class="${demo.get("meal" + n) ? "booked" : ""}"></i></a>`).join("")}</div><small>Giorni di servizio · Demo</small>${mealCalendar(next, selected)}</section>
 <article class="card"><div class="between"><b class="date">${dayName(selected)}</b>${icon("utensils")}</div><hr>
 <small>Primo</small><h3>${mealNames[i]}</h3><small>Secondo e contorno</small><h3>${["Frittata e patate", "Pollo e carote", "Merluzzo e spinaci", "Ceci e insalata", "Mozzarella e pomodori"][i]}</h3><small>Frutta</small><h3>Frutta di stagione</h3>
 ${selected < 30 ? hint("Prenotazioni chiuse") : localButton("meal" + selected, "Prenota pasto · 4,00 €", "Annulla prenotazione")}</article>

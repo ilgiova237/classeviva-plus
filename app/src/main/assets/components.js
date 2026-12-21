@@ -1,0 +1,156 @@
+// Asset names follow the 7402 manifest. Glyph assignments are visual matches.
+const schoolGlyphs = {
+  mail: "ff0e0",
+  "mail-open": "ff2b6",
+  circle: "ff111",
+  "check-circle": "ff058",
+  "grip-vertical": "sf58e",
+  search: "sf002",
+  files: "ff0c5",
+  receipt: "sf543",
+  maximize: "sf065",
+  "scan-line": "sf029",
+  star: "ff005",
+  calendar: "c09",
+  "calendar-days": "c13",
+  "book-user": "c0d",
+  "notebook-tabs": "c0a",
+  "graduation-cap": "c06",
+  "shopping-bag": "g29",
+  menu: "c0e",
+  "pen-line": "c21",
+  "arrow-right": "c11",
+  "chevron-right": "g05",
+  "chevron-left": "g02",
+  "chevron-down": "g04",
+  "chevron-up": "g03",
+  check: "g06",
+  "circle-alert": "c0f",
+  "user-round": "g07",
+  "id-card": "c0d",
+  "book-open": "g1b",
+  clock: "c18",
+  settings: "c1a",
+  "chart-column": "g27",
+  "layout-grid": "g22",
+  "list-checks": "c3f",
+  users: "g10",
+  "file-text": "g11",
+  folder: "g15",
+  utensils: "c1c",
+  wallet: "c35",
+  bell: "c25",
+  database: "c26",
+  shield: "c07",
+  info: "g18",
+  "settings-2": "g2a",
+};
+function schoolIcon(key) {
+  const code = schoolGlyphs[key];
+  if (!code) return icons[key];
+  const face = {
+    c: "cvv_icons",
+    g: "gs_icons",
+    f: "font_awesome_regular",
+    s: "font_awesome_solid",
+  }[code[0]];
+  const point = code.length === 3 ? "e9" + code.slice(1) : code.slice(1);
+  return (
+    '<svg aria-hidden="true" viewBox="0 0 24 24" class="school-icon"><text x="12" y="12" text-anchor="middle" dominant-baseline="central" fill="currentColor" font-family="' +
+    face +
+    '" font-size="21" font-weight="400">&#x' +
+    point +
+    ";</text></svg>"
+  );
+}
+
+// The two edges follow separate springs. Retain velocity across rapid taps.
+const capsule = (() => {
+  let left = 0,
+    right = 0,
+    vl = 0,
+    vr = 0,
+    frame = 0,
+    last = 0;
+  return function select(bar, index) {
+    cancelAnimationFrame(frame);
+    if (index < 0) {
+      last = 0;
+      return;
+    }
+    const links = [...bar.querySelectorAll("a")];
+    const pill = document.createElement("span");
+    pill.className = "selection";
+    pill.setAttribute("aria-hidden", "true");
+    bar.prepend(pill);
+    const target = links[index];
+    const width = target.offsetWidth;
+    const goal = target.offsetLeft;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const draw = () => {
+      pill.style.left = left + "px";
+      pill.style.width = Math.max(width * 0.7, right - left) + "px";
+
+      for (const a of links) {
+        const x = a.offsetLeft;
+        const insetL = Math.max(0, left - x);
+        const insetR = Math.max(0, x + a.offsetWidth - right);
+        a.style.setProperty(
+          "--clip",
+          "inset(0 " + insetR + "px 0 " + insetL + "px round 32px)",
+        );
+      }
+    };
+    for (const a of links) {
+      const copy = document.createElement("span");
+      copy.className = "inside";
+      copy.setAttribute("aria-hidden", "true");
+      copy.innerHTML = a.innerHTML;
+      a.append(copy);
+    }
+    function finish() {
+      left = goal;
+      right = goal + width;
+      vl = vr = 0;
+      last = performance.now();
+      draw();
+    }
+    if (!last || reduced || !width) {
+      finish();
+      return;
+    }
+    draw();
+    const forward = goal > left;
+    last = performance.now();
+    function step(now) {
+      let dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+      last = now;
+      while (dt > 0) {
+        const h = Math.min(0.008, dt);
+        vl += ((goal - left) * (forward ? 320 : 520) - vl * 34) * h;
+        vr += ((goal + width - right) * (forward ? 520 : 320) - vr * 34) * h;
+        left += vl * h;
+        right += vr * h;
+        dt -= h;
+      }
+      if (
+        Math.abs(goal - left) + Math.abs(goal + width - right) < 0.2 &&
+        Math.abs(vl) + Math.abs(vr) < 4
+      )
+        return finish();
+      draw();
+      frame = requestAnimationFrame(step);
+    }
+    frame = requestAnimationFrame(step);
+  };
+})();
+window.addEventListener("resize", () => {
+  const bar = document.querySelector("nav");
+  bar.querySelectorAll(".inside,.selection").forEach((el) => el.remove());
+  capsule(
+    bar,
+    [...bar.querySelectorAll("a")].findIndex((a) =>
+      a.classList.contains("active"),
+    ),
+  );
+});

@@ -17,6 +17,10 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         getWindow().setStatusBarColor(0xffd00000);
         page = new WebView(this);
+        page.setBackgroundColor(mode == Configuration.UI_MODE_NIGHT_YES ? 0xff111111 : 0xfff0f0f0);
+        getWindow().setNavigationBarColor(mode == Configuration.UI_MODE_NIGHT_YES ? 0xff111111 : 0xfff0f0f0);
+        if (mode != Configuration.UI_MODE_NIGHT_YES)
+            getWindow().getDecorView().setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         page.setOnApplyWindowInsetsListener((view, insets) -> {
             view.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
                 insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
@@ -29,6 +33,8 @@ public class MainActivity extends Activity {
         page.getSettings().setAllowContentAccess(false);
         page.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                if (request.isForMainFrame() && request.hasGesture() &&
+                        LocalTools.open(MainActivity.this,request.getUrl().toString())) return true;
                 if (request.isForMainFrame() && request.hasGesture()
                         && "cvplus://registro".equals(request.getUrl().toString())) {
                     view.evaluateJavascript("document.documentElement.dataset.appearance", appearance -> {
@@ -49,6 +55,15 @@ public class MainActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle state) {
         page.saveState(state);
         super.onSaveInstanceState(state);
+    }
+    @Override protected void onActivityResult(int request,int result,android.content.Intent data) {
+        super.onActivityResult(request,result,data);
+        if(result==RESULT_OK && data!=null && (request==LocalTools.PHOTO||request==LocalTools.PICK))
+            LocalTools.read(this,request,data);
+    }
+    @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] results){
+        super.onRequestPermissionsResult(request,permissions,results);
+        if(request==LocalTools.ALERT) LocalTools.notifyTest(this);
     }
     @Override public void onBackPressed() {
         if (page.canGoBack()) page.goBack();

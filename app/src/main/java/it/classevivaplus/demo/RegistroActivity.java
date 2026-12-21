@@ -32,6 +32,8 @@ public final class RegistroActivity extends Activity {
     private JSONObject data;
     private int generation, selected;
     private String updated;
+    private Typeface regular, heavy;
+    private ProgressBar loading;
 
     private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
     private LinearLayout layout(int direction) {
@@ -44,13 +46,14 @@ public final class RegistroActivity extends Activity {
         t.setText(value);
         t.setTextSize(size);
         t.setTextColor(color);
-        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTypeface(bold ? heavy : regular);
         t.setPadding(dp(16),dp(6),dp(16),dp(6));
         return t;
     }
     private Button button(String value, View.OnClickListener action) {
         Button b = new Button(this);
         b.setText(value);
+        b.setTypeface(heavy);
         b.setAllCaps(false);
         b.setTextSize(15);
         b.setTextColor(Color.WHITE);
@@ -60,6 +63,8 @@ public final class RegistroActivity extends Activity {
     }
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        regular = Typeface.createFromAsset(getAssets(), "Gilroy-Regular.otf");
+        heavy = Typeface.createFromAsset(getAssets(), "Gilroy-Bold.otf");
         if (getIntent().getBooleanExtra("dark", false)) {
             INK = 0xfffafafa;
             MUTED = 0xffd1d1d1;
@@ -85,6 +90,11 @@ public final class RegistroActivity extends Activity {
         root.addView(bar);
         status = text("ClasseViva+  /  Beta indipendente",14,MUTED,false);
         root.addView(status);
+        loading = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        loading.setIndeterminate(true);
+        loading.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(RED));
+        loading.setVisibility(View.GONE);
+        root.addView(loading, FULL, dp(5));
         content = layout(LinearLayout.VERTICAL);
         root.addView(content,new LinearLayout.LayoutParams(FULL,0,1));
         setContentView(root);
@@ -125,6 +135,7 @@ public final class RegistroActivity extends Activity {
             }
             @Override public void onPageStarted(WebView w,String url,android.graphics.Bitmap icon) {
                 generation++;
+                loading.setVisibility(View.GONE);
                 sync.setEnabled(false);
                 if (!allowed(Uri.parse(url))) {
                     w.stopLoading();
@@ -159,6 +170,7 @@ public final class RegistroActivity extends Activity {
         } catch (IOException ex) { failure("format"); return; }
         int id = ++generation;
         sync.setEnabled(false);
+        loading.setVisibility(View.VISIBLE);
         status.setText("Lettura da web.spaggiari.eu…");
         portal.evaluateJavascript(script.toString(), ok -> {
             if (id!=generation) return;
@@ -179,6 +191,8 @@ public final class RegistroActivity extends Activity {
                 try {
                     JSONObject response = new JSONObject(value);
                     if (response.has("error")) { failure(response.optString("error")); return; }
+                    loading.setVisibility(View.GONE);
+                    if (data != null) Toast.makeText(this, "Registro aggiornato", Toast.LENGTH_SHORT).show();
                     data = response;
                     updated = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"));
                     showData();
@@ -187,6 +201,7 @@ public final class RegistroActivity extends Activity {
         },200);
     }
     private void failure(String reason) {
+        loading.setVisibility(View.GONE);
         sync.setEnabled(true);
         String msg;
         switch (reason) {
@@ -225,6 +240,25 @@ public final class RegistroActivity extends Activity {
         });
         if (rows==null || rows.length()==0)
             content.addView(text(rows==null ? "Sezione non disponibile." : "Nessun elemento nel periodo.",16,INK,false));
+        list.setOnTouchListener(new View.OnTouchListener(){
+            float origin;
+            boolean ready;
+            public boolean onTouch(View v,MotionEvent e){
+                switch(e.getActionMasked()){
+                    case MotionEvent.ACTION_DOWN:
+                        origin=e.getY();
+                        ready=!v.canScrollVertically(-1);
+                        break;
+                    case MotionEvent.ACTION_UP:
+                        if(ready && e.getY()-origin>dp(100) && sync.isEnabled() && !v.canScrollVertically(-1))
+                            load();
+                        ready=false;
+                        break;
+                    case MotionEvent.ACTION_CANCEL: ready=false; break;
+                }
+                return false;
+            }
+        });
         content.addView(list,new LinearLayout.LayoutParams(FULL,0,1));
         sync.setText("Aggiorna");
         sync.setEnabled(true);
@@ -251,7 +285,18 @@ public final class RegistroActivity extends Activity {
         title.addView(text(row.optString(1),16,INK,true),new LinearLayout.LayoutParams(0,AUTO,1));
         if (row.length()>4) {
             String color=row.optString(5);
-            title.addView(text(row.optString(4),22,"green".equals(color)?positive:"red".equals(color)?negative:INK,true));
+            int tint = "green".equals(color) ? positive : "red".equals(color) ? negative : INK;
+            TextView mark = text(row.optString(4), 19, tint, true);
+            mark.setPadding(dp(6), 0, dp(6), 0);
+            mark.setGravity(Gravity.CENTER);
+            mark.setMinWidth(dp(48));
+            mark.setMinHeight(dp(48));
+            GradientDrawable badge = new GradientDrawable();
+            badge.setColor((tint & 0x00ffffff) | 0x26000000);
+            badge.setCornerRadius(dp(24));
+            mark.setBackground(badge);
+            title.setGravity(Gravity.CENTER_VERTICAL);
+            title.addView(mark, 0);
         }
         body.addView(title);
         if (!row.optString(2).isEmpty()) body.addView(text(row.optString(2),14,MUTED,false));

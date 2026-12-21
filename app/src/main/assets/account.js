@@ -104,7 +104,7 @@ function badgeView(full) {
     (full
       ? ""
       : entry("codice", "Schermo intero", "maximize") +
-        entry("scanner", "Lettore di prova", "scan-line"))
+        entry("scanner", "Lettore QR e codici a barre", "scan-line"))
   );
 }
 function notificationView() {
