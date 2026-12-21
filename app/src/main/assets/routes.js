@@ -140,7 +140,7 @@ function otherScreen(page, id) {
     case "versione":
       return view(
         "Versione applicazione",
-        box("ClasseViva+", "0.3.4 Beta · Android") +
+        box("ClasseViva+", "0.4.0 Beta · Android") +
           entry("migrazione", "Studenti e Famiglie", "info") +
           entry("web", "Risorse della demo", "book-open"),
         "impostazioni",

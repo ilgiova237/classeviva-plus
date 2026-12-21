@@ -3,14 +3,14 @@ package it.classevivaplus.demo;
 import android.app.Activity;
 import android.graphics.Color;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
+
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.*;
 import android.webkit.*;
 import android.widget.*;
 import java.io.*;
-import java.time.LocalDate;
+
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import org.json.*;
@@ -20,17 +20,17 @@ public final class RegistroActivity extends Activity {
     private static final String LOGIN = "https://" + HOST + "/home/app/default/login.php";
     private static final int RED = 0xffd00000;
     private int INK = 0xff171717, MUTED = 0xff686868;
-    private int surface = 0xfffafafa, background = 0xfff0f0f0;
-    private int positive = 0xff466c00, negative = 0xffa00000;
+    private int background = 0xfff0f0f0;
     private static final int FULL = -1, AUTO = -2;
-    private final String[] keys = {"grades","agenda","lessons"};
-    private final String[] labels = {"Voti","Agenda","Lezioni"};
+    private static final String DASHBOARD = "file:///android_asset/live.html";
+    private WebView dashboard;
+    private boolean ready;
     private LinearLayout root, content;
     private WebView portal;
     private TextView status;
     private Button sync;
     private JSONObject data;
-    private int generation, selected;
+    private int generation;
     private String updated;
     private Typeface regular, heavy;
     private ProgressBar loading;
@@ -68,10 +68,7 @@ public final class RegistroActivity extends Activity {
         if (getIntent().getBooleanExtra("dark", false)) {
             INK = 0xfffafafa;
             MUTED = 0xffd1d1d1;
-            surface = 0xff353535;
             background = 0xff222222;
-            positive = 0xffc5e886;
-            negative = 0xffffb6b6;
         }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         getWindow().setStatusBarColor(RED);
@@ -171,6 +168,7 @@ public final class RegistroActivity extends Activity {
         int id = ++generation;
         sync.setEnabled(false);
         loading.setVisibility(View.VISIBLE);
+        if(ready) dashboard.evaluateJavascript("pending(true)",null);
         status.setText("Lettura da web.spaggiari.eu…");
         portal.evaluateJavascript(script.toString(), ok -> {
             if (id!=generation) return;
@@ -210,104 +208,91 @@ public final class RegistroActivity extends Activity {
             default: msg="Dati non disponibili per questo profilo o API non compatibile.";
         }
         if (data!=null) msg+=" Ultima lettura alle "+updated+".";
+        if (ready && "login".equals(reason)) {
+            Toast.makeText(this,"Sessione scaduta. Accedi di nuovo.",Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
+        if (ready) {
+            dashboard.evaluateJavascript("pending(false)",null);
+            Toast.makeText(this,msg,Toast.LENGTH_LONG).show();
+        }
         status.setText(msg);
     }
     private void showData() {
-        portal.setVisibility(View.GONE);
-        while (content.getChildCount()>1) content.removeViewAt(1);
-        status.setText(data.optString("profile")+"  ·  Aggiornato alle "+updated);
-        LinearLayout tabs = layout(LinearLayout.HORIZONTAL);
-        for (int i=0;i<keys.length;i++) {
-            final int index=i;
-            Button b = button(labels[i],v -> { selected=index; showData(); });
-            if (i!=selected) { b.setBackgroundColor(surface); b.setTextColor(INK); }
-            tabs.addView(b,new LinearLayout.LayoutParams(0,AUTO,1));
+        if (dashboard != null) {
+            if (ready) deliver();
+            return;
         }
-        content.addView(tabs);
-        JSONArray rows = data.optJSONArray(keys[selected]);
-        content.addView(text((selected==0 ? "Anno scolastico" : "Oggi e prossimi 6 giorni")+
-                (rows==null ? "" : "  ·  "+rows.length()),14,MUTED,true));
-        ListView list = new ListView(this);
-        list.setDivider(null);
-        list.setPadding(dp(12),0,dp(12),dp(8));
-        list.setAdapter(new BaseAdapter() {
-            public int getCount() { return rows==null ? 0 : rows.length(); }
-            public JSONArray getItem(int i) { return rows.optJSONArray(i); }
-            public long getItemId(int i) { return i; }
-            public boolean isEnabled(int i) { return false; }
-            public boolean areAllItemsEnabled() { return false; }
-            public View getView(int i,View old,ViewGroup parent) { return card(getItem(i)); }
-        });
-        if (rows==null || rows.length()==0)
-            content.addView(text(rows==null ? "Sezione non disponibile." : "Nessun elemento nel periodo.",16,INK,false));
-        list.setOnTouchListener(new View.OnTouchListener(){
-            float origin;
-            boolean ready;
-            public boolean onTouch(View v,MotionEvent e){
-                switch(e.getActionMasked()){
-                    case MotionEvent.ACTION_DOWN:
-                        origin=e.getY();
-                        ready=!v.canScrollVertically(-1);
-                        break;
-                    case MotionEvent.ACTION_UP:
-                        if(ready && e.getY()-origin>dp(100) && sync.isEnabled() && !v.canScrollVertically(-1))
-                            load();
-                        ready=false;
-                        break;
-                    case MotionEvent.ACTION_CANCEL: ready=false; break;
+        portal.setVisibility(View.GONE);
+        sync.setVisibility(View.GONE);
+        root.getChildAt(0).setVisibility(View.GONE);
+        status.setVisibility(View.GONE);
+        dashboard = new WebView(this);
+        dashboard.setSaveEnabled(false);
+        dashboard.setBackgroundColor(background);
+        WebSettings settings = dashboard.getSettings();
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
+        settings.setBlockNetworkLoads(true);
+        settings.setJavaScriptEnabled(true);
+        dashboard.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r) {
+                if(r.isForMainFrame() && r.hasGesture()){
+                    String action=r.getUrl().toString();
+                    if("cvplus://exit".equals(action)) finish();
+                    if("cvplus://refresh".equals(action) && sync.isEnabled()) load();
                 }
+                return true;
+            }
+            @Override public void onPageFinished(WebView w,String url) {
+                if(DASHBOARD.equals(url) && DASHBOARD.equals(w.getUrl())) {
+                    ready=true;
+                    deliver();
+                }
+            }
+        });
+        dashboard.setOnTouchListener(new View.OnTouchListener(){
+            float origin, x;
+            boolean top;
+            public boolean onTouch(View v,MotionEvent e){
+                if(e.getActionMasked()==MotionEvent.ACTION_DOWN){
+                    origin=e.getY(); x=e.getX(); top=!v.canScrollVertically(-1);
+                } else if(e.getActionMasked()==MotionEvent.ACTION_UP && top &&
+                    e.getY()-origin>dp(100) && Math.abs(e.getX()-x)<dp(55) && sync.isEnabled()) load();
                 return false;
             }
         });
-        content.addView(list,new LinearLayout.LayoutParams(FULL,0,1));
-        sync.setText("Aggiorna");
-        sync.setEnabled(true);
-        content.addView(sync,FULL,AUTO);
+        content.addView(dashboard,new LinearLayout.LayoutParams(FULL,0,1));
+        dashboard.loadUrl(DASHBOARD);
     }
-    private View card(JSONArray row) {
-        LinearLayout wrap = layout(LinearLayout.VERTICAL);
-        wrap.setPadding(0,dp(8),0,0);
-        if (row==null) return wrap;
-        LinearLayout body = layout(LinearLayout.VERTICAL);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(surface);
-        bg.setCornerRadius(dp(14));
-        body.setBackground(bg);
-        body.setPadding(0,dp(6),0,dp(6));
-        wrap.addView(body);
-        String date = row.optString(0);
-        if (date.length()>=10) {
-            try { date=LocalDate.parse(date.substring(0,10)).format(DateTimeFormatter.ofPattern("dd/MM/yyyy")); }
-            catch (java.time.DateTimeException ignored) {}
-        }
-        body.addView(text(date,13,MUTED,false));
-        LinearLayout title = layout(LinearLayout.HORIZONTAL);
-        title.addView(text(row.optString(1),16,INK,true),new LinearLayout.LayoutParams(0,AUTO,1));
-        if (row.length()>4) {
-            String color=row.optString(5);
-            int tint = "green".equals(color) ? positive : "red".equals(color) ? negative : INK;
-            TextView mark = text(row.optString(4), 19, tint, true);
-            mark.setPadding(dp(6), 0, dp(6), 0);
-            mark.setGravity(Gravity.CENTER);
-            mark.setMinWidth(dp(48));
-            mark.setMinHeight(dp(48));
-            GradientDrawable badge = new GradientDrawable();
-            badge.setColor((tint & 0x00ffffff) | 0x26000000);
-            badge.setCornerRadius(dp(24));
-            mark.setBackground(badge);
-            title.setGravity(Gravity.CENTER_VERTICAL);
-            title.addView(mark, 0);
-        }
-        body.addView(title);
-        if (!row.optString(2).isEmpty()) body.addView(text(row.optString(2),14,MUTED,false));
-        if (!row.optString(3).isEmpty()) body.addView(text(row.optString(3),15,INK,false));
-        return wrap;
+    private void deliver() {
+        if(!DASHBOARD.equals(dashboard.getUrl()) || data==null) return;
+        String theme=getIntent().getBooleanExtra("dark",false)?"dark":"light";
+        String payload=android.util.Base64.encodeToString(data.toString().getBytes(
+            java.nio.charset.StandardCharsets.UTF_8),android.util.Base64.NO_WRAP);
+        dashboard.evaluateJavascript("receive('"+payload+"','"+updated+"','"+theme+"')",ok->{
+            if(isFinishing() || isDestroyed()) return;
+            sync.setEnabled(true);
+            if(!"true".equals(ok)){
+                Toast.makeText(this,"Impossibile visualizzare il registro.",Toast.LENGTH_LONG).show();
+                finish();
+            }
+        });
+    }
+    @Override public void onBackPressed(){
+        if(!ready){super.onBackPressed();return;}
+        dashboard.evaluateJavascript("liveBack()",handled->{
+            if(!"true".equals(handled)) finish();
+        });
     }
     @Override protected void onDestroy() {
         generation++;
         data=null;
         if (portal!=null) {
             content.removeAllViews();
+            ready=false;
+            if(dashboard!=null) dashboard.destroy();
             portal.stopLoading();
             portal.clearHistory();
             portal.clearCache(true);
