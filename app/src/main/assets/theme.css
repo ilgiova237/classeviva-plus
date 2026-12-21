@@ -6,10 +6,14 @@
   --bg: #222;
   --surface: #353535;
   --accent: #ff8585;
+  --grade-bg: #394823;
+  --grade-text: #c5e886;
+  --low-bg: #60292b;
+  --low-text: #ffb6b6;
 }
 [data-appearance="dark"] body {
   color: #fafafa;
-  background: #171717;
+  background: var(--bg);
 }
 [data-appearance="dark"] nav,
 [data-appearance="dark"] .row,
@@ -46,6 +50,19 @@
 }
 [data-appearance="dark"] hr {
   border-color: #ffffff30;
+}
+[data-appearance="dark"] .mail {
+  color: #ffce75;
+  background: #533c1d;
+}
+[data-appearance="dark"] .mail.read,
+[data-appearance="dark"] .month-grid .taken {
+  color: var(--grade-text);
+  background: var(--grade-bg);
+}
+[data-appearance="dark"] .month-grid .available {
+  color: var(--low-text);
+  background: var(--low-bg);
 }
 .choices {
   display: flex;
@@ -100,8 +117,8 @@
   border-radius: 50%;
 }
 [aria-pressed="true"] .radio {
-  border-color: #cf1010;
-  background: #cf1010;
+  border-color: var(--red);
+  background: var(--red);
   box-shadow: inset 0 0 0 3px white;
 }
 [aria-pressed="true"] {

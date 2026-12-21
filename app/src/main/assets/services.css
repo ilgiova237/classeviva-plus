@@ -67,7 +67,7 @@
   place-items: center;
   flex: 1;
   min-width: 0;
-  background: white;
+  background: var(--surface);
   min-height: 74px;
   padding: 12px 2px;
   gap: 7px;
@@ -138,9 +138,6 @@
 .month-grid .event {
   color: white;
 }
-.month-grid .U {
-  background: #a07800;
-}
 .score {
   gap: 10px;
   padding: 12px 0;
@@ -159,7 +156,7 @@
 .track i {
   display: block;
   height: 100%;
-  background: #79a807;
+  background: var(--green);
   border-radius: inherit;
 }
 .score b {
@@ -255,7 +252,7 @@
   background: #d3edc5;
 }
 .track.low-score i {
-  background: #c00000;
+  background: var(--red);
 }
 #answer select {
   display: block;

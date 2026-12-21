@@ -18,7 +18,10 @@ import org.json.*;
 public final class RegistroActivity extends Activity {
     private static final String HOST = "web.spaggiari.eu";
     private static final String LOGIN = "https://" + HOST + "/home/app/default/login.php";
-    private static final int RED = 0xffbf0000, INK = 0xff202431, MUTED = 0xff535d70;
+    private static final int RED = 0xffd00000;
+    private int INK = 0xff171717, MUTED = 0xff686868;
+    private int surface = 0xfffafafa, background = 0xfff0f0f0;
+    private int positive = 0xff466c00, negative = 0xffa00000;
     private static final int FULL = -1, AUTO = -2;
     private final String[] keys = {"grades","agenda","lessons"};
     private final String[] labels = {"Voti","Agenda","Lezioni"};
@@ -57,10 +60,18 @@ public final class RegistroActivity extends Activity {
     }
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        if (getIntent().getBooleanExtra("dark", false)) {
+            INK = 0xfffafafa;
+            MUTED = 0xffd1d1d1;
+            surface = 0xff353535;
+            background = 0xff222222;
+            positive = 0xffc5e886;
+            negative = 0xffffb6b6;
+        }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         getWindow().setStatusBarColor(RED);
         root = layout(LinearLayout.VERTICAL);
-        root.setBackgroundColor(0xfff3f4f7);
+        root.setBackgroundColor(background);
         root.setOnApplyWindowInsetsListener((v,i) -> {
             v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),
                 i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());
@@ -194,7 +205,7 @@ public final class RegistroActivity extends Activity {
         for (int i=0;i<keys.length;i++) {
             final int index=i;
             Button b = button(labels[i],v -> { selected=index; showData(); });
-            if (i!=selected) { b.setBackgroundColor(Color.WHITE); b.setTextColor(INK); }
+            if (i!=selected) { b.setBackgroundColor(surface); b.setTextColor(INK); }
             tabs.addView(b,new LinearLayout.LayoutParams(0,AUTO,1));
         }
         content.addView(tabs);
@@ -225,7 +236,7 @@ public final class RegistroActivity extends Activity {
         if (row==null) return wrap;
         LinearLayout body = layout(LinearLayout.VERTICAL);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.WHITE);
+        bg.setColor(surface);
         bg.setCornerRadius(dp(14));
         body.setBackground(bg);
         body.setPadding(0,dp(6),0,dp(6));
@@ -240,7 +251,7 @@ public final class RegistroActivity extends Activity {
         title.addView(text(row.optString(1),16,INK,true),new LinearLayout.LayoutParams(0,AUTO,1));
         if (row.length()>4) {
             String color=row.optString(5);
-            title.addView(text(row.optString(4),22,"green".equals(color)?0xff147747:"red".equals(color)?RED:INK,true));
+            title.addView(text(row.optString(4),22,"green".equals(color)?positive:"red".equals(color)?negative:INK,true));
         }
         body.addView(title);
         if (!row.optString(2).isEmpty()) body.addView(text(row.optString(2),14,MUTED,false));
