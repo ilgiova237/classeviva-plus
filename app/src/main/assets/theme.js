@@ -22,11 +22,11 @@ function preferences() {
   )
     .map(
       ([id, label]) =>
-        `<button data-mode="${id}" aria-pressed="${id === currentMode}"><span class="phone ${id}" aria-hidden="true"><b>CV+</b>${"<i></i>".repeat(5)}</span>${label}<span class="radio"></span></button>`,
+        `<button data-mode="${id}" aria-pressed="${id === currentMode}"><img class="phone" alt="" src="theme_${id === "light" ? "white" : id}_prev.svg">${label}<span class="radio"></span></button>`,
     )
     .join(
       "",
-    )}</div><hr><small>Con Sistema l’app segue il tema del dispositivo.</small></div><div class="card"><h3>ClasseViva+</h3>Versione 0.9.0 Beta<br><small>Demo indipendente · Dati di esempio</small></div>`;
+    )}</div><hr><small>Con Sistema l’app segue il tema del dispositivo.</small></div><div class="card"><h3>ClasseViva+</h3>Versione 0.9.1 Beta<br><small>Demo indipendente · Dati di esempio</small></div>`;
 }
 applyMode();
 preferred.addListener(applyMode);
