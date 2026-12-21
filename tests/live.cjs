@@ -47,10 +47,10 @@ const { pathToFileURL } = require("node:url"),
       };
       const send = async (v) =>
         p.evaluate(
-          ([text, theme]) => receive(text, "09:37", theme),
+          ([text, theme, keep]) => receive(text, "09:37", theme, keep),
           [
             Buffer.from(JSON.stringify(v)).toString("base64"),
-            width === 430 ? "dark" : "light",
+            width === 430 ? "dark" : "light", width !== 390,
           ],
         );
       const click = async (selector) => p.locator(selector).first().click();
@@ -64,6 +64,7 @@ const { pathToFileURL } = require("node:url"),
           });
       };
       await send(data);
+      assert.equal(await p.locator("header a[href=\"cvplus://close\"]").count(), width === 390 ? 0 : 1);
       await snap("registro");
       await click('a[href="#grades/1"]');
       assert.equal(await p.locator("dialog img").count(), 0);
@@ -81,6 +82,7 @@ const { pathToFileURL } = require("node:url"),
       assert.ok(await p.evaluate(() => liveBack()));
       await p.evaluate(() => pending(true));
       await send(data);
+      assert.equal(await p.locator("header a[href=\"cvplus://close\"]").count(), width === 390 ? 0 : 1);
       assert.ok((await p.innerText("main")).includes("Poesia"));
       await click('nav a[href="#register"]');
       await click('a[href="#grades"]');

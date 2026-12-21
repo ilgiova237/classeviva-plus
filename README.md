@@ -4,6 +4,16 @@ Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La
 
 <img src="docs/oggi.png" width="30%" alt="Oggi"> <img src="docs/registro.png" width="30%" alt="Registro"> <img src="docs/materie.png" width="30%" alt="Materie">
 
+## 0.4.1 Beta · Mantieni l’accesso
+
+In **Menu → Il mio registro · Dati reali** seleziona **Mantieni l’accesso su questo telefono** prima di aprire il portale. Usalo solo su un dispositivo personale. Accedi e tocca **Leggi dati**.
+
+- **Chiudi** o il tasto Indietro dalla pagina principale tornano alla demo. Alla riapertura di Il mio registro, l’app prova a leggere i dati con la sessione ancora valida.
+- **Menu → Esci e rimuovi la sessione** cancella l’accesso locale. Sul portale usa **Esci**. Questa operazione non revoca eventuali sessioni su altri dispositivi.
+- Lascia la casella vuota per usare una sessione temporanea. L’app non salva la password. La durata dipende dal portale e dalla gestione dei cookie della WebView. Dopo la scadenza o un riavvio può essere necessario autenticarsi di nuovo.
+
+Restano supportati solo gli accessi che rimangono su web.spaggiari.eu. Nessuna modifica alle modalità di autenticazione di SPID o CIE.
+
 ## 0.4.0 Beta · Registro personale
 
 Apri **Menu → Il mio registro · Dati reali → Apri web.spaggiari.eu**. Seleziona il profilo sul portale e tocca **Leggi dati**.
