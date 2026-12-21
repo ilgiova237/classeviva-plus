@@ -571,3 +571,6 @@ body[data-screen="menu"] .accounts .monogram {
 body[data-screen="menu"] .accounts strong {
   padding: 4px;
 }
+
+.section-filter{max-width:100%;margin-bottom:12px;padding:10px 16px;border:0;border-radius:22px;background:var(--surface);color:inherit;font:inherit}
+.stale summary{font-weight:700;color:var(--accent,var(--red))}

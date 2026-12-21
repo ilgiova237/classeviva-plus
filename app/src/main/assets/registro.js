@@ -15,7 +15,10 @@
     });
     if (response.status === 401) throw "login";
     if (response.status === 403) throw "denied";
-    if (!response.ok) throw "network";
+    if (!response.ok)
+      throw response.status >= 500 || response.status === 429
+        ? "network"
+        : "unavailable";
     if (!(response.headers.get("content-type") || "").includes("json"))
       throw "format";
     return response.json();
@@ -47,11 +50,14 @@
     const through = new Date(now);
     through.setDate(now.getDate() + 6);
     const until = month === current && through > end ? through : end;
-    const optional = async (path) => {
+    const interrupted = [];
+    const optional = async (path, ...keys) => {
       try {
         return await read(path);
       } catch (e) {
         if (e === "login") throw e;
+        if (e === "network" || e?.name === "TypeError")
+          interrupted.push(...keys);
         return null;
       }
     };
@@ -73,24 +79,28 @@
       payments,
       meetings,
     ] = await Promise.all([
-      optional(root + "grades26"),
-      optional(root + "overview/all26/" + month + "01/" + stamp(until)),
-      optional(root + "absences/details/"),
-      optional(root + "homeworks/index"),
-      optional(root + "noticeboard"),
-      optional("noticeboarduser/" + user.id + "/communications"),
+      optional(root + "grades26", "grades"),
+      optional(
+        root + "overview/all26/" + month + "01/" + stamp(until),
+        "agenda",
+        "lessons",
+      ),
+      optional(root + "absences/details/", "absences"),
+      optional(root + "homeworks/index", "homework"),
+      optional(root + "noticeboard", "board"),
+      optional("noticeboarduser/" + user.id + "/communications", "messages"),
       optional(root + "_functions"),
       month === current
         ? null
         : optional(
             root + "overview/all26/" + stamp(now) + "/" + stamp(through),
           ),
-      optional(root + "didactics"),
-      optional(root + "notes/all/"),
-      optional(root + "documents"),
-      optional(parent + "talks/teachers"),
+      optional(root + "didactics", "materials"),
+      optional(root + "notes/all/", "notes"),
+      optional(root + "documents", "reports"),
+      optional(parent + "talks/teachers", "teachers"),
       optional(parent + "talks/mytalks"),
-      optional(parent + "pagoonline/payments"),
+      optional(parent + "pagoonline/payments", "payments"),
       optional(parent + "overalltalks/list"),
     ]);
     // Keep Oggi populated when Agenda is browsing a different month.
@@ -130,6 +140,7 @@
     const euro = (v) =>
       Number.isFinite(v) ? v.toFixed(2).replace(".", ",") + " €" : "";
     const resultData = {
+      interrupted,
       materials: Array.isArray(folders)
         ? list(folders).flatMap((t) =>
             list(t.folders).flatMap((f) => {
@@ -258,6 +269,8 @@
             h.homeworkDone || h.homeworkMarkedDone ? "Svolto" : "",
           ),
           clean(h.homeworkDesc),
+          clean(h.evtId),
+          !!(h.homeworkDone || h.homeworkMarkedDone),
         ],
         true,
       ),
@@ -284,6 +297,8 @@
             ),
           ),
           clean(b.pubId),
+          b.readStatus === false,
+          b.cntValidInRange !== false,
         ],
         true,
       ),
@@ -352,7 +367,7 @@
         "reports",
       ].some((key) => resultData[key])
     )
-      throw "unavailable";
+      throw interrupted.length ? "network" : "unavailable";
     return resultData;
   }
   load()

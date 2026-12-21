@@ -4,6 +4,13 @@ Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La
 
 <img src="docs/oggi.png" width="30%" alt="Oggi"> <img src="docs/registro.png" width="30%" alt="Registro"> <img src="docs/materie.png" width="30%" alt="Materie">
 
+## 0.9.6 Beta · Servizi e sincronizzazione
+
+- Filtri per materia in voti e lezioni, per stato nei compiti, per tipo nelle assenze e per lettura, validità e allegati in bacheca.
+- Con copia offline attiva, in caso di errori temporanei alcune sezioni possono mostrare gli ultimi dati dello stesso profilo. Espandi Dati non aggiornati per controllarne la data.
+- Avvisi anche per nuovi compiti con identificativo disponibile. Da Sincronizzazione puoi silenziare gli avvisi del profilo mantenendo i controlli periodici. Toccando una notifica apri direttamente il registro del profilo.
+- SPID e CIE restano esterni. L’accesso ufficiale non trasferisce la sessione nella beta. Gli avvisi dipendono dai controlli periodici Android e dalla sessione interna valida.
+
 ## 0.9.4 Beta · Accesso SPID e CIE
 
 In Extra o in Account del profilo principale scegli **SPID o CIE · Accesso ufficiale**. Seleziona **Apri automaticamente all’avvio della beta**, poi **App ufficiale** o **Sito Spaggiari**. Per cambiare scelta torna alla beta con Indietro e riapri la stessa voce.
