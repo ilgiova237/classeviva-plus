@@ -26,8 +26,8 @@ jobs:
           export ANDROID_USER_HOME="$HOME/.android"
           export ANDROID_AVD_HOME="$HOME/.android/avd"
           mkdir -p "$ANDROID_AVD_HOME"
-          sdkmanager "emulator" "system-images;android-34;google_apis;x86_64" > /tmp/sdk.log
-          echo no | avdmanager create avd --name cvptest --package "system-images;android-34;google_apis;x86_64" --device pixel_5
+          sdkmanager "emulator" "system-images;android-34;default;x86_64" > /tmp/sdk.log
+          echo no | avdmanager create avd --name cvptest --package "system-images;android-34;default;x86_64" --device pixel_5
           if [ ! -f "$ANDROID_AVD_HOME/cvptest.ini" ]; then
             ini=$(find "$HOME" -name cvptest.ini -print -quit)
             test -n "$ini" && export ANDROID_AVD_HOME="$(dirname "$ini")"
@@ -46,7 +46,7 @@ jobs:
           adb shell wm size 720x1520
           adb shell wm density 300
           adb shell input keyevent 82
-          sleep 8
+          sleep 24
           adb install app/build/outputs/apk/debug/app-debug.apk
           python -m pip install --quiet Pillow
           python tests/android.py
@@ -55,7 +55,3 @@ jobs:
         with:
           name: Android-14
           path: android-*.png
-
-
-
-
