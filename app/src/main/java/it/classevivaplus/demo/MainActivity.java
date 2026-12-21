@@ -32,17 +32,27 @@ public class MainActivity extends Activity {
         page.getSettings().setAllowFileAccess(false);
         page.getSettings().setAllowContentAccess(false);
         page.setWebViewClient(new WebViewClient() {
+            private boolean resumeOnce = state==null && getSharedPreferences("portal",MODE_PRIVATE).getBoolean("resume",false);
+            @Override public void onPageFinished(WebView view,String url) {
+                if(resumeOnce && url.startsWith("file:///android_asset/index.html")){
+                    resumeOnce=false;
+                    openRegister(view);
+                }
+            }
+            private void openRegister(WebView view) {
+                view.evaluateJavascript("document.documentElement.dataset.appearance", appearance -> {
+                    if (!isFinishing() && !isDestroyed()) {
+                        startActivity(new android.content.Intent(MainActivity.this, RegistroActivity.class)
+                            .putExtra("dark", "\"dark\"".equals(appearance)));
+                    }
+                });
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 if (request.isForMainFrame() && request.hasGesture() &&
                         LocalTools.open(MainActivity.this,request.getUrl().toString())) return true;
                 if (request.isForMainFrame() && request.hasGesture()
                         && "cvplus://registro".equals(request.getUrl().toString())) {
-                    view.evaluateJavascript("document.documentElement.dataset.appearance", appearance -> {
-                        if (!isFinishing() && !isDestroyed()) {
-                            startActivity(new android.content.Intent(MainActivity.this, RegistroActivity.class)
-                                .putExtra("dark", "\"dark\"".equals(appearance)));
-                        }
-                    });
+                    openRegister(view);
                     return true;
                 }
                 return !request.getUrl().toString().startsWith("file:///android_asset/index.html");

@@ -11,7 +11,7 @@ import android.webkit.*;
 import android.widget.*;
 import java.io.*;
 
-import java.time.LocalTime;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import org.json.*;
 
@@ -27,8 +27,46 @@ public final class RegistroActivity extends Activity {
     private boolean ready, remember, resuming, keepSession;
     private android.content.SharedPreferences prefs;
 
+    private OfflineRegister cache;
+    private boolean offline;
+    private String month="";
+    private long refreshed;
+    private void forgetCopy() {
+        cache.clear();
+        prefs.edit().remove("copy").apply();
+    }
+    private void saveCopy() {
+        if (!cache.save(data)) {
+            forgetCopy();
+            Toast.makeText(this,"Copia offline non disponibile",Toast.LENGTH_LONG).show();
+        }
+    }
+    private void disconnected() {
+        resuming=false;
+        if (keepSession && prefs.getBoolean("copy",false) && data==null) {
+            data=cache.read();
+            if(data!=null) {
+                updated=data.optString("saved");
+                offline=true;
+                loading.setVisibility(View.GONE);
+                showData();
+                return;
+            }
+        }
+        failure("network");
+    }
+    private void refresh(String requested) {
+        month=requested;
+        if(offline) {
+            resuming=true;
+            sync.setEnabled(false);
+            dashboard.evaluateJavascript("pending(true)",null);
+            portal.loadUrl("https://"+HOST+"/");
+        } else load();
+    }
     private void signOut() {
         keepSession=false;
+        forgetCopy();
         remember=false;
         resuming=false;
         generation++;
@@ -73,6 +111,7 @@ public final class RegistroActivity extends Activity {
     }
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        cache=new OfflineRegister(this);
         prefs=getSharedPreferences("portal",MODE_PRIVATE);
         keepSession=prefs.getBoolean("resume",false);
         remember=keepSession;
@@ -117,7 +156,7 @@ public final class RegistroActivity extends Activity {
         LinearLayout intro = layout(LinearLayout.VERTICAL);
         intro.setPadding(dp(6),dp(20),dp(6),dp(16));
         intro.addView(text("Consulta i tuoi dati",25,INK,true));
-        intro.addView(text("Voti dell’anno, agenda e lezioni dei prossimi sette giorni.",17,INK,false));
+        intro.addView(text("Voti, assenze, agenda, compiti, lezioni e comunicazioni.",17,INK,false));
         intro.addView(text("1   Accedi su web.spaggiari.eu e scegli il tuo profilo.",16,INK,true));
         intro.addView(text("2   Tocca «Leggi dati» dopo l’accesso.",16,INK,true));
         intro.addView(text("Le azioni nel portale sono reali. La beta legge i dati tramite API web non ufficialmente documentate.",15,MUTED,false));
@@ -176,8 +215,13 @@ public final class RegistroActivity extends Activity {
             }
             @Override public void onReceivedError(WebView w,WebResourceRequest r,WebResourceError e) {
                 if (r.isForMainFrame()) {
-                    resuming=false;
-                    status.setText("Pagina non disponibile. Controlla la rete e riprova.");
+                    if (resuming && (e.getErrorCode()==ERROR_HOST_LOOKUP || e.getErrorCode()==ERROR_CONNECT ||
+                            e.getErrorCode()==ERROR_TIMEOUT || e.getErrorCode()==ERROR_IO)) {
+                        disconnected();
+                    } else {
+                        resuming=false;
+                        failure("network");
+                    }
                 }
             }
         });
@@ -210,7 +254,7 @@ public final class RegistroActivity extends Activity {
         loading.setVisibility(View.VISIBLE);
         if(ready) dashboard.evaluateJavascript("pending(true)",null);
         status.setText("Lettura da web.spaggiari.eu…");
-        portal.evaluateJavascript(script.toString(), ok -> {
+        portal.evaluateJavascript(script.toString().replace("__MONTH__",month), ok -> {
             if (id!=generation) return;
             if ("true".equals(ok)) poll(id,100);
             else failure("login");
@@ -228,6 +272,7 @@ public final class RegistroActivity extends Activity {
                 }
                 try {
                     JSONObject response = new JSONObject(value);
+                    if ("network".equals(response.optString("error"))) { disconnected(); return; }
                     if (response.has("error")) { failure(response.optString("error")); return; }
                     loading.setVisibility(View.GONE);
                     if (data != null) Toast.makeText(this, "Registro aggiornato", Toast.LENGTH_SHORT).show();
@@ -235,8 +280,16 @@ public final class RegistroActivity extends Activity {
                         keepSession=true;
                         prefs.edit().putBoolean("resume",true).apply();
                     }
+                    if(keepSession && prefs.getBoolean("copy",false)){
+                        JSONObject previous=data==null?cache.read():data;
+                        if(previous==null || !previous.optString("identity").equals(response.getString("identity"))) forgetCopy();
+                    }
                     data = response;
-                    updated = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"));
+                    offline=false;
+                    refreshed=android.os.SystemClock.elapsedRealtime();
+                    updated = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));
+                    data.put("saved",updated);
+                    if(prefs.getBoolean("copy",false)) saveCopy();
                     showData();
                 } catch (JSONException ex) { failure("format"); }
             });
@@ -252,7 +305,8 @@ public final class RegistroActivity extends Activity {
             default: msg="Dati non disponibili per questo profilo o API non compatibile.";
         }
         if (data!=null) msg+=" Ultima lettura alle "+updated+".";
-        if (ready && "login".equals(reason)) {
+        if ("login".equals(reason) || "denied".equals(reason)) forgetCopy();
+        if (ready && ("login".equals(reason) || "denied".equals(reason))) {
             Toast.makeText(this,"Sessione scaduta. Accedi di nuovo.",Toast.LENGTH_LONG).show();
             signOut();
             return;
@@ -291,7 +345,20 @@ public final class RegistroActivity extends Activity {
                     String action=r.getUrl().toString();
                     if("cvplus://exit".equals(action)) signOut();
                     if("cvplus://close".equals(action)) finish();
-                    if("cvplus://refresh".equals(action) && sync.isEnabled()) load();
+                    if(sync.isEnabled()) {
+                        if("cvplus://refresh".equals(action)) refresh(data.optString("month"));
+                        if(action.matches("cvplus://month/20[0-9]{2}(0[1-9]|1[0-2])")) refresh(r.getUrl().getLastPathSegment());
+                        if(keepSession && "cvplus://copy".equals(action)) {
+                            if(prefs.getBoolean("copy",false)) {
+                                forgetCopy();
+                                if(offline){finish();return;}
+                            } else if(!offline) {
+                                prefs.edit().putBoolean("copy",true).apply();
+                                saveCopy();
+                            }
+                            deliver();
+                        }
+                    }
                 }
                 return true;
             }
@@ -309,7 +376,7 @@ public final class RegistroActivity extends Activity {
                 if(e.getActionMasked()==MotionEvent.ACTION_DOWN){
                     origin=e.getY(); x=e.getX(); top=!v.canScrollVertically(-1);
                 } else if(e.getActionMasked()==MotionEvent.ACTION_UP && top &&
-                    e.getY()-origin>dp(100) && Math.abs(e.getX()-x)<dp(55) && sync.isEnabled()) load();
+                    e.getY()-origin>dp(100) && Math.abs(e.getX()-x)<dp(55) && sync.isEnabled()) refresh(data.optString("month"));
                 return false;
             }
         });
@@ -319,6 +386,10 @@ public final class RegistroActivity extends Activity {
     private void deliver() {
         if(!DASHBOARD.equals(dashboard.getUrl()) || data==null) return;
         String theme=getIntent().getBooleanExtra("dark",false)?"dark":"light";
+        try {
+            data.put("offline",offline);
+            data.put("copy",prefs.getBoolean("copy",false));
+        } catch(JSONException impossible) {return;}
         String payload=android.util.Base64.encodeToString(data.toString().getBytes(
             java.nio.charset.StandardCharsets.UTF_8),android.util.Base64.NO_WRAP);
         dashboard.evaluateJavascript("receive('"+payload+"','"+updated+"','"+theme+"',"+keepSession+")",ok->{
@@ -335,6 +406,11 @@ public final class RegistroActivity extends Activity {
         dashboard.evaluateJavascript("liveBack()",handled->{
             if(!"true".equals(handled)) finish();
         });
+    }
+    @Override protected void onResume() {
+        super.onResume();
+        if(ready && sync.isEnabled() && android.os.SystemClock.elapsedRealtime()-refreshed>300000)
+            refresh(data.optString("month"));
     }
     @Override protected void onStop() {
         if (keepSession && portal!=null) CookieManager.getInstance().flush();

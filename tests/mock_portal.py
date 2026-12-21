@@ -20,6 +20,10 @@ method = """
     @Override public WebResourceResponse shouldInterceptRequest(WebView w, WebResourceRequest r) {
         String path = r.getUrl().getPath();
         String body = "";
+        if(path.equals("/") && new File(getFilesDir(),"simulateOffline").exists()) {
+            body="<script>window.fetch=()=>Promise.reject()</script>";
+            return new WebResourceResponse("text/html","UTF-8",new ByteArrayInputStream(body.getBytes()));
+        }
 """
 for path, obj in fixtures.items():
     value = obj if isinstance(obj, str) else json.dumps(obj)
