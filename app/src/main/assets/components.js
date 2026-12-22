@@ -191,7 +191,7 @@ window.addEventListener("resize", () => {
 let stripPosition;
 function moveStrip() {
   const item = document.querySelector(
-    ".days .chosen b,.days .active b,.tabs a.active",
+    "body[data-screen=today] .days .chosen,.days .chosen b,.days .active b,.tabs a.active",
   );
   const prev = stripPosition;
   stripPosition = null;

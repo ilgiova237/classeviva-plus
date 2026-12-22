@@ -130,7 +130,7 @@ public class RegistroActivity extends Activity {
         if (getIntent().getBooleanExtra("dark", false)) {
             INK = 0xfffafafa;
             MUTED = 0xffd1d1d1;
-            background = 0xff222222;
+            background = 0xff101010;
         }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         getWindow().setStatusBarColor(RED);

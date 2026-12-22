@@ -43,15 +43,13 @@ const labels = {
   stats: "Statistiche",
 };
 function subjectGrid(subjects, all) {
-  const periodName = all[0]?.[6];
-  const rows = all.filter(r => r[6] === periodName);
-  const mean = profile.averages ? meanOf(rows) : null;
+  const mean = profile.averages ? meanOf(all) : null;
   const summary = mean === null ? "" :
     '<article class="card period-average"><h3>Media voti generale</h3>' +
-    esc(periodName || "Tutto l’anno") + '<meter min="0" max="10" value="' +
+    "Tutti i periodi" + '<meter min="0" max="10" value="' +
     mean + '"></meter><b>' + mean.toFixed(2).replace(".", ",") + '</b></article>';
   return summary + '<div class="grid subject-grid">' + subjects.map((name,i) => {
-    const records = rows.filter(r => r[1] === name);
+    const records = all.filter(r => r[1] === name);
     const value = profile.averages ? meanOf(records) : null;
     return '<a class="card" href="#subject/' + i + '"><div class="between"><b>' +
       esc(name) + '</b>' + arrow + '</div><small>' +
@@ -121,7 +119,9 @@ function calendar() {
     }).join("") + '</section>';
   }).join("");
   return (
-    '<article class="card"><div class="between month">' +
+    '<details class="card month-picker"' + (selected ? " open" : "") +
+    '><summary>Calendario · ' + start.toLocaleDateString("it-IT", {month:"long", year:"numeric"}) +
+    '</summary><div class="between month">' +
     adjacent(-1, "‹") +
     "<b>" +
     start.toLocaleDateString("it-IT", { month: "long", year: "numeric" }) +
@@ -129,7 +129,7 @@ function calendar() {
     adjacent(1, "›") +
     '</div><div class="month-grid">' +
     grid +
-    "</div></article>" +
+    "</div></details>" +
     (selected
       ? '<button class="card" data-date="">' +
         dateLabel(selected) +
@@ -782,6 +782,7 @@ function liveRender() {
       "</details>" +
       body;
   }
+  main.getAnimations?.().filter(a => a.id === "register-route").forEach(a => a.cancel());
   main.innerHTML = body;
   const tab = document.querySelector(".tabs .active");
   if (tab) tab.scrollIntoView({ inline: "center", block: "nearest" });
@@ -926,6 +927,7 @@ function pending(active) {
   main.setAttribute("aria-busy", String(active));
   document.body.classList.toggle("refreshing", active);
   const indicator = document.querySelector(".refresh-indicator");
+  document.querySelector(".pull-label").hidden = true;
   indicator.hidden = !active;
   indicator.style.removeProperty("transform");
 }
@@ -1026,10 +1028,13 @@ document.addEventListener(
   (e) => {
     if (!origin || !e.touches.length) return;
     const dy = e.touches[0].clientY - origin.clientY;
-    const progress = Math.min(1, dy / 100);
+    const progress = Math.max(0, Math.min(1, dy / 100));
+    const label = document.querySelector(".pull-label");
+    label.textContent = progress === 1 ? "Rilascia per aggiornare" : "Trascina per aggiornare";
     const icon = document.querySelector(".refresh-indicator");
     icon.hidden =
       dy < 12 || Math.abs(e.touches[0].clientX - origin.clientX) > 55;
+    label.hidden = icon.hidden;
     if (!icon.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches)
       icon.style.transform =
         "translateY(" +
@@ -1043,6 +1048,7 @@ document.addEventListener(
 for (const event of ["touchend", "touchcancel"])
   document.addEventListener(event, () => {
     origin = null;
+    document.querySelector(".pull-label").hidden = true;
     if (!document.body.classList.contains("refreshing"))
       document.querySelector(".refresh-indicator").hidden = true;
   });

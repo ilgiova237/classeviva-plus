@@ -56,7 +56,8 @@ const { pathToFileURL } = require("node:url"),
         homework: [[day, "Algebra", "Rossi", "Sistemi"]],
         absences: [[day, "Ritardo breve", "Giustificato", ""]],
         messages: [[day, "Avviso", "Docente", "Lettura"]],
-        board: [[day, "Circolare", "Da leggere", "Scadenza"]],
+        board: [[day, "Circolare", "Da leggere", "Scadenza", [], "1", true, true],
+          [day, "Archiviata", "", "", [], "2", false, false]],
         agenda: [
           [
             day + "T08:30:00",
@@ -83,7 +84,7 @@ const { pathToFileURL } = require("node:url"),
         assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
         if (process.env.PREVIEW && width !== 320)
           await p.screenshot({
-            path: "../Anteprima-093/" + n + width + ".png",
+            path: "../Anteprima-0912/" + n + width + ".png",
           });
       };
       await send(data);
@@ -127,6 +128,17 @@ const { pathToFileURL } = require("node:url"),
           assert.ok((await p.innerText("main")).includes("8,00"));
           await snap("medie");
         } else {
+          if (key === "board") {
+            await p.check("#active-only");
+            assert.equal(await p.locator(".row:visible").count(), 1);
+            await snap("board");
+          }
+          if (key === "absences") {
+            await click('a[href="#attendance"]');
+            assert.ok(await p.isVisible(".attendance-summary"));
+            await click('.tabs a[href="#absences"]');
+            await snap("absences");
+          }
           await click(".row");
           await click("dialog button");
         }
@@ -141,9 +153,26 @@ const { pathToFileURL } = require("node:url"),
       await snap("oggi");
       await click('header a[href="#account"]');
       await snap("account");
+      await click('main a[href="#preferences"]');
+      await p.check('[name=theme][value=dark]');
+      assert.equal(await p.getAttribute("html", "data-appearance"), "dark");
+      await p.check('[name=theme][value=default]');
+      await click('a[href="#back"]');
       assert.ok(await p.isVisible('a[href="cvplus://digital"]'));
       assert.ok((await p.innerText("header")).includes("Account"));
       await click('nav a[href="#today"]');
+      await p.evaluate(() => {
+        const touch = (type,y) => document.querySelector("main").dispatchEvent(
+          new TouchEvent(type,{bubbles:true,touches:[new Touch({
+            identifier:1,target:document.body,clientX:60,clientY:y
+          })]}));
+        touch("touchstart",10);
+        touch("touchmove",130);
+      });
+      assert.equal(await p.innerText(".pull-label"), "Rilascia per aggiornare");
+      assert.ok(await p.isVisible(".pull-label"));
+      await p.evaluate(() => document.dispatchEvent(new Event("touchcancel")));
+      assert.ok(await p.isHidden(".pull-label"));
       await click('[data-day="2"]');
       assert.ok(await p.isVisible('[data-day="2"].chosen'));
       await click('[data-day="3"]');
@@ -184,10 +213,14 @@ const { pathToFileURL } = require("node:url"),
       assert.equal(await p.locator(".row:visible").count(), 1);
       await p.selectOption(".section-filter", "0");
       await click('a[href="#subjects"]');
+      assert.equal(await p.innerText(".subject-ring"), "8,00");
+      await snap("subjects");
       await click('a[href="#subject/0"]');
       assert.equal(await p.locator(".row").count(), 1);
       await click('nav a[href="#didactics"]');
       await click('a[href="#agenda"]');
+      assert.ok(await p.isVisible(".agenda-rail .row"));
+      await click(".month-picker summary");
       await click('[data-date="' + day + '"]');
       await snap("agenda");
       await send({
