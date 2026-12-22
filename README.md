@@ -4,6 +4,12 @@ Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La
 
 <img src="docs/oggi.png" width="30%" alt="Oggi"> <img src="docs/registro.png" width="30%" alt="Registro"> <img src="docs/materie.png" width="30%" alt="Materie">
 
+## 0.9.7 Beta · Accesso prima della demo
+
+All’avvio puoi scegliere SPID o CIE tramite l’app ufficiale o il sito, aprire il registro interno o esplorare la demo separatamente. Le scelte di apertura automatica esistenti vengono mantenute. Per disattivare l’apertura esterna torna alla beta, tocca Scegli accesso ufficiale e poi Disattiva apertura.
+
+La beta non riceve la sessione SPID/CIE e non legge dati dal browser o dall’app ufficiale. La durata dell’accesso è gestita dal servizio scelto.
+
 ## 0.9.6 Beta · Servizi e sincronizzazione
 
 - Filtri per materia in voti e lezioni, per stato nei compiti, per tipo nelle assenze e per lettura, validità e allegati in bacheca.
