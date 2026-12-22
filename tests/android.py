@@ -88,6 +88,7 @@ if __name__ == "__main__":
         width,height=720,1520
         find_label("Scegli accesso ufficiale",True)
         find_label("App ufficiale")
+        find_label("Portale web")
         find_label("Annulla",True)
         find_label("Esplora la demo",True)
         first = wait_for_content("oggi")

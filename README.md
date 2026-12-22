@@ -4,6 +4,18 @@ Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La
 
 <img src="docs/oggi.png" width="30%" alt="Oggi"> <img src="docs/registro.png" width="30%" alt="Registro"> <img src="docs/materie.png" width="30%" alt="Materie">
 
+## Licenza
+
+Il codice sorgente originale di ClasseViva+ è distribuito con [licenza MIT](LICENSE). Sono esclusi marchi, loghi, font, icone, illustrazioni, schermate, dipendenze e altre risorse di terzi, che restano soggetti ai rispettivi diritti. La licenza non concede accesso ai servizi Spaggiari. Questa versione non incorpora codice di Skoolio.
+
+## 0.9.13 Beta · Portale SPID e CIE
+
+In Scegli accesso ufficiale → Portale web, il sito Spaggiari si apre in una scheda gestita dal browser Android, oppure nel browser normale se le Custom Tabs non sono disponibili. Puoi impostarlo come destinazione automatica e mantenere la scelta fatta nella beta precedente.
+
+La sessione resta nel browser. Chiudere la scheda non disconnette l’account. Su un dispositivo condiviso usa Esci nel portale. La beta non riceve la sessione SPID/CIE e non importa questi dati nel registro interno. Nessun server intermedio di ClasseViva+ o Skoolio.
+
+Prove con dati simulati. Accesso SPID/CIE reale non verificato.
+
 ## 0.9.12 Beta · Registro Android
 
 Questa beta riunisce quattro aggiornamenti del registro interno.
