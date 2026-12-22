@@ -9,6 +9,8 @@ import android.webkit.WebResourceRequest;
 
 public class MainActivity extends Activity {
     private WebView page;
+    private static final String HOME="file:///android_asset/access.html";
+    private static final String DEMO="file:///android_asset/index.html";
     @Override public void onCreate(Bundle state) {
         int mode = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
         if (mode == Configuration.UI_MODE_NIGHT_YES) {
@@ -35,7 +37,7 @@ public class MainActivity extends Activity {
         page.setWebViewClient(new WebViewClient() {
             private boolean resumeOnce = !digital && state==null && getSharedPreferences("portal",MODE_PRIVATE).getBoolean("resume",false);
             @Override public void onPageFinished(WebView view,String url) {
-                if(resumeOnce && url.startsWith("file:///android_asset/index.html")){
+                if(resumeOnce && HOME.equals(url)){
                     resumeOnce=false;
                     openRegister(view);
                 }
@@ -60,13 +62,18 @@ public class MainActivity extends Activity {
                     openRegister(view);
                     return true;
                 }
-                return !request.getUrl().toString().startsWith("file:///android_asset/index.html");
+                if(request.isForMainFrame() && request.hasGesture() && HOME.equals(view.getUrl())
+                        && "cvplus://demo".equals(request.getUrl().toString())){
+                    view.loadUrl(DEMO);
+                    return true;
+                }
+                String url=request.getUrl().toString();
+                return !HOME.equals(url) && !url.equals(DEMO) && !url.startsWith(DEMO+"#");
             }
         });
         setContentView(page);
         if (state == null || page.restoreState(state) == null)
-            page.loadUrl("file:///android_asset/index.html" +
-                (digital || getSharedPreferences("portal",MODE_PRIVATE).getBoolean("resume",false)?"#menu":""));
+            page.loadUrl(HOME);
     }
     @Override protected void onSaveInstanceState(Bundle state) {
         page.saveState(state);

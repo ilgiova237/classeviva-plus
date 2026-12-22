@@ -85,6 +85,11 @@ if __name__ == "__main__":
         time.sleep(12)
         start()
         time.sleep(10)
+        width,height=720,1520
+        find_label("Scegli accesso ufficiale",True)
+        find_label("App ufficiale")
+        find_label("Annulla",True)
+        find_label("Esplora la demo",True)
         first = wait_for_content("oggi")
         width,height=struct.unpack(">II",first[16:24])
         tap(.39,.91)
