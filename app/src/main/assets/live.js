@@ -228,6 +228,10 @@ function statistics(grades) {
   );
 }
 document.addEventListener("change", (e) => {
+  if (e.target.matches('input[name="theme"]')) {
+    themeChoice = e.target.value;
+    applyAppearance();
+  }
   if (e.target.id !== "period") return;
   period = e.target.selectedIndex
     ? e.target.selectedOptions[0].textContent
@@ -420,6 +424,12 @@ function attendanceCard() {
   );
 }
 let lastView;
+let themeChoice = "default";
+let initialTheme = "light";
+function applyAppearance() {
+  document.documentElement.dataset.appearance =
+    themeChoice === "default" ? initialTheme : themeChoice;
+}
 function liveRender() {
   const [page, num] = stack[stack.length - 1].split("/");
   document.body.dataset.screen = page;
@@ -526,12 +536,22 @@ function liveRender() {
   } else if (page === "account") {
     body =
       accountCards() +
+      '<a class="card between" href="#preferences">' + schoolIcon("settings") +
+      '<b>Aspetto del registro</b>' + arrow + '</a>' +
       (profile.slot === 2
         ? ""
         : '<a class="card" href="cvplus://digital">SPID o CIE · Accesso ufficiale</a>') +
       link("services", "Servizi") +
       (remembered ? link("sync", "Sincronizzazione") : "") +
       '<a class="action outline" href="cvplus://exit">Esci e rimuovi la sessione</a>';
+  } else if (page === "preferences") {
+    title = "Aspetto";
+    body = '<article class="card appearance"><h3>Tema</h3>' +
+      [["default", "Come all’apertura"], ["light", "Chiaro"], ["dark", "Scuro"]]
+        .map(([value,label]) => '<label class="between">' + label +
+          '<input type="radio" name="theme" value="' + value + '"' +
+          (themeChoice === value ? " checked" : "") + '></label>').join("") +
+      '<p class="small">La scelta vale fino alla chiusura del registro.</p></article>';
   } else if (page === "menu") {
     body =
       accountCards() +
@@ -665,7 +685,9 @@ function liveRender() {
     back +
     title +
     "</div>" +
-    (page === "today"
+    (page === "account"
+      ? '<a href="#preferences" aria-label="Impostazioni">' + schoolIcon("settings") + '</a>'
+      : page === "today"
       ? '<div class="top-tools"><a href="cvplus://refresh" aria-label="Aggiorna">' +
         schoolIcon("refresh") +
         '</a><a href="#agenda" aria-label="Agenda">' +
@@ -893,7 +915,8 @@ function receive(base64, updated, theme, keep = false) {
   remembered = keep;
   const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
   const parsed = JSON.parse(new TextDecoder().decode(bytes));
-  document.documentElement.dataset.appearance = theme;
+  initialTheme = theme;
+  applyAppearance();
   pending(false);
   liveUpdate(parsed, updated);
   return true;
