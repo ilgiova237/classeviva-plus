@@ -99,9 +99,9 @@ if __name__ == "__main__":
         adb("shell","input","keyevent","4")
         after=wait_for_content("indietro")
         assert len({first,registry,edit})==3 and after!=edit
-        tap(.82,.93)
+        find_label("Extra",True)
         menu=wait_for_content("menu")
-        tap(.15,.255)
+        find_label("Mensa",True)
         meal=wait_for_content("mensa")
         assert menu!=meal and menu!=after
         adb("shell","input","keyevent","4")
@@ -157,6 +157,7 @@ if __name__ == "__main__":
         find_label("Offline ·")
         find_label("Matematica")
         find_label("Extra", True)
+        adb("shell","input","swipe","340","1180","340","380","400")
         find_label("Esci e rimuovi", True)
         find_label("Dati reali", True)
         assert b"register.v1" not in adb("exec-out","run-as","it.classevivaplus.demo","ls","no_backup")
