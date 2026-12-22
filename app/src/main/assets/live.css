@@ -603,3 +603,46 @@ body[data-screen="menu"] .accounts strong {
 }
 .sync-list .pending strong { color: var(--accent, var(--red)); }
 .sync-list .neutral strong { opacity: .8; }
+
+/* Oggi and Dashboard, A55 portrait reference */
+body[data-screen] header .title { flex: 1; min-width: 0; }
+header .header-refresh, header .leave {
+  display: grid; place-items: center; width: 40px; min-height: 42px;
+}
+header .header-refresh svg, header .leave svg { width: 19px; height: 19px; }
+body[data-screen="today"] header .account:not(.offline) {
+  position: absolute; width: 1px; height: 1px; clip-path: inset(50%);
+}
+body[data-screen="today"] header { padding-bottom: 30px; }
+body[data-screen="today"] .strip-month { margin: 0; font-weight: 500; }
+body[data-screen="today"] .days { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; }
+body[data-screen="today"] .days button {
+  justify-self: center; width: min(100%, 56px); aspect-ratio: 1;
+  padding: 0; display: grid; place-content: center; font-size: 10px;
+}
+body[data-screen="today"] .days b { font-size: 17px; margin-top: 1px; }
+body[data-screen="today"] .row b { text-transform: uppercase; }
+body[data-screen="today"] .row small:empty { display: none; }
+body[data-screen="today"] h3 a { border: none; padding-inline: 2px; }
+body[data-screen] nav { width: min(88%, 442px); bottom: 10px; }
+body[data-screen] nav a { min-height: 49px; padding: 5px 0; }
+body[data-screen] nav svg { height: 21px; width: 21px; }
+.dashboard-top { display: grid; grid-template-columns: 2fr 3fr; gap: 8px; }
+.dashboard-top > :only-child { grid-column: 1/-1; }
+.dashboard-top .dashboard-mean {
+  flex-direction: column; padding: 12px 4px; gap: 6px; text-align: center;
+}
+.dashboard-top .dashboard-mean strong {
+  width: 78px; height: 78px; border-width: 9px; font-size: 16px;
+}
+.dashboard-top .dashboard-mean h3 { margin: 0; }
+.dashboard-top .dashboard-mean :is(small,.flex) { display: none; }
+.dashboard-top .latest { min-width: 0; padding: 12px; }
+.dashboard-top .latest .grid { grid-template-columns: 1fr; gap: 6px; }
+.dashboard-top .latest .summary {
+  display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center;
+}
+.dashboard-top .summary .badge { grid-row: span 2; }
+.dashboard-top .summary b { text-overflow: ellipsis; }
+.dashboard-top .summary small { font-size: 10px; }
+.dashboard-top .latest h3 { font-size: clamp(13px,3.8vw,17px); }
