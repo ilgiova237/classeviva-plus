@@ -678,3 +678,25 @@ body[data-screen] nav svg { height: 21px; width: 21px; }
 body[data-screen="board"] .row .tile-icon { display: none; }
 body[data-screen="board"] .row b { font-size: 16px; }
 body[data-screen="absences"] .row .badge.event { width: 52px; height: 44px; border-radius: 24px; }
+
+body[data-screen="account"] .accounts .card {
+  min-height: 225px; padding: 18px 10px; gap: 12px;
+}
+body[data-screen="account"] .accounts b {
+  text-transform: uppercase; font: 700 15px/1.2 Gilroy,sans-serif;
+}
+body[data-screen="account"] .accounts strong { margin-top: auto; }
+body[data-screen="account"] .accounts .monogram { width: 62px; height: 62px; }
+body[data-screen="account"] main > a.card { display: flex; gap: 12px; align-items: center; }
+body[data-screen="account"] main > a.card b { flex: 1; }
+body[data-screen="account"] main > a.card > svg { width: 24px; height: 24px; }
+body[data-screen="menu"] main > .grid { gap: 8px; }
+body[data-screen="menu"] main > .grid a { margin: 0; min-height: 58px; }
+.appearance label { min-height: 54px; border-bottom: 1px solid #8883; }
+.appearance input { width: 22px; height: 22px; accent-color: var(--accent,var(--red)); }
+[data-appearance="dark"] .appearance input { color-scheme: dark; }
+[data-appearance="dark"] header .tabs a:not(.active) { background: #ffffff20; }
+body[data-screen] header .tabs { gap: 6px; }
+body[data-screen] .function-tiles { gap: 6px; }
+body[data-screen] .function-tiles a { min-height: clamp(84px,26vw,114px); border-radius: 10px; }
+[data-appearance="dark"] body[data-screen] .tile-icon { color: #fafafa; }
