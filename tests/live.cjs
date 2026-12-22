@@ -108,6 +108,8 @@ const { pathToFileURL } = require("node:url"),
       await click('nav a[href="#menu"]');
       if (width !== 390) {
         await click('a[href="#sync"]');
+        assert.equal(await p.innerText('[data-section="grades"] strong'), "Aggiornata");
+        assert.ok(await p.isVisible('main a[href="cvplus://refresh"]'));
         await snap("sync");
         assert.ok(await p.isVisible('a[href="cvplus://background"]'));
         await click('nav a[href="#menu"]');
@@ -193,6 +195,7 @@ const { pathToFileURL } = require("node:url"),
         agenda: null,
         offline: true,
         stale: { grades: "09:12" },
+        interrupted: ["agenda", "grades"],
       });
       assert.match(await p.innerText("header"), /Offline/);
       assert.ok(await p.isVisible(".stale"));
@@ -200,6 +203,14 @@ const { pathToFileURL } = require("node:url"),
       assert.equal(await p.evaluate(() => localStorage.length), 0);
       assert.deepEqual(errors, []);
       await click('nav a[href="#menu"]');
+      if (width !== 390) {
+        await click('a[href="#sync"]');
+        assert.equal(await p.innerText('[data-section="grades"] strong'), "Copia del 09:12");
+        assert.equal(await p.innerText('[data-section="agenda"] strong'), "Lettura interrotta");
+        assert.equal(await p.innerText('[data-section="lessons"] strong'), "Copia offline");
+        assert.equal(await p.locator(".sync-list .current").count(), 0);
+        await snap("sync-offline");
+      }
       await p
         .locator('img[src="offline_sticker.svg"]')
         .evaluate((img) => img.decode());

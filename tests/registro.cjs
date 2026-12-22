@@ -3,19 +3,20 @@ const vm = require("node:vm");
 const assert = require("node:assert/strict");
 const code = fs.readFileSync("app/src/main/assets/registro.js", "utf8");
 const origin = "https://web.spaggiari.eu";
-async function run(profile, grades, week, site = origin, more = []) {
+async function run(profile, grades, week, site = origin, more = [], retryStatus, retryAfter = false) {
   const calls = [];
   const window = {};
   const ok = vm.runInNewContext(code, {
     window,
+    setTimeout: (callback) => queueMicrotask(callback),
     location: { origin: site },
     fetch: async (url, opts) => {
       calls.push([url, opts]);
-      const obj = [profile, grades, week, ...more][calls.length - 1];
+      const obj = calls.length > 15 ? (retryStatus ?? grades) : [profile, grades, week, ...more][calls.length - 1];
       return {
         status: typeof obj === "number" ? obj : 200,
         ok: obj !== null && typeof obj !== "number",
-        headers: new Map([["content-type", "application/json"]]),
+        headers: new Map([["content-type", "application/json"], ...(retryAfter ? [["retry-after", "30"]] : [])]),
         json: async () => obj,
       };
     },
@@ -147,5 +148,17 @@ async function run(profile, grades, week, site = origin, more = []) {
     (await run(me, 403, { agenda: [] })).value.interrupted.length,
     0,
   );
+  const recovered = await run(me, 503, { agenda: [] }, origin, [], { grades: [] });
+  assert.equal(recovered.calls.length, 16);
+  assert.equal(recovered.calls[15][0], recovered.calls[1][0]);
+  assert.equal(recovered.value.interrupted.length, 0);
+  assert.ok(Array.isArray(recovered.value.grades));
+  for (const status of [403, 429, 401, 500])
+    assert.equal((await run(me, status, {agenda: []})).calls.length, 15);
+  assert.equal((await run(me, 502, {agenda: []})).calls.length, 16);
+  assert.equal((await run(me, 503, {agenda: []}, origin, [], undefined, true)).calls.length, 15);
+  const busy = await run(me, 503, {agenda: []}, origin, Array(12).fill(503));
+  assert.equal(busy.calls.length, 18);
+  assert.ok(busy.calls.slice(15).every(([, options]) => options.method === "GET"));
   console.log("Registro OK");
 })();
