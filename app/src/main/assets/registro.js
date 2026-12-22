@@ -3,7 +3,9 @@
   if (location.origin !== "https://web.spaggiari.eu") return false;
   const result = {};
   window.__cvPlusRead = result;
-  const read = async (path) => {
+  let retryBudget = 3;
+  let expired = false;
+  const read = async (path, retry = false) => {
     const response = await fetch("https://web.spaggiari.eu/rest/w1/" + path, {
       // The document index requires an empty POST. Never mark a document as read.
       method: /^students\/\d+\/documents$/.test(path) ? "POST" : "GET",
@@ -13,7 +15,19 @@
       redirect: "error",
       referrerPolicy: "no-referrer",
     });
-    if (response.status === 401) throw "login";
+    if (response.status === 401) {
+      expired = true;
+      throw "login";
+    }
+    // Retry a bounded number of transient section failures, never a POST.
+    if (retry && retryBudget > 0 && !expired &&
+        [502, 503, 504].includes(response.status) &&
+        !response.headers.has("retry-after")) {
+      retryBudget--;
+      await new Promise(resolve => setTimeout(resolve, 750));
+      if (expired || window.__cvPlusRead !== result) throw "network";
+      return read(path);
+    }
     if (response.status === 403) throw "denied";
     if (!response.ok)
       throw response.status >= 500 || response.status === 429
@@ -53,7 +67,7 @@
     const interrupted = [];
     const optional = async (path, ...keys) => {
       try {
-        return await read(path);
+        return await read(path, keys.length > 0 && !keys.includes("reports"));
       } catch (e) {
         if (e === "login") throw e;
         if (e === "network" || e?.name === "TypeError")

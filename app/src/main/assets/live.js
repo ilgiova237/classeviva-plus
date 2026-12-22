@@ -553,20 +553,25 @@ function liveRender() {
         '<a class="card" href="cvplus://alerts">' +
         (profile.notify === false ? "Attiva avvisi" : "Silenzia avvisi") +
         "</a>";
-    const unavailable = Object.entries({
-      ...services,
-      ...labels,
-      grades: "Valutazioni",
-      agenda: "Agenda",
-    })
-      .filter(([key]) => profile[key] === null)
-      .map(([, name]) => name);
-    body +=
-      '<article class="card"><h3>Stato dei dati</h3>' +
-      (unavailable.length
-        ? "Sezioni non disponibili · " + unavailable.join(", ")
-        : "Nessuna sezione segnalata come non disponibile.") +
-      '<p class="small">Le sezioni disponibili dipendono dalla scuola e dal profilo.</p></article>';
+    const sections = Object.entries({
+      grades: "Valutazioni", agenda: "Agenda", ...labels, ...services,
+    }).filter(([key]) => Array.isArray(profile[key]) || profile[key] === null);
+    const rows = sections.map(([key, name]) => {
+      const previous = profile.stale?.[key];
+      const missing = profile[key] === null;
+      const interrupted = profile.interrupted?.includes(key);
+      const status = previous ? "Copia del " + esc(previous)
+        : missing ? (interrupted ? "Lettura interrotta" : "Non disponibile")
+        : profile.offline ? "Copia offline" : "Aggiornata";
+      const tone = previous || interrupted ? "pending" :
+        missing || profile.offline ? "neutral" : "current";
+      return '<li class="' + tone + '" data-section="' + key + '"><span>' +
+        name + '</span><strong>' + status + '</strong></li>';
+    });
+    body += '<article class="card"><h3>Stato dei dati</h3>' +
+      '<ul class="sync-list">' + rows.join("") + '</ul>' +
+      '<p class="small">Le sezioni disponibili dipendono dalla scuola e dal profilo.</p>' +
+      '<a class="action" href="cvplus://refresh">Aggiorna ora</a></article>';
   } else if (services[page]) {
     body =
       items(page) +
