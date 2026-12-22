@@ -7,6 +7,8 @@ import android.content.SharedPreferences;
 import android.net.Uri;
 import android.widget.CheckBox;
 import android.widget.Toast;
+import androidx.browser.customtabs.CustomTabsIntent;
+import android.content.ActivityNotFoundException;
 
 // Only the destination is remembered. The provider owns the entire login flow.
 final class DigitalAccess {
@@ -23,14 +25,31 @@ final class DigitalAccess {
         choose(a);
         return true;
     }
+    // The browser alone handles authentication. No navigation callbacks or JS bridge.
+    private static boolean portal(Activity a) {
+        Uri site = Uri.parse(WEB);
+        try {
+            new CustomTabsIntent.Builder()
+                .setShowTitle(true)
+                .setShareState(CustomTabsIntent.SHARE_STATE_OFF)
+                .build().launchUrl(a, site);
+            return true;
+        } catch (ActivityNotFoundException | SecurityException unavailable) {
+            Toast.makeText(a, "Browser non disponibile. Prova con l’app ufficiale.",
+                Toast.LENGTH_LONG).show();
+            return false;
+        }
+    }
+
     private static boolean open(Activity a,int choice){
-        Intent intent=choice==1?a.getPackageManager().getLaunchIntentForPackage(OFFICIAL)
-            :new Intent(Intent.ACTION_VIEW,Uri.parse(WEB)).addCategory(Intent.CATEGORY_BROWSABLE);
+        if(choice==2)return portal(a);
+        if(choice!=1)return false;
+        Intent intent=a.getPackageManager().getLaunchIntentForPackage(OFFICIAL);
         if(intent!=null)try{
             a.startActivity(intent);
             return true;
         }catch(android.content.ActivityNotFoundException | SecurityException ignored){}
-        Toast.makeText(a,choice==1?"App ufficiale non disponibile. Puoi usare il sito.":"Nessun browser disponibile.",Toast.LENGTH_LONG).show();
+        Toast.makeText(a,"App ufficiale non disponibile. Puoi usare il sito.",Toast.LENGTH_LONG).show();
         return false;
     }
     static void choose(Activity a){
@@ -38,13 +57,13 @@ final class DigitalAccess {
         CheckBox remember=new CheckBox(a);
         remember.setText("Apri automaticamente all’avvio della beta");
         remember.setChecked(saved!=0);
-        String current=saved==1?"App ufficiale":saved==2?"Sito Spaggiari":"Disattivata";
+        String current=saved==1?"App ufficiale":saved==2?"Portale web":"Disattivata";
         AlertDialog dialog=new AlertDialog.Builder(a)
             .setTitle("Accesso SPID o CIE")
-            .setMessage("Accedi nell’app ufficiale o sul sito. La sessione resta lì e non sincronizza i dati nella beta. Per uscire dall’account usa il servizio scelto.\n\nApertura automatica · "+current)
+            .setMessage("Scegli Portale web per aprire web.spaggiari.eu nel browser. Accedi con SPID o CIE e consulta il registro sul sito. Chiudere la scheda non equivale a uscire dall’account. Per disconnetterti usa Esci sul sito o nell’app ufficiale.\n\nApertura automatica · "+current)
             .setView(remember)
             .setPositiveButton("App ufficiale",null)
-            .setNegativeButton("Sito Spaggiari",null)
+            .setNegativeButton("Portale web",null)
             .setNeutralButton(saved==0?"Annulla":"Disattiva apertura",(d,w)->settings(a).edit().clear().apply())
             .show();
         for(int i=1;i<=2;i++){
