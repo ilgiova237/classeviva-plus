@@ -313,9 +313,8 @@ function items(key, filter = () => true, mini = false) {
           "<div><b>" +
           esc(row[1]) +
           "</b><small>" +
-          (row[0] ? schoolIcon("calendar") : "") +
-          " " +
-          esc(dateLabel(row[0])) +
+          (document.body.dataset.screen === "today" || !row[0]
+            ? "" : schoolIcon("calendar") + " " + esc(dateLabel(row[0]))) +
           " " +
           esc(row[2]) +
           "</small>" +
@@ -396,7 +395,7 @@ function liveRender() {
   const all = profile.grades || [];
   const subjects = [...new Set(all.map((g) => g[1]))];
   const latest =
-    '<article class="card"><a href="#grades"><h3>Valutazioni ' +
+    '<article class="card latest"><a href="#grades"><h3 class="between">Valutazioni ' +
     arrow +
     '</h3></a><div class="grid">' +
     items("grades", (_, i) => i < 4, true) +
@@ -471,8 +470,7 @@ function liveRender() {
     body = functionTiles(true);
   } else if (page === "register") {
     body =
-      dashboardSummary(all) +
-      latest +
+      '<div class="dashboard-top">' + dashboardSummary(all) + latest + "</div>" +
       attendanceCard() +
       '<div class="grid">' +
       link("agenda", "Agenda") +
@@ -652,9 +650,10 @@ function liveRender() {
         '</a><a class="monogram" aria-label="Account" href="#account">' +
         initials() +
         "</a></div>"
-      : '<a href="cvplus://refresh">Aggiorna</a>') +
+      : '<a class="header-refresh" href="cvplus://refresh" aria-label="Aggiorna">' +
+        schoolIcon("refresh") + "</a>") +
     (remembered
-      ? '<a href="cvplus://close">Chiudi</a>'
+      ? '<a class="leave" href="cvplus://close" aria-label="Chiudi">' + schoolIcon("chevron-down") + '</a>'
       : '<a href="cvplus://exit">Esci</a>') +
     '</div><div class="account' +
     (profile.offline ? " offline" : "") +
