@@ -4,6 +4,17 @@ Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La
 
 <img src="docs/oggi.png" width="30%" alt="Oggi"> <img src="docs/registro.png" width="30%" alt="Registro"> <img src="docs/materie.png" width="30%" alt="Materie">
 
+## 0.9.12 Beta · Registro Android
+
+Questa beta riunisce quattro aggiornamenti del registro interno.
+
+- **0.9.9** Oggi e Dashboard con selettore del giorno circolare, intestazione compatta e riquadri affiancati.
+- **0.9.10** Medie per materia sui voti disponibili quando la scuola consente le medie, Agenda per data con calendario espandibile, statistiche delle assenze e filtro per gli avvisi attivi.
+- **0.9.11** Account, menu e aspetto del registro. Il tema scelto da Account vale fino alla chiusura del registro.
+- **0.9.12** Transizioni tra pagine, movimento del giorno selezionato, indicazioni durante il trascinamento per aggiornare e caricamento in tema scuro.
+
+Installa sopra la 0.9.8 senza disinstallarla. La demo separata mantiene i dati inventati. SPID e CIE restano esterni. Prove con dati simulati. La corrispondenza visiva con l’app ufficiale è parziale.
+
 ## 0.9.7 Beta · Accesso prima della demo
 
 All’avvio puoi scegliere SPID o CIE tramite l’app ufficiale o il sito, aprire il registro interno o esplorare la demo separatamente. Le scelte di apertura automatica esistenti vengono mantenute. Per disattivare l’apertura esterna torna alla beta, tocca Scegli accesso ufficiale e poi Disattiva apertura.

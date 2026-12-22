@@ -72,7 +72,7 @@ def find_label(label, click=False):
             continue
         tree = ET.fromstring(adb("exec-out","cat","/sdcard/window.xml"))
         for item in tree.iter("node"):
-            if label.casefold() in item.get("text","").casefold() and item.get("enabled")=="true":
+            if label.casefold() in (item.get("text","")+" "+item.get("content-desc","")).casefold() and item.get("enabled")=="true":
                 if click:
                     x,y,r,b = map(int,re.findall(r"\d+",item.get("bounds")))
                     tap((x+r)/2/width,(y+b)/2/height)
