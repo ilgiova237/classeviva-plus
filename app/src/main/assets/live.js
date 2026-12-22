@@ -42,6 +42,25 @@ const labels = {
   messages: "Messaggi",
   stats: "Statistiche",
 };
+function subjectGrid(subjects, all) {
+  const periodName = all[0]?.[6];
+  const rows = all.filter(r => r[6] === periodName);
+  const mean = profile.averages ? meanOf(rows) : null;
+  const summary = mean === null ? "" :
+    '<article class="card period-average"><h3>Media voti generale</h3>' +
+    esc(periodName || "Tutto l’anno") + '<meter min="0" max="10" value="' +
+    mean + '"></meter><b>' + mean.toFixed(2).replace(".", ",") + '</b></article>';
+  return summary + '<div class="grid subject-grid">' + subjects.map((name,i) => {
+    const records = rows.filter(r => r[1] === name);
+    const value = profile.averages ? meanOf(records) : null;
+    return '<a class="card" href="#subject/' + i + '"><div class="between"><b>' +
+      esc(name) + '</b>' + arrow + '</div><small>' +
+      records.length + (records.length === 1 ? ' valutazione' : ' valutazioni') +
+      '</small>' + (value === null ? '' : '<strong class="subject-ring ' +
+      (value < 6 ? 'low' : '') + '">' + value.toFixed(2).replace(".", ",") +
+      '</strong>') + '</a>';
+  }).join("") + '</div>';
+}
 function calendar() {
   const m =
     profile.month || localDate(new Date()).replaceAll("-", "").slice(0, 6);
@@ -89,6 +108,18 @@ function calendar() {
     selected
       ? r[0].slice(0, 10) === selected
       : !r[0] || r[0].startsWith(m.slice(0, 4) + "-" + m.slice(4));
+  const keys = ["agenda", "homework", "lessons"];
+  const dates = [...new Set(keys.flatMap(k => (profile[k] || [])
+    .filter(filter).map(r => r[0].slice(0,10))))].sort();
+  const timeline = dates.map(date => {
+    const label = /^\d{4}-\d{2}-\d{2}$/.test(date)
+      ? new Date(date + "T12:00:00").toLocaleDateString("it-IT", {
+          weekday:"long", day:"numeric", month:"long" }) : "Senza data";
+    return '<section><h3>' + esc(label) + '</h3>' + keys.map(k => {
+      const match = r => r[0].slice(0,10) === date;
+      return profile[k]?.some(match) ? items(k, match) : "";
+    }).join("") + '</section>';
+  }).join("");
   return (
     '<article class="card"><div class="between month">' +
     adjacent(-1, "‹") +
@@ -105,9 +136,9 @@ function calendar() {
         " · Mostra tutto il mese</button>"
       : "") +
     '<div class="agenda-rail">' +
-    ["agenda", "homework", "lessons"]
-      .map((k) => "<h3>" + (labels[k] || "Agenda") + "</h3>" + items(k, filter))
-      .join("") +
+    (timeline || emptyState("Nessuna attività nel periodo.")) +
+    keys.filter(k => !profile[k]).map(k => '<p class="small">' +
+      (labels[k] || "Agenda") + ' · Sezione non disponibile.</p>').join("") +
     "</div>"
   );
 }
@@ -577,22 +608,14 @@ function liveRender() {
       portalLink();
   } else if (page === "agenda") body = calendar();
   else if (page === "absences") {
-    const rows = profile.absences || [];
-    body =
-      '<div class="grid">' +
-      ["Assenza", "Ritardo", "Uscita anticipata"]
-        .map(
-          (k, i) =>
-            '<article class="card"><small>' +
-            ["Assenze", "Ritardi", "Uscite"][i] +
-            "</small><h2>" +
-            rows.filter((r) => r[1].startsWith(k)).length +
-            "</h2></article>",
-        )
-        .join("") +
-      "</div>" +
-      items(page);
-    if (!profile.absences) body = items(page);
+    more = '<div class="tabs absence-tabs"><a class="active" href="#absences">Eventi</a>' +
+      '<a href="#attendance">Statistiche</a></div>';
+    body = items(page);
+  } else if (page === "attendance") {
+    title = "Assenze";
+    more = '<div class="tabs absence-tabs"><a href="#absences">Eventi</a>' +
+      '<a class="active" href="#attendance">Statistiche</a></div>';
+    body = attendanceCard() || emptyState("Sezione non disponibile.");
   } else if (page === "grades" || page === "subjects" || page === "stats") {
     more =
       '<div class="tabs"><a href="#grades" class="' +
@@ -606,7 +629,7 @@ function liveRender() {
       page === "stats"
         ? statistics(profile.grades)
         : page === "subjects" && subjects.length
-          ? subjects.map((s, i) => link("subject/" + i, s)).join("")
+          ? subjectGrid(subjects, all)
           : items("grades");
   } else if (page === "subject") {
     body =
@@ -713,6 +736,9 @@ function liveRender() {
         .join("") +
       "</select>" +
       body;
+  if (page === "board" && body.includes('class="row"'))
+    body = '<label class="board-switch card between">Nascondi comunicazioni non attive' +
+      '<input type="checkbox" role="switch" id="active-only"></label>' + body;
   const stale = Object.entries(profile.stale || {});
   if (stale.length) {
     const names = {
@@ -941,16 +967,20 @@ function filterRows() {
       if (key === "grades" || key === "lessons")
         match = r[1] === dropdown.selectedOptions[0].textContent;
     }
+    if (key === "board" && document.querySelector("#active-only")?.checked && r[7] === false)
+      match = false;
     row.hidden =
       !match || !row.textContent.toLocaleLowerCase("it").includes(query);
   }
+  for (const section of document.querySelectorAll(".agenda-rail section"))
+    section.hidden = !section.querySelector(".row:not([hidden])");
   document.querySelector(".no-match").hidden = rows.some((r) => !r.hidden);
 }
 document.addEventListener("input", (e) => {
   if (e.target.type === "search") filterRows();
 });
 document.addEventListener("change", (e) => {
-  if (e.target.matches(".section-filter")) filterRows();
+  if (e.target.matches(".section-filter, #active-only")) filterRows();
 });
 
 // Android owns the refresh request. Mirror its 100 dp pull threshold visually.
