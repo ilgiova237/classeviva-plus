@@ -14,6 +14,8 @@ import org.json.*;
 
 public class RegisterJob extends JobService {
     private static final int ID=Profiles.second?71:70;
+    static final String[] SECTIONS={"grades","absences","homework","board"};
+    private static final int[] ID_COLUMNS={9,4,4,5};
     private static final String CHANNEL="registro";
     private static final String HOME="https://web.spaggiari.eu/";
     static boolean visible;
@@ -36,9 +38,12 @@ public class RegisterJob extends JobService {
         prefs(c).edit().putBoolean("background",ok).apply();
         return ok;
     }
+    static void clearAlert(Context c) {
+        c.getSystemService(NotificationManager.class).cancel(ID);
+    }
     static void disable(Context c) {
         revision++;
-        prefs(c).edit().remove("background").apply();
+        prefs(c).edit().remove("background").remove("lastBackground").apply();
         c.getSystemService(JobScheduler.class).cancel(ID);
         c.getSystemService(NotificationManager.class).cancel(ID);
     }
@@ -100,12 +105,12 @@ public class RegisterJob extends JobService {
         HashSet<String> seen=new HashSet<>();
         for(int i=0;i<before.length();i++){
             JSONArray row=before.optJSONArray(i);
-            if(row==null || row.optString(index).isEmpty())return false;
+            if(row==null || row.isNull(index) || row.optString(index).isEmpty())continue;
             seen.add(row.optString(index));
         }
         for(int i=0;i<after.length();i++){
             JSONArray row=after.optJSONArray(i);
-            if(row!=null && !row.optString(index).isEmpty() && !seen.contains(row.optString(index)))return true;
+            if(row!=null && !row.isNull(index) && !row.optString(index).isEmpty() && !seen.contains(row.optString(index)))return true;
         }
         return false;
     }
@@ -121,11 +126,16 @@ public class RegisterJob extends JobService {
             return;
         }
         OfflineRegister.recover(old,fresh);
-        int changed=(additions(old,fresh,"grades",9)?1:0)
-            +(additions(old,fresh,"absences",4)?1:0)+(additions(old,fresh,"board",5)?1:0)
-            +(additions(old,fresh,"homework",4)?1:0);
+        int changed=0;
+        for(int i=0;i<SECTIONS.length;i++) {
+            String key=SECTIONS[i];
+            if(prefs(this).getBoolean("alert."+key,true) &&
+                additions(old,fresh,key,ID_COLUMNS[i]))changed++;
+        }
         fresh.put("saved",LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
-        if(!cache.save(fresh)||changed==0||!prefs(this).getBoolean("notify",true))return;
+        if(!cache.save(fresh))return;
+        prefs(this).edit().putString("lastBackground",fresh.optString("saved")).apply();
+        if(changed==0 || !prefs(this).getBoolean("notify",true))return;
         NotificationManager manager=getSystemService(NotificationManager.class);
         if(!manager.areNotificationsEnabled())return;
         manager.createNotificationChannel(new NotificationChannel(CHANNEL,"Novità del registro",NotificationManager.IMPORTANCE_DEFAULT));
