@@ -48,7 +48,7 @@ final class OfflineRegister {
         if(old==null || interrupted==null || !old.getString("identity").equals(fresh.getString("identity")))return;
         JSONObject stale=new JSONObject();
         JSONObject previous=old.optJSONObject("stale");
-        for(String key:new String[]{"grades","absences","homework","board","materials","notes","reports","teachers","payments","messages","agenda","lessons"}){
+        for(String key:new String[]{"grades","absences","homework","board","materials","notes","reports","teachers","payments","talks","messages","agenda","lessons"}){
             if(!fresh.isNull(key)||old.optJSONArray(key)==null)continue;
             if((key.equals("agenda")||key.equals("lessons"))&&!old.optString("month").equals(fresh.optString("month")))continue;
             for(int i=0;i<interrupted.length();i++){

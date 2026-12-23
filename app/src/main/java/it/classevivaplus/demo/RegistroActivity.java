@@ -478,9 +478,11 @@ public class RegistroActivity extends Activity {
                         if("cvplus://second".equals(action))openSecond();
                         if("cvplus://refresh".equals(action)) refresh(data.optString("month"));
                         if(action.matches("cvplus://month/20[0-9]{2}(0[1-9]|1[0-2])")) refresh(r.getUrl().getLastPathSegment());
+                        if(keepSession && "cvplus://categories".equals(action))chooseAlerts();
                         if(keepSession && "cvplus://alerts".equals(action)){
                             boolean enabled=!prefs.getBoolean("notify",true);
                             prefs.edit().putBoolean("notify",enabled).apply();
+                            if(!enabled)RegisterJob.clearAlert(RegistroActivity.this);
                             if(enabled && android.os.Build.VERSION.SDK_INT>=33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=0)
                                 requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},70);
                             deliver();
@@ -531,12 +533,35 @@ public class RegistroActivity extends Activity {
         content.addView(dashboard,new LinearLayout.LayoutParams(FULL,0,1));
         dashboard.loadUrl(DASHBOARD);
     }
+    private void chooseAlerts() {
+        String[] labels={"Valutazioni","Assenze","Compiti","Circolari"};
+        boolean[] selected=new boolean[labels.length];
+        for(int i=0;i<selected.length;i++)
+            selected[i]=prefs.getBoolean("alert."+RegisterJob.SECTIONS[i],true);
+        new android.app.AlertDialog.Builder(this)
+            .setTitle("Categorie di avvisi")
+            .setMultiChoiceItems(labels,selected,(d,index,checked)->selected[index]=checked)
+            .setNegativeButton("Annulla",null)
+            .setPositiveButton("Salva",(d,which)->{
+                android.content.SharedPreferences.Editor editor=prefs.edit();
+                for(int i=0;i<selected.length;i++)
+                    editor.putBoolean("alert."+RegisterJob.SECTIONS[i],selected[i]);
+                editor.apply();
+                RegisterJob.clearAlert(this);
+                deliver();
+            }).show();
+    }
     private void deliver() {
         if(!DASHBOARD.equals(dashboard.getUrl()) || data==null) return;
         String theme=getIntent().getBooleanExtra("dark",false)?"dark":"light";
         try {
             data.put("slot",Profiles.second?2:1);
             data.put("canOpenSecond",canOpenSecond());
+            int enabled=0;
+            for(String section:RegisterJob.SECTIONS)
+                if(prefs.getBoolean("alert."+section,true))enabled++;
+            data.put("alertCount",enabled);
+            data.put("lastBackground",prefs.getString("lastBackground",""));
             data.put("notify",prefs.getBoolean("notify",true));
             data.put("background",prefs.getBoolean("background",false));
             data.put("alerts",getSystemService(android.app.NotificationManager.class).areNotificationsEnabled());

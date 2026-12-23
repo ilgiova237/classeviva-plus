@@ -113,9 +113,9 @@
       optional(root + "notes/all/", "notes"),
       optional(root + "documents", "reports"),
       optional(parent + "talks/teachers", "teachers"),
-      optional(parent + "talks/mytalks"),
+      optional(parent + "talks/mytalks", "personalTalks"),
       optional(parent + "pagoonline/payments", "payments"),
-      optional(parent + "overalltalks/list"),
+      optional(parent + "overalltalks/list", "generalTalks"),
     ]);
     // Keep Oggi populated when Agenda is browsing a different month.
     function combined(key, field) {
@@ -153,6 +153,8 @@
     const folders = materials?.didacticts ?? materials?.didactics;
     const euro = (v) =>
       Number.isFinite(v) ? v.toFixed(2).replace(".", ",") + " €" : "";
+    if (interrupted.includes("personalTalks") && interrupted.includes("generalTalks"))
+      interrupted.push("talks");
     const resultData = {
       interrupted,
       materials: Array.isArray(folders)

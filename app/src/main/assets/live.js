@@ -607,7 +607,7 @@ function liveRender() {
           "</a>"
         : "") +
       (profile.copy
-        ? '<article class="card"><h3>In background</h3><p>Controllo ogni 30 minuti circa con rete e sessione attive. Avvisi per nuovi voti, assenze, compiti e circolari.</p><a class="action" href="cvplus://background">' +
+        ? '<article class="card"><h3>In background</h3><p>Controllo ogni 30 minuti circa con rete e sessione attive. Scegli quali avvisi ricevere.</p><a class="action" href="cvplus://background">' +
           (profile.background
             ? "Disattiva sincronizzazione"
             : "Attiva sincronizzazione") +
@@ -622,6 +622,13 @@ function liveRender() {
         '<a class="card" href="cvplus://alerts">' +
         (profile.notify === false ? "Attiva avvisi" : "Silenzia avvisi") +
         "</a>";
+    if (profile.copy && remembered) {
+      body += '<a class="card between" href="cvplus://categories"><b>Categorie di avvisi</b>' +
+        '<span>' + esc(profile.alertCount ?? 4) + ' / 4</span></a>';
+      if (profile.background)
+        body += '<p class="small">Ultima copia in background · ' +
+          (esc(profile.lastBackground) || "In attesa del primo aggiornamento") + '</p>';
+    }
     const sections = Object.entries({
       grades: "Valutazioni", agenda: "Agenda", ...labels, ...services,
     }).filter(([key]) => Array.isArray(profile[key]) || profile[key] === null);
