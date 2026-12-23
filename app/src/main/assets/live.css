@@ -747,3 +747,10 @@ body[data-screen="subjects"] .subject-grid .card { margin: 0; }
 body[data-screen="subjects"] .subject-ring { margin: 16px auto 8px; }
 body[data-screen] .finder { padding-block: 12px; margin-bottom: 10px; }
 body[data-screen] main .section-filter { font-size: 14px; min-height: 44px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pull-label:not([hidden]) { animation: pull-appear 160ms ease-out; }
+  @keyframes pull-appear { from { opacity: 0; transform: translate(-50%, -10px); } }
+  .month-picker[open] .month-grid { animation: panelUp 190ms ease-out; }
+  .detail-sheet[open] .badge { animation: ring-enter 230ms ease-out; }
+}

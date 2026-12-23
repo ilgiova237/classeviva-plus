@@ -426,6 +426,24 @@ function attendanceCard() {
   );
 }
 let lastView;
+const scrollHistory = [];
+let swipeStart;
+document.addEventListener("touchstart", e => {
+  swipeStart = e.touches.length === 1 && e.target.closest("main") &&
+    !e.target.closest("input,select,button,dialog,.month-grid") &&
+    document.querySelector("header .tabs") ? e.touches[0] : null;
+}, {passive:true});
+document.addEventListener("touchcancel", () => { swipeStart = null; });
+document.addEventListener("touchend", e => {
+  const start = swipeStart;
+  swipeStart = null;
+  if (!start || !e.changedTouches.length || document.querySelector("dialog[open]")) return;
+  const dx = e.changedTouches[0].clientX - start.clientX;
+  const dy = e.changedTouches[0].clientY - start.clientY;
+  if (Math.abs(dx) < 70 || Math.abs(dy) * 2 > Math.abs(dx)) return;
+  const tab = document.querySelector("header .tabs .active");
+  (dx < 0 ? tab?.nextElementSibling : tab?.previousElementSibling)?.click();
+}, {passive:true});
 let themeChoice = "default";
 let initialTheme = "light";
 function applyAppearance() {
@@ -805,7 +823,7 @@ function liveRender() {
   const old = lastView;
   lastView = next;
   if (main.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const sameTabSet = old && old.tab >= 0 && next.tab >= 0;
+    const sameTabSet = old && old.depth === next.depth && old.tab >= 0 && next.tab >= 0;
     const horizontal =
       old && (old.day !== day || sameTabSet || old.index !== next.index);
     const direction = old
@@ -817,7 +835,7 @@ function liveRender() {
         )
       : 0;
     const effect = horizontal
-      ? "translateX(" + direction * 30 + "px)"
+      ? "translateX(" + direction * (sameTabSet ? 54 : 30) + "px)"
       : direction < 0
         ? "scale(1.025)"
         : "scale(.965)";
@@ -828,7 +846,7 @@ function liveRender() {
           { opacity: 1, transform: "none" },
         ],
         {
-          duration: direction < 0 ? 225 : 270,
+          duration: sameTabSet ? 255 : direction < 0 ? 225 : 270,
           easing: "cubic-bezier(.2,0,0,1)",
           id: "register-route",
         },
@@ -864,16 +882,18 @@ function liveBack() {
   if (stack.length === 1) return false;
   stack.pop();
   liveRender();
+  window.scrollTo(0, scrollHistory.pop() || 0);
   return true;
 }
 function liveUpdate(data, updated) {
   document.querySelector("dialog")?.remove();
   if (profile?.identity !== data.identity) {
     stack = ["today"];
+    scrollHistory.length = 0;
     period = "";
     day = 3;
   }
-  if (profile?.month !== data.month) selected = "";
+  if (profile?.month !== data.month || profile?.identity !== data.identity) selected = "";
   profile = data;
   time = updated;
   days = Array.from({ length: 10 }, (_, i) => {
@@ -881,7 +901,7 @@ function liveUpdate(data, updated) {
     d.setDate(d.getDate() + i - 3);
     return d;
   });
-  while (stack.length > 1 && stack[stack.length - 1].includes("/")) stack.pop();
+  while (stack.length > 1 && stack[stack.length - 1].includes("/")) { stack.pop(); scrollHistory.pop(); }
   liveRender();
 }
 document.addEventListener("click", (event) => {
@@ -914,9 +934,9 @@ document.addEventListener("click", (event) => {
     liveBack();
     return;
   }
-  if (a.closest("nav")) stack = [target];
+  if (a.closest("nav")) { stack = [target]; scrollHistory.length = 0; }
   else if (a.closest(".tabs")) stack[stack.length - 1] = target;
-  else stack.push(target);
+  else { scrollHistory.push(window.scrollY); stack.push(target); }
   liveRender();
 });
 let remembered = false;
