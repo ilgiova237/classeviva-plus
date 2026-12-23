@@ -8,6 +8,15 @@ Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La
 
 Il codice sorgente originale di ClasseViva+ è distribuito con [licenza MIT](LICENSE). Sono esclusi marchi, loghi, font, icone, illustrazioni, schermate, dipendenze e altre risorse di terzi, che restano soggetti ai rispettivi diritti. La licenza non concede accesso ai servizi Spaggiari. Questa versione non incorpora codice di Skoolio.
 
+## 0.9.17 Beta · Registro interno
+
+- **0.9.14** Compiti e Materiali condividono la stessa schermata. Riviste le liste di eventi, lezioni e comunicazioni.
+- **0.9.15** Scorri a destra o sinistra tra le schede. Tornando indietro ritrovi la posizione nella lista.
+- **0.9.16** In Extra → Sincronizzazione, con copia offline attiva, scegli gli avvisi per voti, assenze, compiti e circolari. Ogni profilo ha le sue preferenze. Compare anche l’orario dell’ultima copia in background. Se entrambe le letture dei colloqui si interrompono per un problema temporaneo, la beta può mostrare la copia precedente con la sua data.
+- **0.9.17** Filtro per materia nei compiti, statistiche mensili delle assenze e medie per periodo nel dettaglio della materia quando la scuola consente le medie.
+
+Installa direttamente sopra la 0.9.13. Prove con dati simulati. Le modifiche riguardano il registro interno. L’accesso SPID/CIE resta nel portale ufficiale e non sincronizza i dati nella beta.
+
 ## 0.9.13 Beta · Portale SPID e CIE
 
 In Scegli accesso ufficiale → Portale web, il sito Spaggiari si apre in una scheda gestita dal browser Android, oppure nel browser normale se le Custom Tabs non sono disponibili. Puoi impostarlo come destinazione automatica e mantenere la scelta fatta nella beta precedente.

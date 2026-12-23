@@ -160,5 +160,12 @@ async function run(profile, grades, week, site = origin, more = [], retryStatus,
   const busy = await run(me, 503, {agenda: []}, origin, Array(12).fill(503));
   assert.equal(busy.calls.length, 18);
   assert.ok(busy.calls.slice(15).every(([, options]) => options.method === "GET"));
+  const talksDown = Array(12).fill(null);
+  talksDown[9] = talksDown[11] = 503;
+  const outage = await run(me, {grades:[]}, {agenda:[]}, origin, talksDown, 503);
+  assert.ok(outage.value.interrupted.includes("talks"));
+  talksDown[11] = 403;
+  const denied = await run(me, {grades:[]}, {agenda:[]}, origin, talksDown, 503);
+  assert.ok(!denied.value.interrupted.includes("talks"));
   console.log("Registro OK");
 })();

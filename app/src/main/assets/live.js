@@ -393,6 +393,41 @@ function accountCards() {
     "</div>"
   );
 }
+function attendanceMonths() {
+  const months = new Map();
+  for (const [date, type, status] of profile.absences || []) {
+    const key = /^\d{4}-(0[1-9]|1[0-2])-/.test(date) ? date.slice(0,7) : "";
+    if (!months.has(key)) months.set(key, [0,0,0,0,0]);
+    const counts = months.get(key);
+    const index = ["Assenza","Ritardo","Uscita"].findIndex(name => type.startsWith(name));
+    counts[index < 0 ? 3 : index]++;
+    if (status.includes("Da giustificare")) counts[4]++;
+  }
+  return [...months.keys()].sort().reverse().map(key => {
+    const title = key ? new Date(key + "-01T12:00:00").toLocaleDateString("it-IT",
+      {month:"long",year:"numeric"}) : "Senza data";
+    const counts = months.get(key);
+    return '<article class="card month-stats"><h3>' + esc(title) + '</h3>' +
+      ["Assenze","Ritardi","Uscite","Altri eventi","Da giustificare"].map((label,i) =>
+        i >= 3 && !counts[i] ? "" : '<div class="between"><span>' + label +
+        '</span><b>' + counts[i] + '</b></div>').join("") + '</article>';
+  }).join("");
+}
+function subjectPeriods(rows) {
+  const groups = new Map();
+  for (const row of rows) {
+    const key = row[6] || "Periodo non indicato";
+    if (!groups.has(key)) groups.set(key,[]);
+    groups.get(key).push(row);
+  }
+  return '<div class="period-cards">' + [...groups].map(([label,list]) => {
+    const mean = profile.averages ? meanOf(list) : null;
+    return '<article class="card"><b>' + esc(label) + '</b><small>' +
+      list.length + (list.length === 1 ? ' voto' : ' voti') + '</small>' +
+      (mean === null ? "" : '<strong>Media ' + mean.toFixed(2).replace(".",",") +
+        '</strong>') + '</article>';
+  }).join("") + '</div>';
+}
 function attendanceCard() {
   if (!profile.absences) return "";
   const groups = [
@@ -606,6 +641,9 @@ function liveRender() {
             : "Salva copia offline cifrata") +
           "</a>"
         : "") +
+      (profile.copy && remembered
+        ? '<a class="card between" href="cvplus://categories"><b>Categorie di avvisi</b>' +
+          '<span>' + esc(profile.alertCount ?? 4) + ' / 4</span></a>' : "") +
       (profile.copy
         ? '<article class="card"><h3>In background</h3><p>Controllo ogni 30 minuti circa con rete e sessione attive. Scegli quali avvisi ricevere.</p><a class="action" href="cvplus://background">' +
           (profile.background
@@ -622,10 +660,7 @@ function liveRender() {
         '<a class="card" href="cvplus://alerts">' +
         (profile.notify === false ? "Attiva avvisi" : "Silenzia avvisi") +
         "</a>";
-    if (profile.copy && remembered) {
-      body += '<a class="card between" href="cvplus://categories"><b>Categorie di avvisi</b>' +
-        '<span>' + esc(profile.alertCount ?? 4) + ' / 4</span></a>';
-      if (profile.background)
+    if (profile.copy && remembered && profile.background) {
         body += '<p class="small">Ultima copia in background · ' +
           (esc(profile.lastBackground) || "In attesa del primo aggiornamento") + '</p>';
     }
@@ -662,7 +697,7 @@ function liveRender() {
     title = "Assenze";
     more = '<div class="tabs absence-tabs"><a href="#absences">Eventi</a>' +
       '<a class="active" href="#attendance">Statistiche</a></div>';
-    body = attendanceCard() || emptyState("Sezione non disponibile.");
+    body = profile.absences ? attendanceCard() + attendanceMonths() : emptyState("Sezione non disponibile.");
   } else if (page === "grades" || page === "subjects" || page === "stats") {
     more =
       '<div class="tabs"><a href="#grades" class="' +
@@ -683,6 +718,7 @@ function liveRender() {
       "<h2>" +
       esc(subjects[num]) +
       "</h2>" +
+      subjectPeriods(all.filter(r => r[1] === subjects[num])) +
       items("grades", (r) => r[1] === subjects[num]);
   } else
     body =
@@ -794,6 +830,10 @@ function liveRender() {
   if (page === "board" && body.includes('class="row"'))
     body = '<label class="board-switch card between">Nascondi comunicazioni non attive' +
       '<input type="checkbox" role="switch" id="active-only"></label>' + body;
+  if (page === "homework" && body.includes('class="row"'))
+    body = '<button type="button" class="pick-subject" aria-haspopup="dialog">' +
+      schoolIcon("book-open") + '<span>Tutte le materie</span>' +
+      schoolIcon("chevron-down") + '</button>' + body;
   const stale = Object.entries(profile.stale || {});
   if (stale.length) {
     const names = {
@@ -912,6 +952,8 @@ function liveUpdate(data, updated) {
   liveRender();
 }
 document.addEventListener("click", (event) => {
+  const picker = event.target.closest(".pick-subject");
+  if (picker) return pickSubject(picker);
   const date = event.target.closest("[data-date]");
   if (date) {
     selected = date.dataset.date === selected ? "" : date.dataset.date;
@@ -1002,7 +1044,30 @@ function detailsSheet(key, id) {
   document.body.append(sheet);
   openPanel(sheet);
 }
+function pickSubject(button) {
+  const names = [...new Set(profile.homework.map(row => row[1]))].sort((a,b) => a.localeCompare(b,"it"));
+  const sheet = document.createElement("dialog");
+  sheet.className = "filters-sheet subject-picker";
+  sheet.setAttribute("aria-label","Filtra per materia");
+  sheet.innerHTML = '<h3>Materia</h3>' + ["Tutte le materie",...names].map((name,i) =>
+    '<label class="between">' + esc(name) + '<input type="radio" name="subject" value="' +
+    i + '"' + ((button.dataset.subject || "") === (i ? name : "") ? " checked" : "") +
+    '></label>').join("") + '<div class="between"><button>Annulla</button>' +
+    '<button class="action">Conferma</button></div>';
+  sheet.querySelector("button").onclick = () => sheet.dismiss();
+  sheet.querySelector(".action").onclick = () => {
+    const value = Number(sheet.querySelector("input:checked").value);
+    button.dataset.subject = names[value-1] || "";
+    button.querySelector("span").textContent = button.dataset.subject || "Tutte le materie";
+    filterRows();
+    sheet.dismiss();
+  };
+  sheet.onclose = () => sheet.remove();
+  document.body.append(sheet);
+  openPanel(sheet);
+}
 function filterRows() {
+  const subject = document.querySelector(".pick-subject")?.dataset.subject;
   const dropdown = document.querySelector(".section-filter");
   const idx = dropdown?.selectedIndex || 0;
   const query = document
@@ -1027,6 +1092,7 @@ function filterRows() {
       if (key === "grades" || key === "lessons")
         match = r[1] === dropdown.selectedOptions[0].textContent;
     }
+    if (key === "homework" && subject && r[1] !== subject) match = false;
     if (key === "board" && document.querySelector("#active-only")?.checked && r[7] === false)
       match = false;
     row.hidden =
