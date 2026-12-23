@@ -795,3 +795,26 @@ body[data-screen="account"] .accounts strong { padding: 12px; }
   header .header-refresh,header .leave,.toggle-search { width: 32px; }
   .dashboard-top .dashboard-mean strong { border-width: 9px; }
 }
+
+body:is([data-screen="homework"],[data-screen="materials"],[data-screen="payments"],[data-screen="talks"]):not(.search-open) .finder { display: none; }
+body[data-screen="homework"] main :is(.pick-subject,.pick-month,.section-filter) {
+  display: inline-flex; width: auto; max-width: 100%; vertical-align: middle;
+  border-radius: 22px; min-height: 40px; margin: 0 5px 12px 0;
+  align-items: center; gap: 5px; background: var(--surface); padding: 8px 11px;
+  color: inherit; font: 500 13px BentonSansPro,sans-serif;
+}
+.pick-month svg,.pick-subject svg { width: 18px; height: 18px; }
+.month-sheet { max-height: 76vh; overflow-y: auto; }
+.month-sheet h3 { text-align: center; }
+.month-sheet button {
+  display: flex; width: 100%; align-items: center; gap: 12px; color: inherit;
+  background: #8881; border-radius: 12px; margin-bottom: 6px; padding: 16px;
+  font: 700 16px Gilroy,sans-serif;
+}
+.month-sheet span::first-letter { text-transform: uppercase; }
+.month-sheet button[aria-pressed=true] { outline: 2px solid var(--accent,var(--red)); }
+.service-empty { min-height: 42vh; display: grid; place-content: center; justify-items: center; gap: 12px; font-size: 13px; }
+.service-empty svg { width: 120px; height: 100px; opacity: .35; }
+body[data-screen="payments"] main .row .tile-icon { display: none; }
+body[data-screen="payments"] main .row b { font-size: 16px; }
+body[data-screen="payments"] main .row p { font: 700 17px Gilroy,sans-serif; }
