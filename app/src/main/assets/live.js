@@ -156,7 +156,7 @@ function calendar() {
       ? '<button class="jump-today" data-date="' + today + '">Torna a oggi</button>'
       : '<a class="jump-today" href="cvplus://month/' + today.replaceAll("-","").slice(0,6) + '">Mese corrente</a>') +
     '<div class="agenda-rail">' +
-    (timeline || emptyState("Nessuna attività nel periodo.")) +
+    (timeline || emptyReading(keys, "Nessuna attività nel periodo.")) +
     keys.filter(k => !profile[k]).map(k => '<p class="small">' +
       (labels[k] || "Agenda") + ' · Sezione non disponibile.</p>').join("") +
     "</div>"
@@ -333,9 +333,22 @@ function emptyState(message, offline = false) {
     "</b></div>"
   );
 }
+const daySections = ["homework", "lessons", "agenda", "absences", "notes"];
+function incompleteRead(key) {
+  return profile.interrupted?.includes(key) || profile.partial?.includes(key) || profile.stale?.[key];
+}
+function emptyReading(keys, message) {
+  if (keys.some(incompleteRead))
+    return emptyState("Lettura incompleta. Alcune attività potrebbero mancare.", profile.offline);
+  if (keys.some(key => !Array.isArray(profile[key])))
+    return emptyState("Nessuna attività nelle sezioni disponibili.", profile.offline);
+  return emptyState(message);
+}
 function items(key, filter = () => true, mini = false, indices = null) {
   const rows = profile[key];
   const standalone = stack[stack.length - 1] === key && key !== "agenda";
+  if (standalone && !rows?.length && incompleteRead(key))
+    return emptyState("Lettura incompleta per questa sezione.", profile.offline);
   if (standalone && !rows)
     return emptyState("Sezione non disponibile.", profile.offline);
   if (standalone && !rows.length)
@@ -610,7 +623,7 @@ function liveRender() {
       "</div>";
     const same = (r) => r[0].slice(0, 10) === localDate(date);
     body =
-      ["homework", "lessons", "agenda", "absences", "notes"]
+      daySections
         .map((key) => {
           if (!profile[key]?.some(same)) return "";
           return (
@@ -624,7 +637,7 @@ function liveRender() {
           );
         })
         .join("") ||
-      emptyState("Nessuna attività disponibile per il giorno selezionato.");
+      emptyReading(daySections, "Nessuna attività disponibile per il giorno selezionato.");
     body += latest;
   } else if (page === "didactics") {
     body = functionTiles(true);
@@ -916,6 +929,18 @@ function liveRender() {
       schoolIcon("book-open") + '<span>Tutte le materie</span></button>' +
       '<button class="pick-month" aria-haspopup="dialog">' + schoolIcon("calendar") +
       '<span>Tutti i mesi</span></button>' + body;
+  const names = { ...services, ...labels, grades: "Valutazioni", agenda: "Agenda" };
+  const relevant = page === "today" ? daySections :
+    page === "agenda" ? ["agenda","homework","lessons"] :
+    page === "register" ? ["grades","absences","agenda","lessons","homework","board"] : [page];
+  const failed = relevant.filter(key => names[key] && profile.interrupted?.includes(key) &&
+    !profile.stale?.[key] && !profile.partial?.includes(key));
+  const retryLink = profile.offline || page === "sync" ? "" :
+    '<a class="action" href="cvplus://refresh">Riprova ora</a>';
+  if (failed.length) {
+    body = '<aside class="card stale interrupted"><b>Lettura interrotta · ' +
+      failed.map(key => names[key]).join(", ") + '</b>' + retryLink + '</aside>' + body;
+  }
   const partialNames = {agenda:"Agenda", lessons:"Lezioni", homework:"Compiti", talks:"Colloqui"};
   const partialSections = Object.keys(partialNames).filter(key =>
     profile.partial?.includes(key) && !profile.stale?.[key] &&
@@ -923,16 +948,10 @@ function liveRender() {
   if (partialSections.length) {
     body = '<aside class="card stale"><b>Dati parziali · ' +
       partialSections.map(key => partialNames[key]).join(", ") +
-      '</b><p>Alcune voci potrebbero mancare. Riprova ad aggiornare il registro.</p></aside>' + body;
+      '</b><p>Alcune voci potrebbero mancare.</p>' + (failed.length ? "" : retryLink) + '</aside>' + body;
   }
   const stale = Object.entries(profile.stale || {});
   if (stale.length) {
-    const names = {
-      ...services,
-      ...labels,
-      grades: "Valutazioni",
-      agenda: "Agenda",
-    };
     body =
       '<details class="card stale"><summary>Dati non aggiornati · ' +
       stale.length +

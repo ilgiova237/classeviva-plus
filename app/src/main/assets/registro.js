@@ -88,7 +88,7 @@
       } catch (e) {
         if (e === "login") throw e;
         if (e === "denied") keys.forEach(key => denied.add(key));
-        if (e === "network" || e?.name === "TypeError" || e?.name === "AbortError")
+        if (e === "network" || e?.name === "TypeError" || e?.name === "AbortError" || e?.name === "SyntaxError")
           interrupted.push(...keys);
         return null;
       }

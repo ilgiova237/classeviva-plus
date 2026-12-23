@@ -24,7 +24,7 @@ async function run(profile, grades, week, site = origin, more = [], retryStatus,
         status: typeof obj === "number" ? obj : 200,
         ok: obj !== null && typeof obj !== "number",
         headers: new Map([["content-type", "application/json"], ...(retryAfter ? [["retry-after", "30"]] : [])]),
-        json: async () => obj,
+        json: async () => obj === "truncated" ? JSON.parse("{") : obj,
       };
     },
   });
@@ -191,6 +191,9 @@ async function run(profile, grades, week, site = origin, more = [], retryStatus,
   assert.notEqual(other.value.identity, value.identity);
   assert.ok(other.calls.some(([url]) => url.includes("/students/43/")));
   assert.ok(!other.calls.some(([url]) => url.includes("/students/42/")));
+  const truncated = await run(me, "truncated", {agenda:[]});
+  assert.ok(truncated.value.interrupted.includes("grades"));
+  assert.equal(truncated.value.agenda.length,0);
   const delayed = await run(me, "timeout", {agenda:[{notes:"Disponibile"}]});
   assert.equal(delayed.value.agenda[0][3], "Disponibile");
   assert.ok(delayed.value.interrupted.includes("grades"));

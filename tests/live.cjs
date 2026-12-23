@@ -197,6 +197,17 @@ const { pathToFileURL } = require("node:url"),
       await click("dialog button");
       await click('nav a[href="#today"]');
       await snap("oggi");
+      const quiet = {...data, homework:[], lessons:[], agenda:[], absences:[], notes:[]};
+      await send({...quiet,agenda:null,interrupted:["agenda"]});
+      assert.match(await p.innerText(".interrupted"), /Agenda/);
+      assert.match(await p.innerText("main"), /Lettura incompleta/);
+      assert.equal(await p.locator('.interrupted a[href="cvplus://refresh"]').count(),1);
+      await send({...quiet,partial:["homework"]});
+      assert.match(await p.innerText("main"), /Lettura incompleta/);
+      await send(quiet);
+      assert.match(await p.innerText("main"), /Nessuna attività disponibile/);
+      assert.equal(await p.locator("aside.stale").count(),0);
+      await send(data);
       await click('header a[href="#account"]');
       await snap("account");
       await click('main a[href="#preferences"]');

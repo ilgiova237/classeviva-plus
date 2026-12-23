@@ -8,6 +8,12 @@ Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La
 
 Il codice sorgente originale di ClasseViva+ è distribuito con [licenza MIT](LICENSE). Sono esclusi marchi, loghi, font, icone, illustrazioni, schermate, dipendenze e altre risorse di terzi, che restano soggetti ai rispettivi diritti. La licenza non concede accesso ai servizi Spaggiari. Questa versione non incorpora codice di Skoolio.
 
+## 0.9.25 Beta · Letture incomplete
+
+- Oggi e Agenda distinguono un periodo vuoto da una lettura incompleta. Se manca una sezione, le attività disponibili restano visibili.
+- In caso di interruzione puoi riprovare dalla schermata interessata. Una risposta JSON troncata viene segnalata come lettura interrotta.
+- L’accesso SPID/CIE resta nel portale esterno. Questa beta non importa i dati da quella sessione.
+
 ## 0.9.24 Beta · Lettura del registro interno
 
 - Una sezione lenta ha un limite di tempo indipendente. Se le altre letture riescono, puoi consultare i risultati disponibili.
