@@ -711,7 +711,11 @@ function liveRender() {
       '<a class="action" href="cvplus://refresh">Aggiorna ora</a></article>';
   } else if (services[page]) {
     body =
-      items(page) +
+      (page === "talks" && profile.talks?.length === 0
+        ? '<div class="service-empty">' + schoolIcon("users") + 'Nessun colloquio disponibile.</div>'
+        : page === "payments" && profile.payments?.length === 0
+          ? '<div class="service-empty">' + schoolIcon("wallet") + 'Nessun pagamento disponibile.</div>'
+          : items(page)) +
       (page === "talks" ? link("teachers", "Docenti e disponibilità") : "") +
       portalLink();
   } else if (page === "agenda") body = calendar();
@@ -773,7 +777,8 @@ function liveRender() {
       .map(([key,label]) => '<a href="#' + key + '" class="' +
         (page === key ? "active" : "") + '">' + label + '</a>').join("") + '</div>';
   }
-  const collapsible = ["grades","agenda","board","absences"].includes(page) && body.includes('class="row"');
+  const collapsible = ["grades","agenda","board","absences","homework","materials","talks","payments"].includes(page) && body.includes('class="row"');
+  if (page === "payments") title = "PagoOnline";
   const back =
     stack.length > 1
       ? '<a aria-label="Indietro" href="#back">' +
@@ -869,7 +874,16 @@ function liveRender() {
     body = '<button type="button" class="pick-subject" aria-haspopup="dialog">' +
       schoolIcon("book-open") + '<span>Tutte le materie</span>' +
       schoolIcon("chevron-down") + '</button>' + body;
-  if (collapsible) document.body.classList.remove("search-open");
+  document.body.classList.remove("search-open");
+  if (page === "homework" && body.includes('class="row"')) {
+    const months = [...new Set(profile.homework.map(r => r[0].slice(0,7))
+      .filter(m => /^\d{4}-(0[1-9]|1[0-2])$/.test(m)))].sort();
+    const monthPicker = '<button class="pick-month" aria-haspopup="dialog">' +
+      schoolIcon("calendar") + '<span>Tutti i mesi</span></button>';
+    body = body.replace('</button><select class="section-filter"', () =>
+      '</button>' + monthPicker + '<select class="section-filter"');
+    workMonths = months;
+  }
   const stale = Object.entries(profile.stale || {});
   if (stale.length) {
     const names = {
@@ -999,11 +1013,13 @@ document.addEventListener("click", (event) => {
     else {
       input.value = "";
       const filter = document.querySelector(".section-filter");
-      if (filter && document.body.dataset.screen !== "agenda") filter.selectedIndex = 0;
+      if (filter && !["agenda","homework"].includes(document.body.dataset.screen)) filter.selectedIndex = 0;
       filterRows();
     }
     return;
   }
+  const monthPicker = event.target.closest(".pick-month");
+  if (monthPicker) return pickMonth(monthPicker);
   const picker = event.target.closest(".pick-subject");
   if (picker) return pickSubject(picker);
   const date = event.target.closest("[data-date]");
@@ -1097,6 +1113,30 @@ function detailsSheet(key, id) {
   document.body.append(sheet);
   openPanel(sheet);
 }
+let workMonths = [];
+function pickMonth(button) {
+  const panel = document.createElement("dialog");
+  panel.className = "filters-sheet month-sheet";
+  panel.setAttribute("aria-label","Mese");
+  panel.innerHTML = '<h3>Mese</h3>' + ["", ...workMonths].map(month => {
+    const label = month ? italianDate(new Date(month+"-01T12:00:00"), "yearMonth",
+      {month:"long",year:"numeric"}) : "Tutti i mesi";
+    return '<button data-month="' + month + '" aria-pressed="' +
+      ((button.dataset.month || "") === month) + '">' + schoolIcon("calendar") +
+      '<span>' + esc(label) + '</span></button>';
+  }).join("");
+  panel.addEventListener("click", e => {
+    const choice = e.target.closest("[data-month]");
+    if (!choice) return;
+    button.dataset.month = choice.dataset.month;
+    button.querySelector("span").textContent = choice.querySelector("span").textContent;
+    filterRows();
+    panel.dismiss();
+  });
+  panel.onclose = () => panel.remove();
+  document.body.append(panel);
+  openPanel(panel);
+}
 function pickSubject(button) {
   const names = [...new Set(profile.homework.map(row => row[1]))].sort((a,b) => a.localeCompare(b,"it"));
   const sheet = document.createElement("dialog");
@@ -1120,6 +1160,7 @@ function pickSubject(button) {
   openPanel(sheet);
 }
 function filterRows() {
+  const month = document.querySelector(".pick-month")?.dataset.month;
   const subject = document.querySelector(".pick-subject")?.dataset.subject;
   const dropdown = document.querySelector(".section-filter");
   const idx = dropdown?.selectedIndex || 0;
@@ -1147,6 +1188,7 @@ function filterRows() {
       if (key === "grades" || key === "lessons")
         match = r[1] === dropdown.selectedOptions[0].textContent;
     }
+    if (key === "homework" && month && !r[0].startsWith(month)) match = false;
     if (key === "homework" && subject && r[1] !== subject) match = false;
     if (key === "board" && document.querySelector("#active-only")?.checked && r[7] === false)
       match = false;
