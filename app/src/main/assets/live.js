@@ -509,6 +509,43 @@ function applyAppearance() {
   document.documentElement.dataset.appearance =
     themeChoice === "default" ? initialTheme : themeChoice;
 }
+let groupByTeacher = false;
+function materialFolders() {
+  if (!profile.materials?.length) return items("materials");
+  const groups = new Map();
+  profile.materials.forEach((row,i) => {
+    const teacher = row[5] || row[2] || "Docente non indicato";
+    const folder = row[6] || "Materiali";
+    const key = JSON.stringify(groupByTeacher ? [teacher] : [teacher,folder]);
+    if (!groups.has(key)) groups.set(key,{teacher,folder,indices:[]});
+    groups.get(key).indices.push(i);
+  });
+  return '<button class="group-folders" aria-pressed="' + groupByTeacher + '">' +
+    schoolIcon("user-round") + (groupByTeacher ? 'Mostra cartelle' : 'Raggruppa per docente') +
+    '</button>' + [...groups.values()].map(({teacher,folder,indices}) =>
+      '<details class="material-folder card"><summary>' + schoolIcon("folder") +
+      '<div><b>' + esc(groupByTeacher ? teacher : folder) + '</b><small>' +
+      (groupByTeacher ? '' : esc(teacher) + ' · ') + indices.length +
+      (indices.length === 1 ? ' elemento' : ' elementi') + '</small></div>' +
+      schoolIcon("chevron-down") + '</summary>' + items("materials",undefined,false,indices) +
+      '</details>').join("");
+}
+function lessonSummary(index) {
+  const name = profile.lessons[index][1];
+  const panel = document.createElement("dialog");
+  panel.className = "filters-sheet lesson-summary";
+  panel.setAttribute("aria-label","Riepilogo lezioni");
+  const dates = profile.lessons.filter(row => row[1] === name)
+    .sort((a,b) => b[0].localeCompare(a[0]));
+  panel.innerHTML = '<div class="between"><h3>Riepilogo</h3><button>Chiudi</button></div>' +
+    dates.map(row => '<article class="card"><b>' + esc(name) + '</b><small>' +
+      esc(dateLabel(row[0])) + ' · ' + esc(row[2]) + '</small><p>' +
+      esc(row[3] || "Nessuna annotazione") + '</p></article>').join("");
+  panel.querySelector("button").onclick = () => panel.dismiss();
+  panel.onclose = () => panel.remove();
+  document.body.append(panel);
+  openPanel(panel);
+}
 function liveRender() {
   const [route, num] = stack[stack.length - 1].split("/");
   let term = /^term-\d+$/.test(route) ? Number(route.slice(5)) : -1;
@@ -711,7 +748,7 @@ function liveRender() {
       '<a class="action" href="cvplus://refresh">Aggiorna ora</a></article>';
   } else if (services[page]) {
     body =
-      (page === "talks" && profile.talks?.length === 0
+      (page === "materials" ? materialFolders() : page === "talks" && profile.talks?.length === 0
         ? '<div class="service-empty">' + schoolIcon("users") + 'Nessun colloquio disponibile.</div>'
         : page === "payments" && profile.payments?.length === 0
           ? '<div class="service-empty">' + schoolIcon("wallet") + 'Nessun pagamento disponibile.</div>'
@@ -870,20 +907,12 @@ function liveRender() {
   if (page === "board" && body.includes('class="row"'))
     body = '<label class="board-switch card between">Nascondi comunicazioni non attive' +
       '<input type="checkbox" role="switch" id="active-only"></label>' + body;
+  document.body.classList.remove("search-open");
   if (page === "homework" && body.includes('class="row"'))
     body = '<button type="button" class="pick-subject" aria-haspopup="dialog">' +
-      schoolIcon("book-open") + '<span>Tutte le materie</span>' +
-      schoolIcon("chevron-down") + '</button>' + body;
-  document.body.classList.remove("search-open");
-  if (page === "homework" && body.includes('class="row"')) {
-    const months = [...new Set(profile.homework.map(r => r[0].slice(0,7))
-      .filter(m => /^\d{4}-(0[1-9]|1[0-2])$/.test(m)))].sort();
-    const monthPicker = '<button class="pick-month" aria-haspopup="dialog">' +
-      schoolIcon("calendar") + '<span>Tutti i mesi</span></button>';
-    body = body.replace('</button><select class="section-filter"', () =>
-      '</button>' + monthPicker + '<select class="section-filter"');
-    workMonths = months;
-  }
+      schoolIcon("book-open") + '<span>Tutte le materie</span></button>' +
+      '<button class="pick-month" aria-haspopup="dialog">' + schoolIcon("calendar") +
+      '<span>Tutti i mesi</span></button>' + body;
   const stale = Object.entries(profile.stale || {});
   if (stale.length) {
     const names = {
@@ -988,6 +1017,7 @@ function liveUpdate(data, updated) {
   document.querySelector("dialog")?.remove();
   if (profile?.identity !== data.identity) {
     stack = ["today"];
+    groupByTeacher = false;
     scrollHistory.length = 0;
     period = "";
     day = 3;
@@ -1018,6 +1048,7 @@ document.addEventListener("click", (event) => {
     }
     return;
   }
+  if (event.target.closest(".group-folders")) { groupByTeacher = !groupByTeacher; liveRender(); return; }
   const monthPicker = event.target.closest(".pick-month");
   if (monthPicker) return pickMonth(monthPicker);
   const picker = event.target.closest(".pick-subject");
@@ -1106,15 +1137,33 @@ function detailsSheet(key, id) {
       sheet.append(save);
     });
   }
-  if (["absences", "messages", "board"].includes(key))
+  if (key === "lessons") {
+    const recap = document.createElement("button");
+    recap.className = "action recap";
+    recap.textContent = "Riepilogo della materia";
+    recap.onclick = () => {
+      sheet.close();
+      sheet.remove();
+      lessonSummary(id);
+    };
+    sheet.append(recap);
+  }
+  if (key === "payments" && (record[4] || record[5])) {
+    sheet.querySelector("p").innerHTML =
+      (record[4] ? "Importo · " + esc(record[4]) : "") +
+      (record[5] ? "<br>Versato · " + esc(record[5]) : "") +
+      (record[6] ? "<br>Scaduto" : "");
+  }
+  if (["absences", "messages", "board","payments","talks"].includes(key))
     sheet.insertAdjacentHTML("beforeend", portalLink());
   sheet.querySelector("button").onclick = () => sheet.dismiss();
   sheet.onclose = () => sheet.remove();
   document.body.append(sheet);
   openPanel(sheet);
 }
-let workMonths = [];
 function pickMonth(button) {
+  const workMonths = [...new Set(profile.homework.map(r => r[0].slice(0,7))
+    .filter(m => /^\d{4}-(0[1-9]|1[0-2])$/.test(m)))].sort();
   const panel = document.createElement("dialog");
   panel.className = "filters-sheet month-sheet";
   panel.setAttribute("aria-label","Mese");
@@ -1197,6 +1246,10 @@ function filterRows() {
   }
   for (const section of document.querySelectorAll(".agenda-rail section"))
     section.hidden = !section.querySelector(".row:not([hidden])");
+  for (const folder of document.querySelectorAll(".material-folder")) {
+    folder.hidden = !folder.querySelector(".row:not([hidden])");
+    if (query && !folder.hidden) folder.open = true;
+  }
   document.querySelector(".no-match").hidden = rows.some((r) => !r.hidden);
 }
 document.addEventListener("input", (e) => {

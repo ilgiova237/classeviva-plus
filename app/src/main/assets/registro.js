@@ -168,13 +168,14 @@
                     join(t.teacherName, f.folderName),
                     clean(x.description),
                     file("didactics/item/" + x.contentId, x.contentName),
+                    clean(t.teacherName), clean(f.folderName),
                   ])
                 : [
                     [
                       "",
                       clean(f.folderName) || "Cartella",
                       clean(t.teacherName),
-                      "Consulta sul portale.",
+                      "Consulta sul portale.", [], clean(t.teacherName), clean(f.folderName),
                     ],
                   ];
             }),
@@ -240,6 +241,7 @@
                 euro(y.amountPaid) && "Versato " + euro(y.amountPaid),
                 y.payExpired ? "Scaduto" : "",
               ),
+              euro(y.amountDue), euro(y.amountPaid), y.payExpired === true,
             ]),
           )
         : null,

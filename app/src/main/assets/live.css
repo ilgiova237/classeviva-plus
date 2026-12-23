@@ -818,3 +818,23 @@ body[data-screen="homework"] main :is(.pick-subject,.pick-month,.section-filter)
 body[data-screen="payments"] main .row .tile-icon { display: none; }
 body[data-screen="payments"] main .row b { font-size: 16px; }
 body[data-screen="payments"] main .row p { font: 700 17px Gilroy,sans-serif; }
+
+.group-folders { display: flex; align-items: center; gap: 7px; color: inherit;
+  background: var(--surface); padding: 11px 15px; border-radius: 22px; margin-bottom: 12px; }
+.group-folders svg { width: 18px; height: 18px; }
+.material-folder summary { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.material-folder summary::-webkit-details-marker { display:none; }
+.material-folder summary div { flex: 1; min-width: 0; }
+.material-folder summary > svg:first-child { color: #eaa629; width: 24px; height: 24px; }
+.material-folder summary > svg:last-child { width: 16px; }
+.material-folder[open] summary > svg:last-child { transform: rotate(180deg); }
+.material-folder .row { border-top: 1px solid #8883; margin-top: 8px; }
+.lesson-summary { max-height: 80vh; overflow-y: auto; }
+.lesson-summary .card { background: #8881; }
+.lesson-summary small,.material-folder small { display:block; margin-top: 4px; }
+.lesson-summary p { padding-top: 10px; border-top: 1px solid #8884; }
+.lesson-summary button { color: inherit; padding: 12px; }
+@media (prefers-reduced-motion:no-preference) {
+  .material-folder[open] .row { animation: panelUp .18s ease-out; }
+  .material-folder summary > svg:last-child { transition: transform .18s ease-out; }
+}
