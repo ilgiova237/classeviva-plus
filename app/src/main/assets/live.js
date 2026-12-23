@@ -43,13 +43,18 @@ const labels = {
   stats: "Statistiche",
 };
 function subjectGrid(subjects, all) {
+  const groups = new Map();
+  for (const row of all) {
+    if (!groups.has(row[1])) groups.set(row[1],[]);
+    groups.get(row[1]).push(row);
+  }
   const mean = profile.averages ? meanOf(all) : null;
   const summary = mean === null ? "" :
     '<article class="card period-average"><h3>Media voti generale</h3>' +
     "Tutti i periodi" + '<meter min="0" max="10" value="' +
     mean + '"></meter><b>' + mean.toFixed(2).replace(".", ",") + '</b></article>';
   return summary + '<div class="grid subject-grid">' + subjects.map((name,i) => {
-    const records = all.filter(r => r[1] === name);
+    const records = groups.get(name);
     const value = profile.averages ? meanOf(records) : null;
     return '<a class="card" href="#subject/' + i + '"><div class="between"><b>' +
       esc(name) + '</b>' + arrow + '</div><small>' +
@@ -58,6 +63,13 @@ function subjectGrid(subjects, all) {
       (value < 6 ? 'low' : '') + '">' + value.toFixed(2).replace(".", ",") +
       '</strong>') + '</a>';
   }).join("") + '</div>';
+}
+// Reuse locale data, never cache school records between profiles.
+const dateFormats = new Map();
+function italianDate(date, format, options) {
+  if (!Number.isFinite(date.getTime())) return "Senza data";
+  if (!dateFormats.has(format)) dateFormats.set(format,new Intl.DateTimeFormat("it-IT",options));
+  return dateFormats.get(format).format(date);
 }
 function calendar() {
   const m =
@@ -78,11 +90,22 @@ function calendar() {
       "</a>"
     );
   };
-  const marked = new Set(
-    ["agenda", "lessons", "homework"].flatMap((key) =>
-      (profile[key] || []).map((r) => r[0].slice(0, 10)),
-    ),
-  );
+  const monthLabel = italianDate(start,"yearMonth",{month:"long",year:"numeric"});
+  const today = localDate(new Date());
+  const keys = ["agenda","homework","lessons"];
+  const buckets = new Map();
+  const prefix = m.slice(0,4) + "-" + m.slice(4);
+  // Retain original indices for links into the unfiltered data.
+  for (const key of keys) {
+    (profile[key] || []).forEach((row,index) => {
+      const date = row[0].slice(0,10);
+      if (date && !date.startsWith(prefix)) return;
+      if (!buckets.has(date)) buckets.set(date,{});
+      const group = buckets.get(date);
+      if (!group[key]) group[key] = [];
+      group[key].push(index);
+    });
+  }
   let grid =
     "LMMGVSD"
       .split("")
@@ -96,35 +119,29 @@ function calendar() {
       '" aria-pressed="' +
       (date === selected) +
       '" class="' +
-      (marked.has(date) ? "marked " : "") +
-      (date === localDate(new Date()) ? "current" : "") +
+      (buckets.has(date) ? "marked " : "") +
+      (date === today ? "current" : "") +
       '">' +
       i +
       "</button>";
   }
-  const filter = (r) =>
-    selected
-      ? r[0].slice(0, 10) === selected
-      : !r[0] || r[0].startsWith(m.slice(0, 4) + "-" + m.slice(4));
-  const keys = ["agenda", "homework", "lessons"];
-  const dates = [...new Set(keys.flatMap(k => (profile[k] || [])
-    .filter(filter).map(r => r[0].slice(0,10))))].sort();
+  const dates = selected ? (buckets.has(selected) ? [selected] : []) : [...buckets.keys()].sort();
   const timeline = dates.map(date => {
     const label = /^\d{4}-\d{2}-\d{2}$/.test(date)
-      ? new Date(date + "T12:00:00").toLocaleDateString("it-IT", {
+      ? italianDate(new Date(date + "T12:00:00"),"longDay", {
           weekday:"long", day:"numeric", month:"long" }) : "Senza data";
     return '<section><h3>' + esc(label) + '</h3>' + keys.map(k => {
-      const match = r => r[0].slice(0,10) === date;
-      return profile[k]?.some(match) ? items(k, match) : "";
+      const indices = buckets.get(date)[k];
+      return indices ? items(k, undefined, false, indices) : "";
     }).join("") + '</section>';
   }).join("");
   return (
     '<details class="card month-picker"' + (selected ? " open" : "") +
-    '><summary>Calendario · ' + start.toLocaleDateString("it-IT", {month:"long", year:"numeric"}) +
+    '><summary>Calendario · ' + monthLabel +
     '</summary><div class="between month">' +
     adjacent(-1, "‹") +
     "<b>" +
-    start.toLocaleDateString("it-IT", { month: "long", year: "numeric" }) +
+    monthLabel +
     "</b>" +
     adjacent(1, "›") +
     '</div><div class="month-grid">' +
@@ -312,7 +329,7 @@ function emptyState(message, offline = false) {
     "</b></div>"
   );
 }
-function items(key, filter = () => true, mini = false) {
+function items(key, filter = () => true, mini = false, indices = null) {
   const rows = profile[key];
   const standalone = stack[stack.length - 1] === key && key !== "agenda";
   if (standalone && !rows)
@@ -321,8 +338,10 @@ function items(key, filter = () => true, mini = false) {
     return emptyState("Nessun elemento nel periodo.");
   if (!rows) return '<p class="small">Sezione non disponibile.</p>';
   return (
-    rows
-      .map((row, i) => {
+    (indices || rows)
+      .map((entry, pos) => {
+        const i = indices ? entry : pos;
+        const row = rows[i];
         if (!filter(row, i)) return "";
         const grade = key === "grades";
         const href = "#" + key + "/" + i;
@@ -489,12 +508,12 @@ function liveRender() {
   const [page, num] = stack[stack.length - 1].split("/");
   document.body.dataset.screen = page;
   const all = profile.grades || [];
-  const subjects = [...new Set(all.map((g) => g[1]))];
-  const latest =
+  const subjects = ["subjects","subject","grades"].includes(page) ? [...new Set(all.map(g => g[1]))] : [];
+  const latest = page !== "today" && page !== "register" ? "" :
     '<article class="card latest"><a href="#grades"><h3 class="between">Valutazioni ' +
     arrow +
     '</h3></a><div class="grid">' +
-    items("grades", (_, i) => i < 4, true) +
+    items("grades", undefined, true, [0,1,2,3].slice(0,all.length)) +
     "</div></article>";
   let title =
       (page === "agenda" ? "Agenda" : pages.find((p) => p[0] === page)?.[1]) ||
@@ -524,7 +543,7 @@ function liveRender() {
     const firstDay = Math.max(0, Math.min(3, day - 3));
     more =
       '<div class="strip-month">' +
-      date.toLocaleDateString("it-IT", { month: "long" }) +
+      italianDate(date,"month",{month:"long"}) +
       '</div><div class="days">' +
       days
         .slice(firstDay, firstDay + 7)
@@ -536,7 +555,7 @@ function liveRender() {
             '" class="' +
             (i === day ? "chosen" : "") +
             '">' +
-            d.toLocaleDateString("it-IT", { weekday: "narrow" }) +
+            italianDate(d,"weekday",{weekday:"narrow"}) +
             "<b>" +
             d.getDate() +
             "</b></button>"
@@ -816,7 +835,7 @@ function liveRender() {
     grades: ["Tutte le materie", ...subjects],
     lessons: [
       "Tutte le materie",
-      ...new Set((profile.lessons || []).map((r) => r[1])),
+      ...new Set(page === "lessons" ? (profile.lessons || []).map(r => r[1]) : []),
     ],
   };
   if (filters[page] && body.includes('class="row"'))
@@ -900,7 +919,8 @@ function liveRender() {
       );
     }
   }
-  document.querySelector("nav").innerHTML = pages
+  if (!old || old.index !== next.index) {
+    document.querySelector("nav").innerHTML = pages
     .map(
       ([id, label, icon]) =>
         '<a href="#' +
@@ -917,7 +937,8 @@ function liveRender() {
     document.querySelector("nav"),
     pages.findIndex((p) => p[0] === stack[0]),
   );
-  document.querySelector("main").setAttribute("aria-busy", "false");
+  }
+  main.setAttribute("aria-busy", "false");
   window.scrollTo(0, 0);
 }
 function liveBack() {
