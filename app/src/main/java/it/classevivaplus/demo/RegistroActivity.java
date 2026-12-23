@@ -340,13 +340,15 @@ public class RegistroActivity extends Activity {
         String msg;
         switch (reason) {
             case "login": msg="Completa l’accesso su web.spaggiari.eu e riprova."; break;
+            case "denied": msg="Accesso negato per questo profilo. Verifica l’account o rivolgiti alla scuola."; break;
             case "network": msg="Connessione interrotta o scaduta. Riprova."; break;
             default: msg="Dati non disponibili per questo profilo o API non compatibile.";
         }
         if (data!=null) msg+=" Ultima lettura alle "+updated+".";
-        if ("login".equals(reason) || "denied".equals(reason)) forgetCopy();
-        if (ready && ("login".equals(reason) || "denied".equals(reason))) {
-            Toast.makeText(this,"Sessione scaduta. Accedi di nuovo.",Toast.LENGTH_LONG).show();
+        boolean rejected = "login".equals(reason) || "denied".equals(reason);
+        if (ready && rejected) {
+            Toast.makeText(this,"denied".equals(reason) ? "Accesso negato per questo profilo." :
+                "Sessione scaduta. Accedi di nuovo.",Toast.LENGTH_LONG).show();
             signOut();
             return;
         }
@@ -354,7 +356,8 @@ public class RegistroActivity extends Activity {
             dashboard.evaluateJavascript("pending(false)",null);
             Toast.makeText(this,msg,Toast.LENGTH_LONG).show();
         }
-        if (!ready && keepSession && "login".equals(reason)) {
+        if (rejected) forgetCopy();
+        if (!ready && keepSession && rejected) {
             keepSession=false;
             prefs.edit().remove("resume").apply();
             if (!LOGIN.equals(portal.getUrl())) portal.loadUrl(LOGIN);
