@@ -84,7 +84,7 @@ const { pathToFileURL } = require("node:url"),
         assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
         if (process.env.PREVIEW && width !== 320)
           await p.screenshot({
-            path: "../Anteprima-0912/" + n + width + ".png",
+            path: "../Anteprima-0917/" + n + width + ".png",
           });
       };
       await send(data);
@@ -111,6 +111,7 @@ const { pathToFileURL } = require("node:url"),
         await click('a[href="#sync"]');
         assert.equal(await p.innerText('[data-section="grades"] strong'), "Aggiornata");
         assert.ok(await p.isVisible('main a[href="cvplus://refresh"]'));
+        assert.ok(await p.isVisible('a[href="cvplus://categories"]'));
         await snap("sync");
         assert.ok(await p.isVisible('a[href="cvplus://background"]'));
         await click('nav a[href="#menu"]');
@@ -133,9 +134,22 @@ const { pathToFileURL } = require("node:url"),
             assert.equal(await p.locator(".row:visible").count(), 1);
             await snap("board");
           }
+          if (key === "homework") {
+            await click(".pick-subject");
+            await p.check('.subject-picker input[value="1"]');
+            await snap("picker");
+            await click(".subject-picker .action");
+            await p.waitForSelector(".subject-picker",{state:"detached"});
+            assert.equal(await p.innerText(".pick-subject span"), "Algebra");
+            await click('.tabs a[href="#materials"]');
+            await snap("materials");
+            await click('.tabs a[href="#homework"]');
+          }
           if (key === "absences") {
             await click('a[href="#attendance"]');
             assert.ok(await p.isVisible(".attendance-summary"));
+            assert.ok(await p.isVisible(".month-stats"));
+            await snap("monthly");
             await click('.tabs a[href="#absences"]');
             await snap("absences");
           }
@@ -216,6 +230,8 @@ const { pathToFileURL } = require("node:url"),
       assert.equal(await p.innerText(".subject-ring"), "8,00");
       await snap("subjects");
       await click('a[href="#subject/0"]');
+      assert.match(await p.innerText(".period-cards"), /8,00/);
+      await snap("subject");
       assert.equal(await p.locator(".row").count(), 1);
       await click('nav a[href="#didactics"]');
       await click('a[href="#agenda"]');
