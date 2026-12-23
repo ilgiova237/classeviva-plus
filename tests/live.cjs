@@ -84,7 +84,7 @@ const { pathToFileURL } = require("node:url"),
         assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
         if (process.env.PREVIEW && width !== 320)
           await p.screenshot({
-            path: "../Anteprima-0917/" + n + width + ".png",
+            path: "../Anteprima-0919/" + n + width + ".png",
           });
       };
       await send(data);
@@ -130,6 +130,7 @@ const { pathToFileURL } = require("node:url"),
           await snap("medie");
         } else {
           if (key === "board") {
+            assert.equal(await p.locator("#active-only").evaluate(el=>getComputedStyle(el).appearance),"none");
             await p.check("#active-only");
             assert.equal(await p.locator(".row:visible").count(), 1);
             await snap("board");
@@ -160,6 +161,7 @@ const { pathToFileURL } = require("node:url"),
       }
       await click('nav a[href="#register"]');
       await snap("registro");
+      assert.match(await p.innerText(".dashboard-mean"), /1 materia\b/);
       await click('a[href="#grades/1"]');
       assert.equal(await p.locator("dialog img").count(), 0);
       await click("dialog button");
@@ -223,12 +225,18 @@ const { pathToFileURL } = require("node:url"),
       await click('nav a[href="#register"]');
       await click('a[href="#grades"]');
       await snap("voti");
+      assert.ok(await p.isHidden(".finder"));
+      await click('a[href="#term-0"]');
+      assert.equal(await p.locator(".row").count(), 1);
+      await click('.tabs a[href="#grades"]');
+      await click(".toggle-search");
       await p.selectOption(".section-filter", "1");
       assert.equal(await p.locator(".row:visible").count(), 1);
       await p.selectOption(".section-filter", "0");
       await click('a[href="#subjects"]');
       assert.equal(await p.innerText(".subject-ring"), "8,00");
       await snap("subjects");
+      assert.equal(await p.locator(".subject-grid").evaluate(el=>getComputedStyle(el).display),"grid");
       await click('a[href="#subject/0"]');
       assert.match(await p.innerText(".period-cards"), /8,00/);
       await snap("subject");
@@ -239,6 +247,10 @@ const { pathToFileURL } = require("node:url"),
       await click(".month-picker summary");
       await click('[data-date="' + day + '"]');
       await snap("agenda");
+      await p.selectOption(".section-filter", {label:"Algebra"});
+      assert.equal(await p.locator(".agenda-rail .row:visible").count(), 1);
+      await click(".jump-today");
+      assert.equal(await p.locator(".agenda-rail .row:visible").count(), 3);
       await send({
         ...data,
         agenda: null,

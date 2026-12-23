@@ -152,6 +152,9 @@ function calendar() {
         dateLabel(selected) +
         " · Mostra tutto il mese</button>"
       : "") +
+    (m === today.replaceAll("-","").slice(0,6)
+      ? '<button class="jump-today" data-date="' + today + '">Torna a oggi</button>'
+      : '<a class="jump-today" href="cvplus://month/' + today.replaceAll("-","").slice(0,6) + '">Mese corrente</a>') +
     '<div class="agenda-rail">' +
     (timeline || emptyState("Nessuna attività nel periodo.")) +
     keys.filter(k => !profile[k]).map(k => '<p class="small">' +
@@ -174,6 +177,7 @@ function dashboardSummary(all) {
   const rows = all.filter((r) => r[6] === current);
   const average = profile.averages ? meanOf(rows) : null;
   if (average === null) return "";
+  const subjectCount = new Set(rows.map(r => r[1])).size;
   return (
     '<a href="#stats" class="card dashboard-mean"><strong class="' +
     (average < 6 ? "low" : "") +
@@ -181,7 +185,7 @@ function dashboardSummary(all) {
     average.toFixed(2).replace(".", ",") +
     "</strong><div><h3>Media</h3>" +
     esc(current || "Tutto l’anno") +
-    '<small>Ultimi voti</small><div class="flex">' +
+    '<small>' + subjectCount + (subjectCount === 1 ? ' materia' : ' materie') + '</small><div class="flex">' +
     rows
       .slice(0, 2)
       .map((r) => gradeBadge(r, true))
@@ -374,7 +378,8 @@ function items(key, filter = () => true, mini = false, indices = null) {
           " " +
           esc(row[2]) +
           "</small>" +
-          (grade ? "" : "<p>" + esc(row[3]) + "</p>") +
+          (grade || (key === "board" && document.body.dataset.screen === "board")
+            ? "" : "<p>" + esc(row[3]) + "</p>") +
           "</div>" +
           schoolIcon("chevron-right") +
           "</a>"
@@ -505,7 +510,9 @@ function applyAppearance() {
     themeChoice === "default" ? initialTheme : themeChoice;
 }
 function liveRender() {
-  const [page, num] = stack[stack.length - 1].split("/");
+  const [route, num] = stack[stack.length - 1].split("/");
+  let term = /^term-\d+$/.test(route) ? Number(route.slice(5)) : -1;
+  const page = term < 0 ? route : "grades";
   document.body.dataset.screen = page;
   const all = profile.grades || [];
   const subjects = ["subjects","subject","grades"].includes(page) ? [...new Set(all.map(g => g[1]))] : [];
@@ -718,12 +725,16 @@ function liveRender() {
       '<a class="active" href="#attendance">Statistiche</a></div>';
     body = profile.absences ? attendanceCard() + attendanceMonths() : emptyState("Sezione non disponibile.");
   } else if (page === "grades" || page === "subjects" || page === "stats") {
+    const periods = [...new Set(all.map(r => r[6]).filter(Boolean))].reverse();
+    if (term >= periods.length) term = -1;
     more =
-      '<div class="tabs"><a href="#grades" class="' +
-      (page === "grades" ? "active" : "") +
+      '<div class="tabs grade-tabs"><a href="#grades" class="' +
+      (page === "grades" && term < 0 ? "active" : "") +
       '">Ultime valutazioni</a><a href="#subjects" class="' +
       (page === "subjects" ? "active" : "") +
-      '">Materie</a><a href="#stats" class="' +
+      '">Materie</a>' + periods.map((label,i) =>
+        '<a href="#term-' + i + '" class="' + (term === i ? "active" : "") +
+        '">' + esc(label) + '</a>').join("") + '<a href="#stats" class="' +
       (page === "stats" ? "active" : "") +
       '">Statistiche</a></div>';
     body =
@@ -731,7 +742,7 @@ function liveRender() {
         ? statistics(profile.grades)
         : page === "subjects" && subjects.length
           ? subjectGrid(subjects, all)
-          : items("grades");
+          : items("grades", row => term < 0 || row[6] === periods[term]);
   } else if (page === "subject") {
     body =
       "<h2>" +
@@ -762,6 +773,7 @@ function liveRender() {
       .map(([key,label]) => '<a href="#' + key + '" class="' +
         (page === key ? "active" : "") + '">' + label + '</a>').join("") + '</div>';
   }
+  const collapsible = ["grades","agenda","board","absences"].includes(page) && body.includes('class="row"');
   const back =
     stack.length > 1
       ? '<a aria-label="Indietro" href="#back">' +
@@ -773,6 +785,8 @@ function liveRender() {
     back +
     title +
     "</div>" +
+    (collapsible ? '<button class="toggle-search" aria-label="Cerca e filtra" aria-expanded="false">' +
+      schoolIcon("search") + '</button>' : "") +
     (page === "account"
       ? '<a href="#preferences" aria-label="Impostazioni">' + schoolIcon("settings") + '</a>'
       : page === "today"
@@ -824,6 +838,8 @@ function liveRender() {
   if (profile.offline && (page === "sync" || page === "menu"))
     body = emptyState("Stai consultando la copia offline", true) + body;
   const filters = {
+    agenda: ["Materia", ...new Set(page === "agenda" ?
+      ["agenda","homework","lessons"].flatMap(key => (profile[key] || []).map(r => r[1])) : [])],
     board: ["Tutte le comunicazioni", "Da leggere", "Con allegati", "In corso"],
     homework: ["Tutti i compiti", "Da svolgere", "Svolti"],
     absences: [
@@ -853,6 +869,7 @@ function liveRender() {
     body = '<button type="button" class="pick-subject" aria-haspopup="dialog">' +
       schoolIcon("book-open") + '<span>Tutte le materie</span>' +
       schoolIcon("chevron-down") + '</button>' + body;
+  if (collapsible) document.body.classList.remove("search-open");
   const stale = Object.entries(profile.stale || {});
   if (stale.length) {
     const names = {
@@ -921,22 +938,22 @@ function liveRender() {
   }
   if (!old || old.index !== next.index) {
     document.querySelector("nav").innerHTML = pages
-    .map(
-      ([id, label, icon]) =>
-        '<a href="#' +
-        id +
-        '" class="' +
-        (stack[0] === id ? "active" : "") +
-        '">' +
-        schoolIcon(icon) +
-        label +
-        "</a>",
-    )
-    .join("");
-  capsule(
-    document.querySelector("nav"),
-    pages.findIndex((p) => p[0] === stack[0]),
-  );
+      .map(
+        ([id, label, icon]) =>
+          '<a href="#' +
+          id +
+          '" class="' +
+          (stack[0] === id ? "active" : "") +
+          '">' +
+          schoolIcon(icon) +
+          label +
+          "</a>",
+      )
+      .join("");
+    capsule(
+      document.querySelector("nav"),
+      pages.findIndex((p) => p[0] === stack[0]),
+    );
   }
   main.setAttribute("aria-busy", "false");
   window.scrollTo(0, 0);
@@ -973,11 +990,26 @@ function liveUpdate(data, updated) {
   liveRender();
 }
 document.addEventListener("click", (event) => {
+  const search = event.target.closest(".toggle-search");
+  if (search) {
+    const active = document.body.classList.toggle("search-open");
+    search.setAttribute("aria-expanded",String(active));
+    const input = document.querySelector(".finder input");
+    if (active) input.focus();
+    else {
+      input.value = "";
+      const filter = document.querySelector(".section-filter");
+      if (filter && document.body.dataset.screen !== "agenda") filter.selectedIndex = 0;
+      filterRows();
+    }
+    return;
+  }
   const picker = event.target.closest(".pick-subject");
   if (picker) return pickSubject(picker);
   const date = event.target.closest("[data-date]");
   if (date) {
-    selected = date.dataset.date === selected ? "" : date.dataset.date;
+    selected = date.classList.contains("jump-today") ? date.dataset.date :
+      date.dataset.date === selected ? "" : date.dataset.date;
     liveRender();
     return;
   }
@@ -1100,7 +1132,9 @@ function filterRows() {
     const [key, id] = row.hash.slice(1).split("/");
     const r = profile[key][id];
     let match = true;
-    if (idx) {
+    if (idx && document.body.dataset.screen === "agenda") {
+      match = r[1] === dropdown.selectedOptions[0].textContent;
+    } else if (idx) {
       if (key === "board") match = [true, r[6], r[4]?.length, r[7]][idx];
       if (key === "homework") match = idx === 1 ? !r[5] : r[5];
       if (key === "absences")
@@ -1117,7 +1151,7 @@ function filterRows() {
     if (key === "board" && document.querySelector("#active-only")?.checked && r[7] === false)
       match = false;
     row.hidden =
-      !match || !row.textContent.toLocaleLowerCase("it").includes(query);
+      !match || !(row.textContent + " " + (r[3] || "")).toLocaleLowerCase("it").includes(query);
   }
   for (const section of document.querySelectorAll(".agenda-rail section"))
     section.hidden = !section.querySelector(".row:not([hidden])");

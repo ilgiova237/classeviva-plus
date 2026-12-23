@@ -8,6 +8,14 @@ Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La
 
 Il codice sorgente originale di ClasseViva+ è distribuito con [licenza MIT](LICENSE). Sono esclusi marchi, loghi, font, icone, illustrazioni, schermate, dipendenze e altre risorse di terzi, che restano soggetti ai rispettivi diritti. La licenza non concede accesso ai servizi Spaggiari. Questa versione non incorpora codice di Skoolio.
 
+## 0.9.19 Beta · Dashboard, valutazioni e Agenda
+
+La 0.9.18 riduce le scansioni ripetute delle liste, riutilizza i formati delle date e conserva la barra di navigazione quando la sezione resta la stessa. La schermata iniziale sospende la WebView quando passa in secondo piano e la libera alla chiusura.
+
+La 0.9.19 dispone media e voti su due riquadri a tutta larghezza. In Valutazioni puoi scorrere tra i periodi disponibili. In Agenda trovi il filtro per materia e Torna a oggi nel mese corrente. Tocca la lente per cercare in Agenda, Valutazioni, Bacheca e Assenze.
+
+Installa sopra la 0.9.17 senza disinstallarla. Modifiche al registro interno, verificate con dati simulati. SPID/CIE resta sul portale ufficiale. Nessuna importazione della sessione o sincronizzazione dal browser.
+
 ## 0.9.17 Beta · Registro interno
 
 - **0.9.14** Compiti e Materiali condividono la stessa schermata. Riviste le liste di eventi, lezioni e comunicazioni.
