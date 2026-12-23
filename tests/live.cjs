@@ -48,10 +48,11 @@ const { pathToFileURL } = require("node:url"),
             "Lezione",
             "Scienze",
             "",
-            [["students/42/didactics/item/1", "<img src=x>"]],
+            [["students/42/didactics/item/1", "<img src=x>"]], "Rossi", "Scienze",
           ],
         ],
-        payments: [[day, "Gita", "", "42 €"]],
+        payments: [[day, "Gita", "", "42 €", "42 €", "10 €", false]],
+        talks: [],
         averages: true,
         homework: [[day, "Algebra", "Rossi", "Sistemi"]],
         absences: [[day, "Ritardo breve", "Giustificato", ""]],
@@ -84,7 +85,7 @@ const { pathToFileURL } = require("node:url"),
         assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
         if (process.env.PREVIEW && width !== 320)
           await p.screenshot({
-            path: "../Anteprima-0919/" + n + width + ".png",
+            path: "../Anteprima-0922/" + n + width + ".png",
           });
       };
       await send(data);
@@ -98,7 +99,25 @@ const { pathToFileURL } = require("node:url"),
       assert.ok(await p.isVisible('a[href="cvplus://second"]'));
       await click('a[href="#services"]');
       await snap("servizi");
+      await click('a[href="#payments"]');
+      await click(".row");
+      assert.match(await p.innerText("dialog"),/Versato · 10/);
+      await snap("payment");
+      await click("dialog button");
+      await click('a[href="#back"]');
+      await click('a[href="#talks"]');
+      assert.ok(await p.isVisible(".service-empty"));
+      await snap("talks");
+      await click('a[href="#back"]');
       await click('a[href="#materials"]');
+      assert.match(await p.innerText(".material-folder summary"),/Scienze/);
+      await click(".toggle-search");
+      await p.fill(".finder input", "lezione");
+      await click(".group-folders");
+      assert.equal(await p.inputValue(".finder input"), "lezione");
+      await click(".toggle-search");
+      assert.match(await p.innerText(".material-folder summary"),/Rossi/);
+      if (!await p.isVisible(".material-folder .row")) await click(".material-folder summary");
       await click(".row");
       assert.equal(await p.locator("dialog img").count(), 0);
       assert.equal(
@@ -136,6 +155,11 @@ const { pathToFileURL } = require("node:url"),
             await snap("board");
           }
           if (key === "homework") {
+            await click(".pick-month");
+            await snap("months");
+            await click('.month-sheet button[data-month="' + day.slice(0,7) + '"]');
+            await p.waitForSelector(".month-sheet",{state:"detached"});
+            assert.equal(await p.locator(".row:visible").count(),1);
             await click(".pick-subject");
             await p.check('.subject-picker input[value="1"]');
             await snap("picker");
@@ -207,6 +231,14 @@ const { pathToFileURL } = require("node:url"),
       await p.fill("input", "poesia");
       await click(".row");
       await snap("lezione");
+      await click(".recap");
+      assert.match(await p.innerText(".lesson-summary"),/Poesia/);
+      await snap("recap");
+      await click(".lesson-summary button");
+      await p.waitForSelector("dialog", {state:"detached"});
+      await click(".row");
+      await p.locator("dialog").evaluate(el =>
+        Promise.allSettled(el.getAnimations().map(anim => anim.finished)));
       const drag = await p.locator(".panel-handle").boundingBox();
       await p.mouse.move(drag.x + 50, drag.y + 12);
       await p.mouse.down();

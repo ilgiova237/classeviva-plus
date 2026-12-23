@@ -130,6 +130,9 @@ async function run(profile, grades, week, site = origin, more = [], retryStatus,
   assert.equal(extra.value.teachers[0][1], "Docente");
   assert.equal(extra.value.talks[0][0], "2026-10-10");
   assert.equal(extra.value.payments[0][3], "42,00 €");
+  assert.equal(extra.value.payments[0][4], "42,00 €");
+  assert.equal(extra.value.payments[0][5], "");
+  assert.equal(extra.value.payments[0][6], false);
   assert.equal(extra.value.board[0][4].length, 1);
   assert.ok(!JSON.stringify(extra.value).includes("segreto"));
   assert.equal(extra.value.absences[0][1], "Uscita anticipata");
