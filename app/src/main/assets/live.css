@@ -627,26 +627,6 @@ body[data-screen="today"] h3 a { border: none; padding-inline: 2px; }
 body[data-screen] nav { width: min(88%, 442px); bottom: 10px; }
 body[data-screen] nav a { min-height: 49px; padding: 5px 0; }
 body[data-screen] nav svg { height: 21px; width: 21px; }
-.dashboard-top { display: grid; grid-template-columns: 2fr 3fr; gap: 8px; }
-.dashboard-top > :only-child { grid-column: 1/-1; }
-.dashboard-top .dashboard-mean {
-  flex-direction: column; padding: 12px 4px; gap: 6px; text-align: center;
-}
-.dashboard-top .dashboard-mean strong {
-  width: 78px; height: 78px; border-width: 9px; font-size: 16px;
-}
-.dashboard-top .dashboard-mean h3 { margin: 0; }
-.dashboard-top .dashboard-mean :is(small,.flex) { display: none; }
-.dashboard-top .latest { min-width: 0; padding: 12px; }
-.dashboard-top .latest .grid { grid-template-columns: 1fr; gap: 6px; }
-.dashboard-top .latest .summary {
-  display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center;
-}
-.dashboard-top .summary .badge { grid-row: span 2; }
-.dashboard-top .summary b { text-overflow: ellipsis; }
-.dashboard-top .summary small { font-size: 10px; }
-.dashboard-top .latest h3 { font-size: clamp(13px,3.8vw,17px); }
-
 .subject-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
 .subject-grid .card { min-width: 0; padding: 12px; }
 .subject-grid b { font-size: 15px; }
@@ -771,3 +751,47 @@ body[data-screen] main .section-filter { font-size: 14px; min-height: 44px; }
 .subject-picker input { flex-shrink: 0; width: 20px; height: 20px; accent-color: var(--red); }
 .subject-picker .between:last-child { position: sticky; bottom: 0; gap: 12px; background: var(--surface); padding: 12px 0; }
 .subject-picker button { flex: 1; min-height: 48px; margin: 0; }
+
+/* A55 portrait: the average precedes the full-width recent grades card. */
+.dashboard-top .dashboard-mean {
+  min-height: 196px; padding: 22px 14px; gap: clamp(12px,6vw,32px);
+}
+.dashboard-top .dashboard-mean strong {
+  width: clamp(86px,26vw,114px); height: auto; aspect-ratio: 1;
+  border-width: 13px; flex-shrink: 0;
+}
+.dashboard-top .dashboard-mean h3 { margin: 0; font-size: 19px; }
+.dashboard-top .dashboard-mean small { margin: 4px 0 10px; }
+.dashboard-top .latest .grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px 14px; }
+.dashboard-top .latest .summary b { font-size: 14px; }
+.dashboard-top .latest .summary small { text-transform: uppercase; }
+.dashboard-top .latest h3 { margin: 0 0 12px; }
+[data-appearance="dark"] .accounts strong { background: #588a1c; }
+[data-appearance="dark"] body[data-screen] header .tabs a:not(.active) { background: #bd3130; }
+body[data-screen] header .grade-tabs a { flex: 0 0 auto; padding: 13px 15px; font-size: 13px; }
+body[data-screen] header .title { gap: 12px; }
+body[data-screen] header .title > a { display: grid; place-items: center; min-width: 30px; }
+.toggle-search { display: grid; place-items: center; width: 40px; height: 42px; color: white; }
+body:is([data-screen="grades"],[data-screen="board"],[data-screen="agenda"],[data-screen="absences"]):not(.search-open) .finder,
+body:is([data-screen="grades"],[data-screen="board"],[data-screen="absences"]):not(.search-open) .section-filter { display: none; }
+body[data-screen="board"] .board-switch { padding: 6px 0 10px; background: transparent; }
+body[data-screen="board"] .row > svg { display: none; }
+body[data-screen="board"] .row b { text-transform: none; font-size: 16px; }
+body[data-screen="board"] .row small { font-size: 12px; }
+body[data-screen="grades"] .row { min-height: 78px; padding-inline: 14px; }
+body[data-screen="grades"] .row .badge { width: 64px; height: 36px; }
+body[data-screen="agenda"] .section-filter { display: block; max-width: 100%; }
+.agenda-rail .row .tile-icon,.agenda-rail .row > svg { display: none; }
+.agenda-rail .row p { border-top: 1px solid #8884; margin-top: 9px; padding-top: 9px; }
+.jump-today {
+  display: block; margin: 0 0 14px auto; width: fit-content; color: white;
+  background: #527f1a; border-radius: 24px; padding: 12px 18px; font-weight: 700;
+}
+body[data-screen] .function-tiles a { min-height: clamp(86px,25vw,113px); }
+body[data-screen="account"] .accounts .card { min-height: 246px; }
+body[data-screen="account"] .accounts strong { padding: 12px; }
+@media (max-width: 360px) {
+  body[data-screen] header .title { font-size: 16px; gap: 4px; }
+  header .header-refresh,header .leave,.toggle-search { width: 32px; }
+  .dashboard-top .dashboard-mean strong { border-width: 9px; }
+}
