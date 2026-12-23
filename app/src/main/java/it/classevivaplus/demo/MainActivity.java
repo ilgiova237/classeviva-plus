@@ -75,6 +75,23 @@ public class MainActivity extends Activity {
         if (state == null || page.restoreState(state) == null)
             page.loadUrl(HOME);
     }
+    @Override protected void onPause() {
+        if(page!=null)page.onPause();
+        super.onPause();
+    }
+    @Override protected void onResume() {
+        super.onResume();
+        if(page!=null)page.onResume();
+    }
+    @Override protected void onDestroy() {
+        if(page!=null) {
+            android.view.ViewParent parent=page.getParent();
+            if(parent instanceof android.view.ViewGroup)((android.view.ViewGroup)parent).removeView(page);
+            page.stopLoading();
+            page.destroy();
+        }
+        super.onDestroy();
+    }
     @Override protected void onSaveInstanceState(Bundle state) {
         page.saveState(state);
         super.onSaveInstanceState(state);
