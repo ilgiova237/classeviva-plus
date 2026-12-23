@@ -2,6 +2,10 @@ name: Prova Android
 on:
   workflow_dispatch:
     inputs:
+      recent:
+        description: Upgrade from 0.9.19 to current beta with simulated data
+        type: boolean
+        default: false
       upgrades:
         description: Test session across Android package upgrades
         type: boolean
@@ -48,7 +52,20 @@ jobs:
             (cd "$dir" && TEST_VERSION="$version" python "$GITHUB_WORKSPACE/tests/mock_portal.py" && gradle :app:assembleDebug)
             cp "$dir/app/build/outputs/apk/debug/app-debug.apk" "$RUNNER_TEMP/$version.apk"
           done
-      - if: '!inputs.upgrades'
+      - if: inputs.recent && !inputs.upgrades
+        uses: actions/checkout@v5
+        with:
+          ref: 5a2aaaf927e96aaf5b015ba3f7d79dd277cf2fa0
+          path: previous
+          persist-credentials: false
+      - if: inputs.recent && !inputs.upgrades
+        run: |
+          set -eu
+          (cd previous && TEST_VERSION=0.9.19 python "$GITHUB_WORKSPACE/tests/mock_portal.py" && gradle :app:assembleDebug)
+          cp previous/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/previous.apk"
+          TEST_VERSION=0.9.22 python tests/mock_portal.py
+          gradle :app:assembleDebug
+      - if: '!inputs.upgrades && !inputs.recent'
         run: |
           python tests/mock_portal.py
           gradle :app:assembleDebug
@@ -88,6 +105,8 @@ jobs:
           adb shell pm disable-user --user 0 com.android.launcher3
           if [ "${{ inputs.upgrades }}" = true ]; then
             python tests/upgrades.py
+          elif [ "${{ inputs.recent }}" = true ]; then
+            python tests/recent_upgrade.py
           else
             adb install app/build/outputs/apk/debug/app-debug.apk
             python tests/android.py

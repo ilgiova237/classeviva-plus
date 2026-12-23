@@ -535,7 +535,8 @@ function lessonSummary(index) {
   const panel = document.createElement("dialog");
   panel.className = "filters-sheet lesson-summary";
   panel.setAttribute("aria-label","Riepilogo lezioni");
-  const dates = profile.lessons.filter(row => row[1] === name)
+  const dates = profile.lessons.filter(row => row[1] === name &&
+    (!profile.month || !row[0] || row[0].slice(0,7).replace("-", "") === profile.month))
     .sort((a,b) => b[0].localeCompare(a[0]));
   panel.innerHTML = '<div class="between"><h3>Riepilogo</h3><button>Chiudi</button></div>' +
     dates.map(row => '<article class="card"><b>' + esc(name) + '</b><small>' +
@@ -1048,7 +1049,18 @@ document.addEventListener("click", (event) => {
     }
     return;
   }
-  if (event.target.closest(".group-folders")) { groupByTeacher = !groupByTeacher; liveRender(); return; }
+  if (event.target.closest(".group-folders")) {
+    const active = document.body.classList.contains("search-open");
+    const query = document.querySelector(".finder input")?.value;
+    groupByTeacher = !groupByTeacher;
+    liveRender();
+    if (active) {
+      document.querySelector(".toggle-search").click();
+      document.querySelector(".finder input").value = query || "";
+      filterRows();
+    }
+    return;
+  }
   const monthPicker = event.target.closest(".pick-month");
   if (monthPicker) return pickMonth(monthPicker);
   const picker = event.target.closest(".pick-subject");

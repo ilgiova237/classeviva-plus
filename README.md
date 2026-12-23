@@ -8,6 +8,14 @@ Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La
 
 Il codice sorgente originale di ClasseViva+ è distribuito con [licenza MIT](LICENSE). Sono esclusi marchi, loghi, font, icone, illustrazioni, schermate, dipendenze e altre risorse di terzi, che restano soggetti ai rispettivi diritti. La licenza non concede accesso ai servizi Spaggiari. Questa versione non incorpora codice di Skoolio.
 
+## 0.9.22 Beta · Compiti, materiali e lezioni
+
+- **0.9.20** Filtra i compiti per mese, materia e stato. Riviste le schermate senza colloqui o pagamenti disponibili.
+- **0.9.21** Apri Materiali per consultare le cartelle o raggruppare i file per docente. Da una lezione scegli Riepilogo della materia. Nei dettagli di PagoOnline trovi gli importi disponibili.
+- **0.9.22** La ricerca resta attiva quando cambi il raggruppamento dei materiali. Il riepilogo delle lezioni rispetta il mese selezionato. Aggiunta una prova di aggiornamento dalla 0.9.19 con dati simulati.
+
+Installa sopra la 0.9.19 senza disinstallarla. Queste modifiche riguardano il registro interno. L’accesso SPID/CIE resta sul portale ufficiale e non trasferisce dati alla beta.
+
 ## 0.9.19 Beta · Dashboard, valutazioni e Agenda
 
 La 0.9.18 riduce le scansioni ripetute delle liste, riutilizza i formati delle date e conserva la barra di navigazione quando la sezione resta la stessa. La schermata iniziale sospende la WebView quando passa in secondo piano e la libera alla chiusura.
