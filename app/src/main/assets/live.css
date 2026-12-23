@@ -725,3 +725,25 @@ body[data-screen="today"] .days button.chosen::before {
 
 .month-picker summary { cursor: pointer; font-weight: 600; }
 .month-picker[open] summary { margin-bottom: 12px; }
+
+body[data-screen] header .work-tabs,
+body[data-screen] header .absence-tabs { justify-content: flex-start; }
+body[data-screen] header :is(.work-tabs,.absence-tabs) a {
+  flex: 0 0 auto; padding: 11px 20px; font-size: 13px;
+}
+body:is([data-screen="lessons"],[data-screen="homework"]) .row b {
+  text-transform: uppercase; font: 700 15px/1.2 Gilroy,sans-serif;
+}
+body:is([data-screen="lessons"],[data-screen="board"],[data-screen="absences"]) .row {
+  padding: 12px; min-height: 70px;
+}
+body[data-screen="lessons"] .row .tile-icon,
+body[data-screen="materials"] .row .tile-icon { display: none; }
+body[data-screen="materials"] .row b { font-size: 15px; }
+body[data-screen="materials"] .row > svg { transform: rotate(90deg); }
+body[data-screen="absences"] .row b { font: 700 17px Gilroy,sans-serif; }
+body[data-screen="absences"] .row small { display: block; font-size: 12px; }
+body[data-screen="subjects"] .subject-grid .card { margin: 0; }
+body[data-screen="subjects"] .subject-ring { margin: 16px auto 8px; }
+body[data-screen] .finder { padding-block: 12px; margin-bottom: 10px; }
+body[data-screen] main .section-filter { font-size: 14px; min-height: 44px; }

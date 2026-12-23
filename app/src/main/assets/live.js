@@ -346,9 +346,11 @@ function items(key, filter = () => true, mini = false) {
           '">' +
           leading(key, row) +
           "<div><b>" +
-          esc(row[1]) +
+          (key === "absences" && document.body.dataset.screen === "absences" && row[0]
+            ? esc(dateLabel(row[0])) : esc(row[1])) +
           "</b><small>" +
-          (document.body.dataset.screen === "today" || !row[0]
+          (key === "absences" && document.body.dataset.screen === "absences" && row[0]
+            ? esc(row[1]) + " · " : document.body.dataset.screen === "today" || !row[0]
             ? "" : schoolIcon("calendar") + " " + esc(dateLabel(row[0]))) +
           " " +
           esc(row[2]) +
@@ -674,6 +676,12 @@ function liveRender() {
           !r[0] ||
           r[0].slice(0, 7).replace("-", "") === profile.month,
       );
+  if (page === "materials" || page === "homework") {
+    title = "Compiti / Materiali";
+    more = '<div class="tabs work-tabs">' + [["homework","Compiti"],["materials","Materiali"]]
+      .map(([key,label]) => '<a href="#' + key + '" class="' +
+        (page === key ? "active" : "") + '">' + label + '</a>').join("") + '</div>';
+  }
   const back =
     stack.length > 1
       ? '<a aria-label="Indietro" href="#back">' +
