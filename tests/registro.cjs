@@ -3,16 +3,23 @@ const vm = require("node:vm");
 const assert = require("node:assert/strict");
 const code = fs.readFileSync("app/src/main/assets/registro.js", "utf8");
 const origin = "https://web.spaggiari.eu";
-async function run(profile, grades, week, site = origin, more = [], retryStatus, retryAfter = false) {
+async function run(profile, grades, week, site = origin, more = [], retryStatus, retryAfter = false, options = {}) {
   const calls = [];
   const window = {};
-  const ok = vm.runInNewContext(code, {
+  const ok = vm.runInNewContext(code.replace("__MONTH__", options.month || "__MONTH__"), {
+    Date: options.date || Date,
     window,
-    setTimeout: (callback) => queueMicrotask(callback),
+    AbortController, clearTimeout,
+    setTimeout: (callback,ms) => ms === 750 || options.fastTimeout ? queueMicrotask(callback) : setTimeout(callback,ms),
     location: { origin: site },
     fetch: async (url, opts) => {
       calls.push([url, opts]);
+      if (options.other && url.includes("overview/all26") && calls.length > 3)
+        return {ok:true,status:200,headers:new Map([["content-type","application/json"]]),json:async()=>options.other};
+      if (options.fastTimeout && url.endsWith("/grades26"))
+        return new Promise((resolve,reject) => opts.signal.addEventListener("abort",()=>reject(opts.signal.reason)));
       const obj = calls.length > 15 ? (retryStatus ?? grades) : [profile, grades, week, ...more][calls.length - 1];
+      if (obj === "timeout") throw new DOMException("Test timeout","AbortError");
       return {
         status: typeof obj === "number" ? obj : 200,
         ok: obj !== null && typeof obj !== "number",
@@ -184,5 +191,32 @@ async function run(profile, grades, week, site = origin, more = [], retryStatus,
   assert.notEqual(other.value.identity, value.identity);
   assert.ok(other.calls.some(([url]) => url.includes("/students/43/")));
   assert.ok(!other.calls.some(([url]) => url.includes("/students/42/")));
+  const delayed = await run(me, "timeout", {agenda:[{notes:"Disponibile"}]});
+  assert.equal(delayed.value.agenda[0][3], "Disponibile");
+  assert.ok(delayed.value.interrupted.includes("grades"));
+  const overview = {agenda:[], homeworks:[{homeworkDesc:"Solo riepilogo"}]};
+  const fallback = await run(me, {}, overview, origin, [null, "timeout"]);
+  assert.equal(fallback.value.homework[0][3], "Solo riepilogo");
+  assert.ok(fallback.value.partial.includes("homework"));
+  const forbidden = await run(me, {}, overview, origin, [null,403]);
+  assert.equal(forbidden.value.homework,null);
+  const empty = await run(me, {}, overview, origin, [null,{items:[]}]);
+  assert.equal(empty.value.homework.length,0);
+  assert.ok(!empty.value.partial.includes("homework"));
+  const timed = await run(me, {}, {agenda:[]}, origin, [], undefined, false, {fastTimeout:true});
+  assert.ok(timed.calls[1][1].signal.aborted);
+  assert.ok(timed.value.interrupted.includes("grades"));
+  assert.equal(timed.value.agenda.length,0);
+  class January extends Date {
+    constructor(...args) { super(...(args.length ? args : [2027,0,1,12])); }
+  }
+  const boundary = await run(me, {}, {lessons:[]}, origin, [], undefined, false,{date:January});
+  assert.ok(boundary.calls[2][0].endsWith("/20261229/20270131"));
+  const otherMonth = await run(me, {}, 500, origin, [], undefined, false, {
+    month:"202611",date:January,other:{agenda:[{notes:"Oggi"}],lessons:[]}
+  });
+  assert.equal(otherMonth.value.agenda[0][3],"Oggi");
+  assert.ok(otherMonth.value.partial.includes("agenda"));
+  assert.ok(otherMonth.calls.some(([url]) => url.endsWith("/20261229/20270107")));
   console.log("Registro OK");
 })();

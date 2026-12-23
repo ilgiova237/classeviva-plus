@@ -85,7 +85,7 @@ const { pathToFileURL } = require("node:url"),
         assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
         if (process.env.PREVIEW && width !== 320)
           await p.screenshot({
-            path: "../Anteprima-0922/" + n + width + ".png",
+            path: "../Anteprima-0924/" + n + width + ".png",
           });
       };
       await send(data);
@@ -131,6 +131,12 @@ const { pathToFileURL } = require("node:url"),
         assert.equal(await p.innerText('[data-section="grades"] strong'), "Aggiornata");
         assert.ok(await p.isVisible('main a[href="cvplus://refresh"]'));
         assert.ok(await p.isVisible('a[href="cvplus://categories"]'));
+        await send({...data,partial:["homework"]});
+        assert.equal(await p.innerText('[data-section="homework"] strong'),"Lettura parziale");
+        assert.ok(await p.isVisible("aside.stale"));
+        await snap("partial");
+        await send(data);
+        assert.equal(await p.locator("aside.stale").count(),0);
         await snap("sync");
         assert.ok(await p.isVisible('a[href="cvplus://background"]'));
         await click('nav a[href="#menu"]');
@@ -286,6 +292,7 @@ const { pathToFileURL } = require("node:url"),
       await send({
         ...data,
         agenda: null,
+        partial: ["homework"],
         offline: true,
         stale: { grades: "09:12" },
         interrupted: ["agenda", "grades"],
@@ -302,6 +309,7 @@ const { pathToFileURL } = require("node:url"),
         assert.equal(await p.innerText('[data-section="agenda"] strong'), "Lettura interrotta");
         assert.equal(await p.innerText('[data-section="lessons"] strong'), "Copia offline");
         assert.equal(await p.locator(".sync-list .current").count(), 0);
+        assert.equal(await p.innerText('[data-section="homework"] strong'), "Copia parziale");
         await snap("sync-offline");
       }
       await p

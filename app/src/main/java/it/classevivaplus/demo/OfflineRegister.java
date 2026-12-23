@@ -42,14 +42,20 @@ final class OfflineRegister {
             store.deleteEntry(ALIAS);
         } catch (Exception ignored) {}
     }
-    // Carry forward transient failures only. Never restore denied or empty sections.
+    // Carry forward transient failures only. Never restore denied sections or replace an authoritative empty response.
     static void recover(JSONObject old, JSONObject fresh) throws org.json.JSONException {
         org.json.JSONArray interrupted=fresh.optJSONArray("interrupted");
         if(old==null || interrupted==null || !old.getString("identity").equals(fresh.getString("identity")))return;
         JSONObject stale=new JSONObject();
         JSONObject previous=old.optJSONObject("stale");
         for(String key:new String[]{"grades","absences","homework","board","materials","notes","reports","teachers","payments","talks","messages","agenda","lessons"}){
-            if(!fresh.isNull(key)||old.optJSONArray(key)==null)continue;
+            // An empty fallback after an interruption is not an authoritative empty list.
+            org.json.JSONArray partial=fresh.optJSONArray("partial");
+            boolean emptyFallback=false;
+            if(partial!=null && fresh.optJSONArray(key)!=null && fresh.optJSONArray(key).length()==0)
+                for(int n=0;n<partial.length();n++)
+                    if(key.equals(partial.optString(n)))emptyFallback=true;
+            if((!fresh.isNull(key) && !emptyFallback) || old.optJSONArray(key)==null)continue;
             if((key.equals("agenda")||key.equals("lessons"))&&!old.optString("month").equals(fresh.optString("month")))continue;
             for(int i=0;i<interrupted.length();i++){
                 if(!key.equals(interrupted.optString(i)))continue;

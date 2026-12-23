@@ -8,6 +8,16 @@ Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La
 
 Il codice sorgente originale di ClasseViva+ è distribuito con [licenza MIT](LICENSE). Sono esclusi marchi, loghi, font, icone, illustrazioni, schermate, dipendenze e altre risorse di terzi, che restano soggetti ai rispettivi diritti. La licenza non concede accesso ai servizi Spaggiari. Questa versione non incorpora codice di Skoolio.
 
+## 0.9.24 Beta · Lettura del registro interno
+
+- Una sezione lenta ha un limite di tempo indipendente. Se le altre letture riescono, puoi consultare i risultati disponibili.
+- Oggi richiede anche i tre giorni precedenti quando la settimana attraversa il cambio di mese o di anno.
+- Agenda e Lezioni distinguono i dati del mese da quelli dei giorni vicini a oggi. Se uno dei due riepiloghi manca, restano visibili i dati disponibili con un avviso.
+- Compiti e Colloqui segnalano una lettura parziale. Un elenco parziale non viene usato come riferimento per inviare notifiche di nuovi elementi.
+- In Extra → Sincronizzazione trovi lo stato delle sezioni se hai attivato il mantenimento dell’accesso.
+
+Puoi aggiornare sopra la 0.9.23. Verifiche con dati simulati. SPID e CIE restano sul portale ufficiale. Questa beta non importa dati o sessioni dal browser o dall’app ufficiale.
+
 ## 0.9.23 Beta · Sessioni del registro interno
 
 Se il registro nega l’accesso al profilo, la beta interrompe il ripristino automatico e rimuove la copia offline. Il messaggio distingue il rifiuto dalla sessione scaduta. In caso di rete assente resta disponibile la copia locale già attivata.

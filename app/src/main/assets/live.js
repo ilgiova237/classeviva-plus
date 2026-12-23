@@ -735,10 +735,12 @@ function liveRender() {
       const previous = profile.stale?.[key];
       const missing = profile[key] === null;
       const interrupted = profile.interrupted?.includes(key);
+      const incomplete = profile.partial?.includes(key);
       const status = previous ? "Copia del " + esc(previous)
         : missing ? (interrupted ? "Lettura interrotta" : "Non disponibile")
+        : incomplete ? (profile.offline ? "Copia parziale" : "Lettura parziale")
         : profile.offline ? "Copia offline" : "Aggiornata";
-      const tone = previous || interrupted ? "pending" :
+      const tone = previous || interrupted || incomplete ? "pending" :
         missing || profile.offline ? "neutral" : "current";
       return '<li class="' + tone + '" data-section="' + key + '"><span>' +
         name + '</span><strong>' + status + '</strong></li>';
@@ -914,6 +916,15 @@ function liveRender() {
       schoolIcon("book-open") + '<span>Tutte le materie</span></button>' +
       '<button class="pick-month" aria-haspopup="dialog">' + schoolIcon("calendar") +
       '<span>Tutti i mesi</span></button>' + body;
+  const partialNames = {agenda:"Agenda", lessons:"Lezioni", homework:"Compiti", talks:"Colloqui"};
+  const partialSections = Object.keys(partialNames).filter(key =>
+    profile.partial?.includes(key) && !profile.stale?.[key] &&
+    (page === key || page === "sync" || (["today","register","agenda"].includes(page) && key !== "talks")));
+  if (partialSections.length) {
+    body = '<aside class="card stale"><b>Dati parziali · ' +
+      partialSections.map(key => partialNames[key]).join(", ") +
+      '</b><p>Alcune voci potrebbero mancare. Riprova ad aggiornare il registro.</p></aside>' + body;
+  }
   const stale = Object.entries(profile.stale || {});
   if (stale.length) {
     const names = {
