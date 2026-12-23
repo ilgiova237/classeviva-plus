@@ -28,7 +28,7 @@ async function run(profile, grades, week, site = origin, more = [], retryStatus,
     assert.equal(opts.mode, "same-origin");
     assert.equal(
       opts.method,
-      url.endsWith("/students/42/documents") ? "POST" : "GET",
+      url.endsWith("/students/" + profile?.id + "/documents") ? "POST" : "GET",
     );
     assert.equal(opts.cache, "no-store");
   }
@@ -170,5 +170,19 @@ async function run(profile, grades, week, site = origin, more = [], retryStatus,
   talksDown[11] = 403;
   const denied = await run(me, {grades:[]}, {agenda:[]}, origin, talksDown, 503);
   assert.ok(!denied.value.interrupted.includes("talks"));
+  // A failure in the identity check must stop all student reads.
+  for (const [status, error] of [[401,"login"], [403,"denied"], [503,"network"]]) {
+    const stopped = await run(status, {grades: []}, {agenda: []});
+    assert.equal(stopped.value.error, error);
+    assert.equal(stopped.calls.length, 1);
+  }
+  const midRead = await run(me, {grades: [{displayValue:"9"}]}, 401);
+  assert.equal(midRead.value.error, "login");
+  assert.equal(midRead.value.grades, undefined);
+  const other = await run({...me, id:"43"}, {grades:[]}, {agenda:[]});
+  assert.ok(other.value.identity && value.identity);
+  assert.notEqual(other.value.identity, value.identity);
+  assert.ok(other.calls.some(([url]) => url.includes("/students/43/")));
+  assert.ok(!other.calls.some(([url]) => url.includes("/students/42/")));
   console.log("Registro OK");
 })();

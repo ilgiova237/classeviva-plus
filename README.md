@@ -8,6 +8,12 @@ Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La
 
 Il codice sorgente originale di ClasseViva+ è distribuito con [licenza MIT](LICENSE). Sono esclusi marchi, loghi, font, icone, illustrazioni, schermate, dipendenze e altre risorse di terzi, che restano soggetti ai rispettivi diritti. La licenza non concede accesso ai servizi Spaggiari. Questa versione non incorpora codice di Skoolio.
 
+## 0.9.23 Beta · Sessioni del registro interno
+
+Se il registro nega l’accesso al profilo, la beta interrompe il ripristino automatico e rimuove la copia offline. Il messaggio distingue il rifiuto dalla sessione scaduta. In caso di rete assente resta disponibile la copia locale già attivata.
+
+Aggiornamento dalla 0.9.22 con dati di prova. Il portale SPID/CIE resta separato dal registro interno e non trasferisce dati alla beta.
+
 ## 0.9.22 Beta · Compiti, materiali e lezioni
 
 - **0.9.20** Filtra i compiti per mese, materia e stato. Riviste le schermate senza colloqui o pagamenti disponibili.

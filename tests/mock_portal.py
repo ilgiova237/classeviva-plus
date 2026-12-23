@@ -30,6 +30,10 @@ method = """
     @Override public WebResourceResponse shouldInterceptRequest(WebView w, WebResourceRequest r) {
         String path = r.getUrl().getPath();
         String body = "";
+        if(path.equals("/") && new File(getFilesDir(),"denied").exists()) {
+            body="<script>window.fetch=async()=>new Response(null,{status:403})</script>";
+            return new WebResourceResponse("text/html","UTF-8",new ByteArrayInputStream(body.getBytes()));
+        }
         if(path.equals("/") && new File(getFilesDir(),"expired").exists()) {
             body="<script>window.fetch=async()=>new Response(null,{status:401})</script>";
             return new WebResourceResponse("text/html","UTF-8",new ByteArrayInputStream(body.getBytes()));
@@ -43,6 +47,10 @@ for path, obj in fixtures.items():
     value = obj if isinstance(obj, str) else json.dumps(obj)
     method += f'if(path.{"equals" if path=="/" else "startsWith"}("{path}")) body={json.dumps(value)};\n'
 method += """
+        if(new File(getFilesDir(),"otherProfile").exists()){
+            if(path.equals("/rest/w1/misc/whoami"))body="{\\"id\\":43,\\"nome\\":\\"Secondo test\\"}";
+            if(path.equals("/rest/w1/students/43/grades26"))body="{\\"grades\\":[{\\"subjectDesc\\":\\"Chimica\\",\\"displayValue\\":\\"7\\"}]}";
+        }
         return new WebResourceResponse((path.equals("/")||path.endsWith(".php"))?"text/html":"application/json",
             "UTF-8",new ByteArrayInputStream(body.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
     }

@@ -121,7 +121,9 @@ public class RegisterJob extends JobService {
         if(!error.isEmpty() && !"login".equals(error) && !"denied".equals(error))return;
         if(old==null || !error.isEmpty() || !old.getString("identity").equals(fresh.getString("identity"))){
             cache.clear();
-            prefs(this).edit().remove("copy").apply();
+            SharedPreferences.Editor changes=prefs(this).edit().remove("copy");
+            if ("login".equals(error) || "denied".equals(error)) changes.remove("resume");
+            changes.apply();
             disable(this);
             return;
         }
