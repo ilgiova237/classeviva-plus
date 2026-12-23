@@ -100,6 +100,12 @@ public class RegisterJob extends JobService {
         },350);
     }
     private boolean additions(JSONObject old,JSONObject fresh,String key,int index) {
+        // An incomplete list isn't a reliable baseline for new-item alerts.
+        for(JSONObject snapshot:new JSONObject[]{old,fresh}){
+            JSONArray partial=snapshot.optJSONArray("partial");
+            if(partial!=null)for(int i=0;i<partial.length();i++)
+                if(key.equals(partial.optString(i)))return false;
+        }
         JSONArray before=old.optJSONArray(key),after=fresh.optJSONArray(key);
         if(before==null || after==null)return false;
         HashSet<String> seen=new HashSet<>();

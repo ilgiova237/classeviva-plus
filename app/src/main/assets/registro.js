@@ -5,10 +5,22 @@
   window.__cvPlusRead = result;
   let retryBudget = 3;
   let expired = false;
+  // Bound each section separately, including JSON download. Leave time for
+  // a single transient retry within the foreground reader's 20 s deadline.
   const read = async (path, retry = false) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5500);
+    try {
+      return await request(path, retry, controller.signal);
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  const request = async (path, retry, signal) => {
     const response = await fetch("https://web.spaggiari.eu/rest/w1/" + path, {
       // The document index requires an empty POST. Never mark a document as read.
       method: /^students\/\d+\/documents$/.test(path) ? "POST" : "GET",
+      signal,
       credentials: "same-origin",
       mode: "same-origin",
       cache: "no-store",
@@ -61,16 +73,22 @@
     const requested = "__MONTH__";
     const month = /^[0-9]{6}$/.test(requested) ? requested : current;
     const end = new Date(+month.slice(0, 4), +month.slice(4), 0);
+    const from = new Date(now);
+    from.setDate(now.getDate() - 3);
+    const start = month === current && stamp(from) < month + "01" ? stamp(from) : month + "01";
     const through = new Date(now);
     through.setDate(now.getDate() + 6);
     const until = month === current && through > end ? through : end;
     const interrupted = [];
+    const partial = [];
+    const denied = new Set();
     const optional = async (path, ...keys) => {
       try {
         return await read(path, keys.length > 0 && !keys.includes("reports"));
       } catch (e) {
         if (e === "login") throw e;
-        if (e === "network" || e?.name === "TypeError")
+        if (e === "denied") keys.forEach(key => denied.add(key));
+        if (e === "network" || e?.name === "TypeError" || e?.name === "AbortError")
           interrupted.push(...keys);
         return null;
       }
@@ -95,7 +113,7 @@
     ] = await Promise.all([
       optional(root + "grades26", "grades"),
       optional(
-        root + "overview/all26/" + month + "01/" + stamp(until),
+        root + "overview/all26/" + start + "/" + stamp(until),
         "agenda",
         "lessons",
       ),
@@ -107,7 +125,8 @@
       month === current
         ? null
         : optional(
-            root + "overview/all26/" + stamp(now) + "/" + stamp(through),
+            root + "overview/all26/" + stamp(from) + "/" + stamp(through),
+            "today",
           ),
       optional(root + "didactics", "materials"),
       optional(root + "notes/all/", "notes"),
@@ -121,7 +140,18 @@
     function combined(key, field) {
       const monthRows = week?.[key],
         recent = upcoming?.[key];
-      if (!Array.isArray(monthRows) || !Array.isArray(recent)) return monthRows;
+      if (month === current || denied.has(key)) return monthRows;
+      if (!Array.isArray(monthRows)) {
+        if (Array.isArray(recent)) {
+          partial.push(key);
+          return recent;
+        }
+        return null;
+      }
+      if (!Array.isArray(recent)) {
+        partial.push(key);
+        return monthRows;
+      }
       return monthRows.concat(
         recent.filter(
           (row) =>
@@ -155,8 +185,13 @@
       Number.isFinite(v) ? v.toFixed(2).replace(".", ",") + " €" : "";
     if (interrupted.includes("personalTalks") && interrupted.includes("generalTalks"))
       interrupted.push("talks");
+    const fullHomework = Array.isArray(work?.items);
+    const homework = fullHomework ? work.items : denied.has("homework") ? null : week?.homeworks;
+    if (!fullHomework && Array.isArray(homework)) partial.push("homework");
+    if (Array.isArray(talks?.talks) !== Array.isArray(meetings?.overallTalks))
+      partial.push("talks");
     const resultData = {
-      interrupted,
+      interrupted, partial,
       materials: Array.isArray(folders)
         ? list(folders).flatMap((t) =>
             list(t.folders).flatMap((f) => {
@@ -277,7 +312,7 @@
         true,
       ),
       homework: rows(
-        work?.items ?? week?.homeworks,
+        homework,
         (h) => [
           clean(h.expiryDate || h.assignmentDate),
           clean(h.subjectDesc) || "Compito",
