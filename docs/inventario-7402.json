@@ -1,0 +1,67 @@
+{
+  "build": 7402,
+  "version": "5.13.2",
+  "apk": [
+    {
+      "id": "arm64_v8a",
+      "sha256": "9f078f7f3ca034af7cd7a01cd33fdb0bb88ad58283f3cc22fd9e65c5855e44e3",
+      "entries": 12,
+      "bytes": 37194830
+    },
+    {
+      "id": "base",
+      "sha256": "2de2ccf168e994f30960a8a512b78700866032fc2b373c8201bc5b6193f1ddd5",
+      "entries": 437,
+      "bytes": 27705261
+    },
+    {
+      "id": "en",
+      "sha256": "c8c15d3fcdd06706f2079579050fdeba20fb3c10f8a155a86e2b82a9e57af26b",
+      "entries": 6,
+      "bytes": 33254
+    },
+    {
+      "id": "it",
+      "sha256": "ab0b32efb743759db37bfd0f7c0b7b901047cc40a30e5cd24aace7afd457b457",
+      "entries": 6,
+      "bytes": 10642
+    },
+    {
+      "id": "xxhdpi",
+      "sha256": "c0033433ab6a05695e4a1f2e8a1976153abad1d793e4bc7e8aded7f29c4abe37",
+      "entries": 56,
+      "bytes": 76227
+    }
+  ],
+  "ui": {
+    "pages/ (radice)": 7,
+    "pages/absence": 12,
+    "pages/account_pages": 10,
+    "pages/agenda": 4,
+    "pages/camera": 2,
+    "pages/canteen": 14,
+    "pages/check_password": 8,
+    "pages/data_space": 5,
+    "pages/dismissal": 2,
+    "pages/grades": 10,
+    "pages/home": 43,
+    "pages/lessons": 2,
+    "pages/materials_homework": 12,
+    "pages/meetings": 11,
+    "pages/notes": 5,
+    "pages/noticeboard": 4,
+    "pages/noticeboard_advanced": 7,
+    "pages/noticeboard_ministerial": 3,
+    "pages/pagonline": 5,
+    "pages/pls": 3,
+    "pages/plus_content": 3,
+    "pages/settings": 9,
+    "pages/terms_onboarding": 3,
+    "widgets/ (radice)": 2,
+    "widgets/chat_widget": 2,
+    "widgets/items": 4,
+    "widgets/modals": 3,
+    "widgets/system_widget": 10,
+    "widgets/timeline": 3
+  }
+}
