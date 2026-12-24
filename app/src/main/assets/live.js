@@ -560,13 +560,30 @@ function lessonSummary(index) {
   document.body.append(panel);
   openPanel(panel);
 }
+const gradeSubjects = rows => [...new Set(rows.map(row => row[1]))];
+const gradeTerms = rows => [...new Set(rows.map(row => row[6]).filter(Boolean))].reverse();
+
+// Routes use indices within one snapshot. Rebind by label on same-profile refresh.
+function refreshGradeRoutes(before, after) {
+  stack = stack.map(route => {
+    const match = /^(subject\/|term-)(\d+)$/.exec(route);
+    if (!match) return route;
+    const subject = match[1] === "subject/";
+    const labelsFor = subject ? gradeSubjects : gradeTerms;
+    const label = labelsFor(before)[Number(match[2])];
+    const index = label ? labelsFor(after).indexOf(label) : -1;
+    if (index >= 0) return match[1] + index;
+    // Leave a missing subject for the detail cleanup in liveUpdate.
+    return subject ? "subject/missing" : "grades";
+  });
+}
 function liveRender() {
   const [route, num] = stack[stack.length - 1].split("/");
   let term = /^term-\d+$/.test(route) ? Number(route.slice(5)) : -1;
   const page = term < 0 ? route : "grades";
   document.body.dataset.screen = page;
   const all = profile.grades || [];
-  const subjects = ["subjects","subject","grades"].includes(page) ? [...new Set(all.map(g => g[1]))] : [];
+  const subjects = ["subjects","subject","grades"].includes(page) ? gradeSubjects(all) : [];
   const latest = page !== "today" && page !== "register" ? "" :
     '<article class="card latest"><a href="#grades"><h3 class="between">Valutazioni ' +
     arrow +
@@ -764,9 +781,9 @@ function liveRender() {
       '<a class="action" href="cvplus://refresh">Aggiorna ora</a></article>';
   } else if (services[page]) {
     body =
-      (page === "materials" ? materialFolders() : page === "talks" && profile.talks?.length === 0
+      (page === "materials" ? materialFolders() : page === "talks" && profile.talks?.length === 0 && !incompleteRead("talks")
         ? '<div class="service-empty">' + schoolIcon("users") + 'Nessun colloquio disponibile.</div>'
-        : page === "payments" && profile.payments?.length === 0
+        : page === "payments" && profile.payments?.length === 0 && !incompleteRead("payments")
           ? '<div class="service-empty">' + schoolIcon("wallet") + 'Nessun pagamento disponibile.</div>'
           : items(page)) +
       (page === "talks" ? link("teachers", "Docenti e disponibilità") : "") +
@@ -782,7 +799,7 @@ function liveRender() {
       '<a class="active" href="#attendance">Statistiche</a></div>';
     body = profile.absences ? attendanceCard() + attendanceMonths() : emptyState("Sezione non disponibile.");
   } else if (page === "grades" || page === "subjects" || page === "stats") {
-    const periods = [...new Set(all.map(r => r[6]).filter(Boolean))].reverse();
+    const periods = gradeTerms(all);
     if (term >= periods.length) term = -1;
     more =
       '<div class="tabs grade-tabs"><a href="#grades" class="' +
@@ -930,7 +947,9 @@ function liveRender() {
       '<button class="pick-month" aria-haspopup="dialog">' + schoolIcon("calendar") +
       '<span>Tutti i mesi</span></button>' + body;
   const names = { ...services, ...labels, grades: "Valutazioni", agenda: "Agenda" };
-  const relevant = page === "today" ? daySections :
+  const relevant = page === "today" ? [...daySections, "grades"] :
+    ["subjects","subject","stats"].includes(page) ? ["grades"] :
+    page === "attendance" ? ["absences"] :
     page === "agenda" ? ["agenda","homework","lessons"] :
     page === "register" ? ["grades","absences","agenda","lessons","homework","board"] : [page];
   const failed = relevant.filter(key => names[key] && profile.interrupted?.includes(key) &&
@@ -1052,6 +1071,8 @@ function liveUpdate(data, updated) {
     scrollHistory.length = 0;
     period = "";
     day = 3;
+  } else if (profile) {
+    refreshGradeRoutes(profile.grades || [], data.grades || []);
   }
   if (profile?.month !== data.month || profile?.identity !== data.identity) selected = "";
   profile = data;
@@ -1061,7 +1082,7 @@ function liveUpdate(data, updated) {
     d.setDate(d.getDate() + i - 3);
     return d;
   });
-  while (stack.length > 1 && stack[stack.length - 1].includes("/")) { stack.pop(); scrollHistory.pop(); }
+  while (stack.length > 1 && stack[stack.length - 1].includes("/") && !/^subject\/\d+$/.test(stack[stack.length - 1])) { stack.pop(); scrollHistory.pop(); }
   liveRender();
 }
 document.addEventListener("click", (event) => {

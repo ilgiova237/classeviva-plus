@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       recent:
-        description: Upgrade from 0.9.24 to current beta with simulated data
+        description: Upgrade from 0.9.25 to current beta with simulated data
         type: boolean
         default: false
       upgrades:
@@ -55,15 +55,15 @@ jobs:
       - if: inputs.recent && !inputs.upgrades
         uses: actions/checkout@v5
         with:
-          ref: dc40167e5b6ffd33e3e1a38f5dfc423b4eeb7d09
+          ref: 2e68ff88bfa6faa5823d2b95c613aafa566ddcb2
           path: previous
           persist-credentials: false
       - if: inputs.recent && !inputs.upgrades
         run: |
           set -eu
-          (cd previous && TEST_VERSION=0.9.24 python "$GITHUB_WORKSPACE/tests/mock_portal.py" && gradle :app:assembleDebug)
+          (cd previous && TEST_VERSION=0.9.25 python "$GITHUB_WORKSPACE/tests/mock_portal.py" && gradle :app:assembleDebug)
           cp previous/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/previous.apk"
-          TEST_VERSION=0.9.25 python tests/mock_portal.py
+          TEST_VERSION=0.9.26 python tests/mock_portal.py
           gradle :app:assembleDebug
       - if: '!inputs.upgrades && !inputs.recent'
         run: |
