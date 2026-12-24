@@ -394,8 +394,13 @@ function items(key, filter = () => true, mini = false, indices = null) {
           (grade || (key === "board" && document.body.dataset.screen === "board")
             ? "" : "<p>" + esc(row[3]) + "</p>") +
           "</div>" +
-          schoolIcon("chevron-right") +
-          "</a>"
+          (key==="homework" && document.body.dataset.screen==="today"
+            ? '<span role="img" aria-label="'+(row[5]?"Svolto":"Da svolgere")+'" class="task-state '+(row[5]?"done":"")+'">'+schoolIcon("check")+'</span>'
+            : schoolIcon("chevron-right")) +
+          "</a>" +
+          (key==="homework" && document.body.dataset.screen==="today" && row[3] &&
+            (row[3].length>70 || row[3].split("\n").length>3)
+            ? '<button class="read-homework" aria-expanded="false">Vedi di più</button>' : "")
         );
       })
       .join("") || '<p class="small">Nessun elemento nel periodo.</p>'
@@ -444,7 +449,7 @@ function attendanceMonths() {
     const title = key ? new Date(key + "-01T12:00:00").toLocaleDateString("it-IT",
       {month:"long",year:"numeric"}) : "Senza data";
     const counts = months.get(key);
-    return '<article class="card month-stats"><h3>' + esc(title) + '</h3>' +
+    return '<article class="card month-counts"><h3>' + esc(title) + '</h3>' +
       ["Assenze","Ritardi","Uscite","Altri eventi","Da giustificare"].map((label,i) =>
         i >= 3 && !counts[i] ? "" : '<div class="between"><span>' + label +
         '</span><b>' + counts[i] + '</b></div>').join("") + '</article>';
@@ -580,7 +585,8 @@ function refreshGradeRoutes(before, after) {
 function liveRender() {
   const [route, num] = stack[stack.length - 1].split("/");
   let term = /^term-\d+$/.test(route) ? Number(route.slice(5)) : -1;
-  const page = term < 0 ? route : "grades";
+  const page = term >= 0 ? "grades" : route === "disciplinary" ? "notes" :
+    ["donations","paid"].includes(route) ? "payments" : route;
   document.body.dataset.screen = page;
   const all = profile.grades || [];
   const subjects = ["subjects","subject","grades"].includes(page) ? gradeSubjects(all) : [];
@@ -617,9 +623,9 @@ function liveRender() {
     const date = days[day];
     const firstDay = Math.max(0, Math.min(3, day - 3));
     more =
-      '<div class="strip-month">' +
-      italianDate(date,"month",{month:"long"}) +
-      '</div><div class="days">' +
+      '<button class="strip-month" aria-label="Seleziona data">' +
+      italianDate(date,"month",{month:"long"}) + ' ▾' +
+      '</button><div class="days">' +
       days
         .slice(firstDay, firstDay + 7)
         .map((d, index) => {
@@ -682,9 +688,28 @@ function liveRender() {
         "lessons",
         (r) => r[0] >= localDate(days[3]) && r[0] <= localDate(days[9]),
       );
+  } else if (["ministerial","schoolWeb","previousYear","support","schoolInfo","schoolBadge"].includes(page)) {
+    const [label,description] = {
+      ministerial:["Bacheca Ministeriale","Per le comunicazioni ministeriali, cerca Bacheca Ministeriale nel portale."],
+      schoolWeb:["ClasseViva Web","Consulta il registro e i servizi messi a disposizione dalla scuola."],
+      previousYear:["Anno precedente web","Seleziona l’anno precedente nel portale, se disponibile per il tuo profilo."],
+      support:["Assistenza","Per ricevere assistenza sul registro, apri il portale o contatta la segreteria della scuola."],
+      schoolInfo:["Presentazione Scuola","Cerca le informazioni sul tuo istituto nel portale della scuola."],
+      schoolBadge:["Visualizza Badge","Per il badge valido usa l’app ufficiale o il servizio indicato dalla scuola. ClasseViva+ non genera un codice sostitutivo."]
+    }[page];
+    title = label;
+    body = '<article class="card"><h3>'+label+'</h3><p>'+description+'</p></article>'+portalLink();
+  } else if (page === "scan") {
+    title="Scansiona QR Code";
+    body='<article class="card"><h3>Leggi un codice</h3><p>Scatta una foto ravvicinata o scegli un’immagine. Il risultato viene mostrato sul telefono senza aprire collegamenti.</p></article>'+
+      '<a class="action" href="cvplus://photo">Scatta foto</a><a class="action outline" href="cvplus://pick">Scegli immagine</a>';
   } else if (page === "account") {
     body =
       accountCards() +
+      [["schoolBadge","Visualizza Badge","id-card"],["scan","Scansiona QR Code","camera"],
+       ["schoolInfo","Presentazione Scuola","institution"],["support","Assistenza","support"],
+       ["previousYear","Anno precedente web","history"]].map(([key,text,glyph])=>
+        '<a class="card account-option" href="#'+key+'">'+schoolIcon(glyph)+'<b>'+text+'</b></a>').join("") +
       '<a class="card between" href="#preferences">' + schoolIcon("settings") +
       '<b>Aspetto del registro</b>' + arrow + '</a>' +
       (profile.slot === 2
@@ -702,7 +727,8 @@ function liveRender() {
           (themeChoice === value ? " checked" : "") + '></label>').join("") +
       '<p class="small">La scelta vale fino alla chiusura del registro.</p></article>';
   } else if (page === "menu") {
-    body =
+    title = "ClasseViva Extra";
+    body = extraCover(true) +
       accountCards() +
       link("account", "Account") +
       '<div class="grid">' +
@@ -779,25 +805,63 @@ function liveRender() {
       '<ul class="sync-list">' + rows.join("") + '</ul>' +
       '<p class="small">Le sezioni disponibili dipendono dalla scuola e dal profilo.</p>' +
       '<a class="action" href="cvplus://refresh">Aggiorna ora</a></article>';
+  } else if (page === "notes") {
+    const discipline = route === "disciplinary";
+    more = '<div class="tabs work-tabs"><a href="#notes" class="'+(!discipline?"active":"")+'">Annotazioni</a>'+
+      '<a href="#disciplinary" class="'+(discipline?"active":"")+'">Note disciplinari</a></div>';
+    const matchesTab = row => (row[1] !== "Annotazione") === discipline;
+    body = (incompleteRead("notes") && !profile.notes?.some(matchesTab)
+      ? emptyState("Lettura incompleta per questa sezione.",profile.offline)
+      : items("notes",matchesTab)) + portalLink();
+  } else if (page === "payments") {
+    more = '<div class="tabs work-tabs payment-tabs">' +
+      [["payments","Scadenze"],["donations","Erogazioni liberali"],["paid","Pagamenti"]].map(([key,text])=>
+        '<a href="#'+key+'" class="'+(route===key?"active":"")+'">'+text+'</a>').join("")+'</div>';
+    if (route === "donations") {
+      body = '<article class="card"><h3>Erogazioni liberali</h3><p>Consulta le iniziative della scuola nel portale.</p></article>';
+    } else {
+      // A payment can be partial. Keep all deadlines even when a transfer is recorded.
+      const visible = row => route !== "paid" ||
+        Number(String(row[5] || "").replace(" €","").replace(",",".")) > 0;
+      body = profile.payments && !profile.payments.some(visible) && incompleteRead(page)
+        ? emptyState("Lettura incompleta per questa sezione.",profile.offline)
+        : profile.payments && !profile.payments.some(visible)
+        ? '<div class="service-empty">'+schoolIcon("payment")+'Pagina vuota</div>'
+        : items(page,visible);
+    }
+    body += portalLink();
   } else if (services[page]) {
     body =
       (page === "materials" ? materialFolders() : page === "talks" && profile.talks?.length === 0 && !incompleteRead("talks")
         ? '<div class="service-empty">' + schoolIcon("users") + 'Nessun colloquio disponibile.</div>'
-        : page === "payments" && profile.payments?.length === 0 && !incompleteRead("payments")
-          ? '<div class="service-empty">' + schoolIcon("wallet") + 'Nessun pagamento disponibile.</div>'
-          : items(page)) +
+        : items(page)) +
       (page === "talks" ? link("teachers", "Docenti e disponibilità") : "") +
       portalLink();
   } else if (page === "agenda") body = calendar();
   else if (page === "absences") {
-    more = '<div class="tabs absence-tabs"><a class="active" href="#absences">Eventi</a>' +
+    more = '<div class="tabs absence-tabs"><a class="active" href="#absences">Assenze</a>' +
       '<a href="#attendance">Statistiche</a></div>';
-    body = items(page);
+    if (!profile.absences?.length) body=items(page);
+    else {
+      const byStatus = new Map();
+      profile.absences.forEach((row,index)=>{
+        const status=["Da giustificare","In attesa","Giustificato"].find(s=>row[2].includes(s)) || "Altri eventi";
+        if (!byStatus.has(status)) byStatus.set(status,[]);
+        byStatus.get(status).push(index);
+      });
+      body=[...byStatus].map(([status,indices])=>'<section class="event-group"><h3>'+
+        (status==="Giustificato"?"Giustificate":status)+'</h3>'+items(page,undefined,false,indices)+'</section>').join("");
+    }
   } else if (page === "attendance") {
     title = "Assenze";
-    more = '<div class="tabs absence-tabs"><a href="#absences">Eventi</a>' +
+    more = '<div class="tabs absence-tabs"><a href="#absences">Assenze</a>' +
       '<a class="active" href="#attendance">Statistiche</a></div>';
-    body = profile.absences ? attendanceCard() + attendanceMonths() : emptyState("Sezione non disponibile.");
+    body = profile.absences ? attendanceCard() +
+      schoolMonths(profile.absences.map(([date,type])=>[date.slice(0,10),
+        type.startsWith("Assenza") ? "absent" : type.startsWith("Ritardo") ? "late" :
+        type.startsWith("Uscita") ? "out" : "multiple"]), new Date()) +
+      '<details class="card"><summary>Conteggi mensili</summary>'+attendanceMonths()+'</details>'
+      : emptyState("Sezione non disponibile.");
   } else if (page === "grades" || page === "subjects" || page === "stats") {
     const periods = gradeTerms(all);
     if (term >= periods.length) term = -1;
@@ -842,7 +906,7 @@ function liveRender() {
           r[0].slice(0, 7).replace("-", "") === profile.month,
       );
   if (page === "materials" || page === "homework") {
-    title = "Compiti / Materiali";
+    title = "Compiti/Materiali";
     more = '<div class="tabs work-tabs">' + [["homework","Compiti"],["materials","Materiali"]]
       .map(([key,label]) => '<a href="#' + key + '" class="' +
         (page === key ? "active" : "") + '">' + label + '</a>').join("") + '</div>';
@@ -1086,6 +1150,15 @@ function liveUpdate(data, updated) {
   liveRender();
 }
 document.addEventListener("click", (event) => {
+  if (event.target.closest(".strip-month")) return pickToday();
+  const expand = event.target.closest(".read-homework");
+  if (expand) {
+    const open=expand.getAttribute("aria-expanded")!=="true";
+    expand.setAttribute("aria-expanded",String(open));
+    expand.textContent=open?"Mostra meno":"Vedi di più";
+    expand.previousElementSibling.classList.toggle("show-description",open);
+    return;
+  }
   const search = event.target.closest(".toggle-search");
   if (search) {
     const active = document.body.classList.toggle("search-open");
@@ -1223,6 +1296,54 @@ function detailsSheet(key, id) {
   sheet.onclose = () => sheet.remove();
   document.body.append(sheet);
   openPanel(sheet);
+}
+function pickToday() {
+  const panel=document.createElement("dialog");
+  panel.className="filters-sheet school-calendar";
+  const content=document.createElement("div");
+  panel.append(content);
+  panel.setAttribute("aria-label","Seleziona data");
+  let choice=day;
+  const monthOf = date => new Date(date.getFullYear(),date.getMonth(),1);
+  let month=monthOf(days[day]);
+  function draw() {
+    const year=month.getFullYear(), m=month.getMonth();
+    const label=italianDate(month,"yearMonth",{month:"long",year:"numeric"});
+    const count=new Date(year,m+1,0).getDate();
+    const caption=italianDate(days[choice],"pickedDay",{weekday:"short",day:"numeric",month:"short"});
+    const first=monthOf(days[0]), last=monthOf(days[days.length-1]);
+    content.innerHTML='<small>Seleziona data</small><h2>'+esc(caption)+'</h2>'+
+      '<div class="between"><b>'+esc(label)+'</b><div>'+
+      '<button data-shift="-1" aria-label="Mese precedente" '+(month<=first?"disabled":"")+'>‹</button>'+
+      '<button data-shift="1" aria-label="Mese seguente" '+(month>=last?"disabled":"")+'>›</button></div></div>'+
+      '<div class="month-grid">'+[..."LMMGVSD"].map(d=>'<small>'+d+'</small>').join("")+
+      '<span></span>'.repeat((month.getDay()+6)%7)+
+      Array.from({length:count},(_,i)=>{
+        const date=localDate(new Date(year,m,i+1));
+        const idx=days.findIndex(d=>localDate(d)===date);
+        return '<button data-choice="'+idx+'" aria-pressed="'+(idx===choice)+'" '+
+          (idx<0?"disabled":"")+'>'+(i+1)+'</button>';
+      }).join("")+'</div><p class="small">Per le altre date consulta Agenda.</p>'+
+      '<div class="calendar-actions"><button data-cancel>Annulla</button><button data-apply>OK</button></div>';
+  }
+  content.onclick=e=>{
+    const button=e.target.closest("button");
+    if (!button || button.disabled) return;
+    if (button.hasAttribute("data-cancel")) return panel.dismiss();
+    if (button.hasAttribute("data-apply")) {
+      day=choice;
+      panel.dismiss();
+      liveRender();
+      return;
+    }
+    if (button.dataset.shift) month=new Date(month.getFullYear(),month.getMonth()+Number(button.dataset.shift),1);
+    else choice=Number(button.dataset.choice);
+    draw();
+  };
+  draw();
+  panel.onclose=()=>panel.remove();
+  document.body.append(panel);
+  openPanel(panel);
 }
 function pickMonth(button) {
   const workMonths = [...new Set(profile.homework.map(r => r[0].slice(0,7))

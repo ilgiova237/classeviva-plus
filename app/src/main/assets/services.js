@@ -40,6 +40,7 @@ const menuGroups = [
       ["pagamenti", "Pagamenti", "wallet"],
       ["pls", "Progettazione didattica", "file-text"],
       ["extra", "ClasseViva Extra", "star"],
+      ["shop", "Shop", "shopping-bag"],
       ["servizi", "Altre funzionalità", "layout-grid"],
     ],
   ],
@@ -53,7 +54,7 @@ const menuGroups = [
   ],
 ];
 function menuPage() {
-  return (
+  return (extraCover(false) +
     `<a class="identity card" href="#profilo"><span class="initials">AL</span><div class="grow"><b>Andrea Leone</b><br><small>3A · ${demo.get("family") ? "Famiglia" : "Studente"} · Demo</small></div>${icon("chevron-right")}</a><div class="quick">${[
       ["mensa", "Mensa", "utensils"],
       ["pagamenti", "Pagamenti", "wallet"],
@@ -235,7 +236,10 @@ function schoolBoard(i) {
   );
 }
 function absenceStats() {
+  const records = events.map(([type,day])=>["2024-10-"+String(day).padStart(2,"0"),
+    ({A:"absent",R:"late",U:"out"})[type] || "multiple"]);
   return (
+    schoolMonths(records,new Date(2024,9,1)) +
     box(
       "Ottobre 2024",
       `<div class="month-grid">${"LMMGVSD"

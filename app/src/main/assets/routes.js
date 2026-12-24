@@ -23,9 +23,12 @@ function otherScreen(page, id) {
           ),
       );
     case "pagamenti":
-      return view("Pagamenti", payments(id === "storico"), "menu", [
-        ["0", "Da pagare"],
-        ["storico", "Pagati"],
+      return view("PagoOnline", id === "erogazioni"
+        ? box("Erogazioni liberali", "Consulta le iniziative disponibili nel portale della scuola.")
+        : payments(id === "storico"), "menu", [
+        ["0", "Scadenze"],
+        ["erogazioni", "Erogazioni liberali"],
+        ["storico", "Pagamenti"],
       ]);
     case "pagamento":
       return view("Dettaglio pagamento", bill(id, false), "pagamenti");
@@ -170,6 +173,13 @@ function otherScreen(page, id) {
           entry("web", "Risorse della demo", "book-open"),
         "impostazioni",
       );
+    case "precedente":
+      return view("Anno precedente web", box("Anno scolastico precedente",
+        "La demo contiene un solo anno. Per consultare lo storico, apri il portale della scuola e scegli l’anno disponibile.") +
+        '<a class="action" href="cvplus://digital">Apri il portale ufficiale</a>', "didattica");
+    case "portale":
+      return view("ClasseViva Web", box("Registro sul web", "Apri il portale ufficiale per consultare i servizi della scuola.") +
+        '<a class="action" href="cvplus://digital">Apri il portale ufficiale</a>', "didattica");
     case "web":
       return view(
         "Risorse",

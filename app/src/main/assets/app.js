@@ -228,14 +228,14 @@ function render() {
         body = configure();
         break;
       case "compiti":
-        title = "Compiti";
+        title = "Compiti/Materiali";
         parent = "didattica";
         tabs = [
           ["0", "Tutti"],
           ["todo", "Da svolgere"],
           ["done", "Svolti"],
         ];
-        body = taskList(id);
+        body = workSwitch(false) + taskList(id);
         break;
       case "note":
         title = "Note";
@@ -284,7 +284,7 @@ function render() {
         break;
       }
       case "assenze":
-        title = "Assenze & Libretto Web";
+        title = "Assenze";
         parent = "registro";
         tabs = [
           ["0", "Assenze"],
@@ -312,7 +312,7 @@ function render() {
         break;
       case "menu":
         section = "menu";
-        title = "Extra";
+        title = "ClasseViva Extra";
         body = menuPage();
         break;
       case "impostazioni":
@@ -322,7 +322,7 @@ function render() {
         body = preferences() + preferencesLinks();
         break;
       case "profilo":
-        title = "Profilo";
+        title = "Account";
         section = "menu";
         parent = "menu";
         body = profile();
@@ -344,13 +344,13 @@ function render() {
         body = functionTiles(false);
         break;
       case "materiali":
-        title = "Materiale didattico";
+        title = "Compiti/Materiali";
         parent = "didattica";
         tabs = [
           ["0", "Materiali"],
           ["cartelle", "Cartelle"],
         ];
-        body = id === "cartelle" ? folderView() : materialView();
+        body = workSwitch(true) + (id === "cartelle" ? folderView() : materialView());
         break;
       case "lezioni":
         title = "Lezioni";
@@ -485,7 +485,7 @@ document.addEventListener("click", (e) => {
     else navigate(a.hash, true);
     return;
   }
-  navigate(a.hash, !!a.closest(".tabs"));
+  navigate(a.hash, !!a.closest(".tabs,.work-switch"));
 });
 let touchStart;
 document.addEventListener(

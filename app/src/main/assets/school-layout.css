@@ -1,0 +1,75 @@
+/* Reference screen 7402, with system bars excluded from the viewport. */
+body[data-screen] .function-tiles { gap:clamp(6px,2.1vw,10px); }
+body[data-screen] .function-tiles a {
+  min-height:clamp(79px,24.5vw,110px);
+  align-content:start;
+  padding:clamp(12px,4vw,18px) 2px 6px;
+  border-radius:clamp(10px,3vw,15px);
+  border:1px solid #8882;
+  gap:4px;
+  font:700 clamp(12px,3.55vw,16px)/1.21 Gilroy,sans-serif;
+}
+body[data-screen] .function-tiles svg {width:clamp(22px,6.6vw,32px);height:clamp(22px,6.6vw,32px)}
+body[data-screen] .function-tiles a:active {transform:scale(.97)}
+body[data-screen] .work-switch {display:flex;gap:7px;margin:0 0 15px}
+.work-switch a {padding:10px 18px;font-weight:bold;border-radius:22px;background:var(--surface)}
+.work-switch a[aria-current] {background:var(--red);color:white}
+body[data-screen] .payment-tabs a, body[data-screen="pagamenti"] header .tabs a {
+  flex:0 0 auto;padding:12px clamp(8px,2.6vw,14px);font-size:clamp(11px,3.45vw,15px)
+}
+body[data-screen] .school-months .month-stats {
+  padding:clamp(10px,3.3vw,15px) clamp(12px,4.2vw,20px);
+  margin:0 0 7px;border-radius:12px;
+  border:1px solid #8882;
+}
+.month-stats b {font:700 clamp(14px,4vw,18px)/1.1 Gilroy,sans-serif}
+.day-dots {display:flex;gap:clamp(1px,.37vw,2px);margin-top:7px}
+.day-dots i {flex:1;aspect-ratio:1;border-radius:50%;background:currentColor}
+.day-dots .neutral {color:#a6a6a6}
+.day-dots .absent,.dot-key .absent::before {color:#db1016}
+.day-dots .late,.dot-key .late::before {color:#e79100}
+.day-dots .out,.dot-key .out::before {color:#1593d4}
+.day-dots .multiple,.dot-key .multiple::before {color:#987cda}
+.dot-key {display:flex;gap:4px 12px;flex-wrap:wrap;font-size:13px}
+.dot-key span::before {content:"●";margin-right:5px}
+.month-counts .between {padding-block:7px;border-top:1px solid #8883}
+.month-counts h3::first-letter {text-transform:uppercase}
+body[data-screen="account"] .account-option.card {justify-content:flex-start;padding:15px 12px;min-height:54px}
+body[data-screen="account"] .account-option.card b {font-size:15px}
+.extra-cover {text-align:center;padding:clamp(12px,3vw,18px) 0 30px;margin:0 auto 15px;max-width:460px}
+.extra-cover h2 {margin:24px auto 10px;font:700 clamp(18px,5vw,22px)/1.15 Gilroy,sans-serif}
+.extra-cover p {margin:12px auto;font:500 clamp(15px,4.1vw,18px)/1.3 Gilroy,sans-serif;max-width:32ch}
+.extra-cover>a {display:inline-block;font-weight:bold;padding:11px 15px;text-decoration:underline;text-underline-offset:4px}
+.extra-art {width:94%;aspect-ratio:1;max-width:360px;position:relative;margin:0 auto;isolation:isolate;font-size:clamp(7px,2vw,10px)}
+.extra-art::before {content:"";position:absolute;inset:1%;z-index:-2;border-radius:50%;background:linear-gradient(155deg,#ed0028,#b80019 62%,#76080b)}
+.extra-art .mini-phone {position:absolute;width:37%;height:78%;left:31%;top:11%;border:3px solid #29272a;border-radius:12% / 6%;box-shadow:0 4px 9px #0005,inset 0 0 0 1px #999;background:#f8f6f7;color:#241e27;overflow:hidden;text-align:left;transform:rotate(-1deg)}
+.extra-art .mini-phone:first-child {left:4%;top:19%;transform:rotate(-5deg);z-index:1}
+.extra-art .mini-phone:last-child {left:61%;top:5%;transform:rotate(5deg);z-index:-1}
+.extra-art .mini-phone:before {content:"";position:absolute;left:32%;width:36%;height:4%;background:#252427;border-radius:0 0 9px 9px}
+.extra-art .mini-phone b {display:block;background:linear-gradient(110deg,#c4181c,#e04a40);color:white;padding:18% 7% 7%;font:700 1.1em Gilroy,sans-serif}
+.extra-art .mini-phone i {display:block;margin:10% 6%;border-radius:3px;background:linear-gradient(90deg,#d9d4db 63%,transparent 63%) 50% 30%/85% 12% no-repeat,linear-gradient(90deg,#e1dee5 88%,transparent 88%) 50% 67%/85% 10% no-repeat,white;height:10%;box-shadow:0 1px 3px #31213c20}
+.extra-art .mini-phone strong {display:block;text-align:center;font-size:1.75em;color:#8f2325}
+.extra-art .mini-phone em {position:absolute;bottom:6%;right:7%;width:35%;height:6%;border-radius:10px;background:#d12527}
+.extra-art .mini-book {margin:7%;border-radius:6%;display:grid;place-items:center;height:45%;background:linear-gradient(135deg,#cadaff,#6399ed);color:#133874}
+.extra-art .mini-book svg {width:55%;height:auto}
+@media (max-height:640px) { .extra-art {max-width:225px} }
+body[data-screen="today"] .strip-month {display:block;background:none;color:white;border:0;padding:3px 4px 3px 0;font:500 11px Gilroy,sans-serif}
+.school-calendar {width:min(90vw,360px);padding:20px;border-radius:22px;border:none;background:var(--surface);color:inherit}
+.school-calendar h2 {font-size:26px;margin:12px 0 18px}
+.school-calendar button {background:none;border:0;font:inherit;color:inherit;padding:8px}
+.school-calendar [data-shift] {font-size:24px;padding:5px 13px}
+.school-calendar button:disabled {opacity:.28;cursor:default}
+.school-calendar .month-grid button[aria-pressed=true] {border-radius:50%;background:#c00813;color:white}
+.school-calendar .calendar-actions {display:flex;justify-content:flex-end;gap:14px}
+.school-calendar .calendar-actions button {color:var(--accent,var(--red));font-weight:bold;min-width:48px}
+[data-appearance="dark"] .school-calendar .calendar-actions button {color:#ff7373}
+.task-state {display:grid;place-items:center;align-self:start;flex:none;width:29px;height:29px;border-radius:50%;background:#8882;color:#888}
+.task-state.done {background:#548319;color:white}
+.task-state svg {width:17px;height:17px}
+body[data-screen="today"] .row.show-description p {display:block;white-space:pre-wrap;overflow:visible}
+.read-homework {display:block;margin:-6px 0 9px auto;padding:8px 14px;background:none;border:0;color:inherit;font-weight:600}
+.event-group h3 {margin:20px 0 12px}
+.event-group:not(:has(.row:not([hidden]))) {display:none}
+body[data-screen="pagamenti"] header .tabs a:not(.active) {background:#ffffff28}
+body[data-screen="didattica"] header .title,body[data-screen="menu"] header .title,body[data-screen="didactics"] header .title {font:700 clamp(22px,6.6vw,29px)/1.15 Gilroy,sans-serif}
+body[data-screen="menu"] .extra-cover {padding-bottom:clamp(35px,10vh,100px)}

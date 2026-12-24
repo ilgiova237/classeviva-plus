@@ -57,7 +57,7 @@ def tap(x,y):
     adb("shell","input","tap",str(round(x*width)),str(round(y*height)))
     time.sleep(2)
 
-def find_label(label, click=False):
+def find_label(label, click=False, scroll=False):
     import xml.etree.ElementTree as ET
     import re
     tree = ET.Element("empty")
@@ -75,9 +75,13 @@ def find_label(label, click=False):
             if label.casefold() in (item.get("text","")+" "+item.get("content-desc","")).casefold() and item.get("enabled")=="true":
                 if click:
                     x,y,r,b = map(int,re.findall(r"\d+",item.get("bounds")))
+                    if scroll and (b <= y or (y+b)/2 > height*.84):
+                        break
                     tap((x+r)/2/width,(y+b)/2/height)
                 print("Verified",label,flush=True)
                 return
+        if scroll:
+            adb("shell","input","swipe",str(width//2),str(int(height*.76)),str(width//2),str(int(height*.32)),"480")
     raise AssertionError("Missing "+label+" "+str([i.get("text") for i in tree.iter("node")][:25]))
 
 if __name__ == "__main__":
@@ -102,11 +106,11 @@ if __name__ == "__main__":
         assert len({first,registry,edit})==3 and after!=edit
         find_label("Extra",True)
         menu=wait_for_content("menu")
-        find_label("Mensa",True)
+        find_label("Mensa",True,scroll=True)
         meal=wait_for_content("mensa")
         assert menu!=meal and menu!=after
         adb("shell","input","keyevent","4")
-        find_label("Dati reali", True)
+        find_label("Dati reali", True,scroll=True)
         find_label("Mantieni", True)
         find_label("Apri web.spaggiari.eu", True)
         find_label("Leggi dati", True)
@@ -124,7 +128,7 @@ if __name__ == "__main__":
         find_label("Aggiorna", True)
         find_label("Poesia")
         find_label("Extra", True)
-        find_label("Sincronizzazione", True)
+        find_label("Sincronizzazione", True,scroll=True)
         find_label("Salva copia offline", True)
         find_label("Elimina copia offline")
         find_label("Categorie di avvisi", True)
@@ -139,7 +143,7 @@ if __name__ == "__main__":
         find_label("Geografia")
         adb("shell","pm","grant","it.classevivaplus.demo","android.permission.POST_NOTIFICATIONS")
         find_label("Extra", True)
-        find_label("Sincronizzazione", True)
+        find_label("Sincronizzazione", True,scroll=True)
         find_label("3 / 4")
         print("Verified alert preferences after restart",flush=True)
         find_label("Attiva sincronizzazione", True)
@@ -165,8 +169,8 @@ if __name__ == "__main__":
         find_label("Matematica")
         find_label("Extra", True)
         adb("shell","input","swipe","340","1180","340","380","400")
-        find_label("Esci e rimuovi", True)
-        find_label("Dati reali", True)
+        find_label("Esci e rimuovi", True,scroll=True)
+        find_label("Dati reali", True,scroll=True)
         assert b"register.v1" not in adb("exec-out","run-as","it.classevivaplus.demo","ls","no_backup")
         find_label("Mantieni")
         find_label("Esci", True)
