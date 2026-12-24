@@ -137,10 +137,22 @@ function otherScreen(page, id) {
         ) + toggle("terms", "Ho letto la nota informativa"),
         "termini",
       );
+    case "confronto":
+      return view(
+        "Confronto",
+        box("ClasseViva+ 0.9.27", "Confronto con ClasseViva 5.13.2 per Android in tema scuro. La registrazione mostra solo alcune schermate.") +
+          box("Funzioni", "Nell’originale ci sono 13 riquadri. Qui sono 12. Compiti e Materiali sono separati e manca la scorciatoia per l’anno precedente.") +
+          box("Valutazioni e assenze", "Cambiano i filtri dei voti. Per le assenze, l’originale mostra una fila di punti per ogni mese. Il registro interno usa conteggi.") +
+          box("Agenda e pagamenti", "L’originale mostra una linea del tempo e tre schede in PagoOnline. Qui trovi un calendario in Agenda e un elenco per i pagamenti.") +
+          box("Account e accesso", "Extra e Account hanno contenuti diversi. SPID e CIE aprono il portale esterno. I dati di quella sessione non entrano nel registro interno.") +
+          box("Come abbiamo verificato", "Abbiamo confrontato i pacchetti Android e le schermate del video. Le 61 destinazioni della demo sono state provate con dati inventati. Restano da verificare il tema chiaro originale e le animazioni sul telefono."),
+        "versione",
+      );
     case "versione":
       return view(
         "Versione applicazione",
-        box("ClasseViva+", "0.9.7 Beta · Android") +
+        box("ClasseViva+", demoVersion + " Beta · Android") +
+          entry("confronto", "Confronto con l’originale", "list-checks") +
           entry("migrazione", "Studenti e Famiglie", "info") +
           entry("web", "Risorse della demo", "book-open"),
         "impostazioni",

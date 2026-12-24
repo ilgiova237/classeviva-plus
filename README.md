@@ -8,6 +8,10 @@ Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La
 
 Il codice sorgente originale di ClasseViva+ è distribuito con [licenza MIT](LICENSE). Sono esclusi marchi, loghi, font, icone, illustrazioni, schermate, dipendenze e altre risorse di terzi, che restano soggetti ai rispettivi diritti. La licenza non concede accesso ai servizi Spaggiari. Questa versione non incorpora codice di Skoolio.
 
+## 0.9.27 Beta · Confronto con l’originale
+
+[Leggi il confronto con ClasseViva 5.13.2](docs/confronto-0.9.27.md) per le differenze osservate nel video, la mappa dei 73 riferimenti e i limiti delle prove. Nella demo trovi la sintesi in Impostazioni → Versione applicazione → Confronto con l’originale. Corretto il numero versione nella demo.
+
 ## 0.9.26 Beta · Valutazioni
 
 - Quando aggiorni il registro, la materia e il periodo restano selezionati anche se cambia l’ordine dei voti. Se la materia scompare, torni all’elenco.

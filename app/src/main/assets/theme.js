@@ -1,3 +1,4 @@
+const demoVersion = "0.9.27";
 const modes = { light: "Chiaro", dark: "Scuro", system: "Sistema" };
 const preferred = window.matchMedia("(prefers-color-scheme: dark)");
 let currentMode = "system";
@@ -26,7 +27,7 @@ function preferences() {
     )
     .join(
       "",
-    )}</div><hr><small>Con Sistema l’app segue il tema del dispositivo.</small></div><div class="card"><h3>ClasseViva+</h3>Versione 0.9.7 Beta<br><small>Demo indipendente · Dati di esempio</small></div>`;
+    )}</div><hr><small>Con Sistema l’app segue il tema del dispositivo.</small></div><div class="card"><h3>ClasseViva+</h3>Versione ${demoVersion} Beta<br><small>Demo indipendente · Dati di esempio</small></div>`;
 }
 applyMode();
 preferred.addListener(applyMode);
