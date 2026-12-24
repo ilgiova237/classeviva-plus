@@ -140,7 +140,7 @@ function otherScreen(page, id) {
     case "confronto":
       return view(
         "Confronto",
-        box("ClasseViva+ 0.9.27", "Confronto con ClasseViva 5.13.2 per Android in tema scuro. La registrazione mostra solo alcune schermate.") +
+        box("Confronto della 0.9.27", "Confronto con ClasseViva 5.13.2 per Android in tema scuro. La registrazione mostra solo alcune schermate.") +
           box("Funzioni", "Nell’originale ci sono 13 riquadri. Qui sono 12. Compiti e Materiali sono separati e manca la scorciatoia per l’anno precedente.") +
           box("Valutazioni e assenze", "Cambiano i filtri dei voti. Per le assenze, l’originale mostra una fila di punti per ogni mese. Il registro interno usa conteggi.") +
           box("Agenda e pagamenti", "L’originale mostra una linea del tempo e tre schede in PagoOnline. Qui trovi un calendario in Agenda e un elenco per i pagamenti.") +
@@ -148,10 +148,23 @@ function otherScreen(page, id) {
           box("Come abbiamo verificato", "Abbiamo confrontato i pacchetti Android e le schermate del video. Le 61 destinazioni della demo sono state provate con dati inventati. Restano da verificare il tema chiaro originale e le animazioni sul telefono."),
         "versione",
       );
+    case "inventario":
+      return view(
+        "Inventario REA",
+        box("ClasseViva 5.13.2", "Build 7402 · Android ARM64<br><small>Pacchetto base e quattro split per architettura, lingue e grafica.</small>") +
+          box("517 file verificati", "237 XML · 2 file DEX · 7 librerie native<br>1.440 identificatori di risorse Android") +
+          box("4.038 percorsi Dart", "1.844 appartengono al pacchetto ClasseViva. Di questi, 208 riguardano l’interfaccia, 1.500 i domini dell’app, 132 il nucleo e 4 l’avvio e la configurazione.") +
+          box("Interfaccia", "184 riferimenti nella cartella delle pagine e 24 in quella dei componenti. Sono riferimenti a file, non il numero delle schermate.") +
+          box("Risorse grafiche", "25 font, 10 immagini SVG, 63 immagini PNG o WebP e 3 animazioni di avvio.") +
+          box("Limiti della verifica", "L’inventario descrive i file disponibili. Schermate dopo l’accesso, contenuti remoti e comportamento delle animazioni richiedono prove sul dispositivo.") +
+          entry("confronto", "Differenze osservate nel video", "list-checks"),
+        "versione",
+      );
     case "versione":
       return view(
         "Versione applicazione",
         box("ClasseViva+", demoVersion + " Beta · Android") +
+          entry("inventario", "Inventario REA", "database") +
           entry("confronto", "Confronto con l’originale", "list-checks") +
           entry("migrazione", "Studenti e Famiglie", "info") +
           entry("web", "Risorse della demo", "book-open"),
