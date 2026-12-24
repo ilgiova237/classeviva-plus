@@ -478,6 +478,12 @@ public class RegistroActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r) {
                 if(r.isForMainFrame() && r.hasGesture()){
                     String action=r.getUrl().toString();
+                    if (DASHBOARD.equals(w.getUrl()) && action.matches("cvplus://layout/[mvaselhbtnrg]{1,12}")) {
+                        String order=r.getUrl().getLastPathSegment();
+                        if (order!=null && order.chars().distinct().count()==order.length())
+                            prefs.edit().putString("layoutOrder",order).apply();
+                        return true;
+                    }
                     if (DASHBOARD.equals(w.getUrl()) && ("cvplus://photo".equals(action) || "cvplus://pick".equals(action)))
                         return LocalTools.open(RegistroActivity.this, action);
                     if(!Profiles.second && "cvplus://digital".equals(action))DigitalAccess.choose(RegistroActivity.this);
@@ -564,6 +570,7 @@ public class RegistroActivity extends Activity {
         if(!DASHBOARD.equals(dashboard.getUrl()) || data==null) return;
         String theme=getIntent().getBooleanExtra("dark",false)?"dark":"light";
         try {
+            data.put("layoutOrder",prefs.getString("layoutOrder","mvasel"));
             data.put("slot",Profiles.second?2:1);
             data.put("canOpenSecond",canOpenSecond());
             int enabled=0;

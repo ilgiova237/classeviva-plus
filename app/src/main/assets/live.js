@@ -130,14 +130,15 @@ function calendar() {
     const label = /^\d{4}-\d{2}-\d{2}$/.test(date)
       ? italianDate(new Date(date + "T12:00:00"),"longDay", {
           weekday:"long", day:"numeric", month:"long" }) : "Senza data";
-    return '<section><h3>' + esc(label) + '</h3>' + keys.map(k => {
+    return '<section class="'+(date===today?"today-event":"")+'"><h3>' +
+      (date===today?'<span>Oggi</span> ':"") + esc(label) + '</h3>' + keys.map(k => {
       const indices = buckets.get(date)[k];
       return indices ? items(k, undefined, false, indices) : "";
     }).join("") + '</section>';
   }).join("");
   return (
     '<details class="card month-picker"' + (selected ? " open" : "") +
-    '><summary>Calendario · ' + monthLabel +
+    '><summary>'+schoolIcon("calendar")+' '+monthLabel +
     '</summary><div class="between month">' +
     adjacent(-1, "‹") +
     "<b>" +
@@ -361,6 +362,7 @@ function items(key, filter = () => true, mini = false, indices = null) {
         const row = rows[i];
         if (!filter(row, i)) return "";
         const grade = key === "grades";
+        if(key==="board" && document.body.dataset.screen==="board")return noticeRow(row,i);
         const href = "#" + key + "/" + i;
         if (mini)
           return (
@@ -386,12 +388,14 @@ function items(key, filter = () => true, mini = false, indices = null) {
             ? esc(dateLabel(row[0])) : esc(row[1])) +
           "</b><small>" +
           (key === "absences" && document.body.dataset.screen === "absences" && row[0]
-            ? esc(row[1]) + " · " : document.body.dataset.screen === "today" || !row[0]
+            ? esc(row[1]) + " · " : document.body.dataset.screen==="agenda"
+            ? "<b>"+({agenda:"Agenda",homework:"Compito",lessons:"Lezione"})[key]+"</b>"
+            : document.body.dataset.screen === "today" || !row[0]
             ? "" : schoolIcon("calendar") + " " + esc(dateLabel(row[0]))) +
           " " +
           esc(row[2]) +
           "</small>" +
-          (grade || (key === "board" && document.body.dataset.screen === "board")
+          (grade
             ? "" : "<p>" + esc(row[3]) + "</p>") +
           "</div>" +
           (key==="homework" && document.body.dataset.screen==="today"
@@ -665,29 +669,7 @@ function liveRender() {
   } else if (page === "didactics") {
     body = functionTiles(true);
   } else if (page === "register") {
-    body =
-      '<div class="dashboard-top">' + dashboardSummary(all) + latest + "</div>" +
-      attendanceCard() +
-      '<div class="grid">' +
-      link("agenda", "Agenda") +
-      link("lessons", "Lezioni") +
-      link("subjects", "Materie") +
-      link("absences", "Assenze") +
-      link("board", "Bacheca") +
-      link("stats", "Statistiche") +
-      "</div>" +
-      "<h2>In agenda</h2>" +
-      items(
-        "agenda",
-        (r) =>
-          r[0].slice(0, 10) >= localDate(new Date()) &&
-          r[0].slice(0, 10) <= localDate(days[9]),
-      ) +
-      "<h2>Lezioni della settimana</h2>" +
-      items(
-        "lessons",
-        (r) => r[0] >= localDate(days[3]) && r[0] <= localDate(days[9]),
-      );
+    body = registerContent(all, latest);
   } else if (["ministerial","schoolWeb","previousYear","support","schoolInfo","schoolBadge"].includes(page)) {
     const [label,description] = {
       ministerial:["Bacheca Ministeriale","Per le comunicazioni ministeriali, cerca Bacheca Ministeriale nel portale."],
@@ -722,7 +704,8 @@ function liveRender() {
     title = "Aspetto";
     body = '<article class="card appearance"><h3>Tema</h3>' +
       [["default", "Come all’apertura"], ["light", "Chiaro"], ["dark", "Scuro"]]
-        .map(([value,label]) => '<label class="between">' + label +
+        .map(([value,label]) => '<label class="between"><img alt="" src="theme_'+
+          ({default:"system",light:"white",dark:"dark"})[value]+'_prev.svg"><b>' + label + '</b>' +
           '<input type="radio" name="theme" value="' + value + '"' +
           (themeChoice === value ? " checked" : "") + '></label>').join("") +
       '<p class="small">La scelta vale fino alla chiusura del registro.</p></article>';
@@ -924,6 +907,7 @@ function liveRender() {
     back +
     title +
     "</div>" +
+    (page === "register" ? '<button class="edit-register" aria-label="Personalizza Dashboard">'+schoolIcon("pencil")+'</button>' : "") +
     (collapsible ? '<button class="toggle-search" aria-label="Cerca e filtra" aria-expanded="false">' +
       schoolIcon("search") + '</button>' : "") +
     (page === "account"
@@ -1001,6 +985,11 @@ function liveRender() {
         .join("") +
       "</select>" +
       body;
+  if (page === "agenda" && body.includes('class="row"'))
+    body = '<div class="agenda-filters"><button class="agenda-subject" aria-haspopup="dialog">'+schoolIcon("book-open")+
+      '<span>Materia</span></button><select class="agenda-kind" aria-label="Tipo di attività">'+
+      '<option value="">Tutte le attività</option><option value="agenda">Agenda</option>'+
+      '<option value="lessons">Lezioni</option><option value="homework">Compiti</option></select></div>'+body;
   if (page === "board" && body.includes('class="row"'))
     body = '<label class="board-switch card between">Nascondi comunicazioni non attive' +
       '<input type="checkbox" role="switch" id="active-only"></label>' + body;
@@ -1015,7 +1004,7 @@ function liveRender() {
     ["subjects","subject","stats"].includes(page) ? ["grades"] :
     page === "attendance" ? ["absences"] :
     page === "agenda" ? ["agenda","homework","lessons"] :
-    page === "register" ? ["grades","absences","agenda","lessons","homework","board"] : [page];
+    page === "register" ? ["grades","absences","agenda","lessons","homework","board","reports","talks","notes"] : [page];
   const failed = relevant.filter(key => names[key] && profile.interrupted?.includes(key) &&
     !profile.stale?.[key] && !profile.partial?.includes(key));
   const retryLink = profile.offline || page === "sync" ? "" :
@@ -1139,6 +1128,8 @@ function liveUpdate(data, updated) {
     refreshGradeRoutes(profile.grades || [], data.grades || []);
   }
   if (profile?.month !== data.month || profile?.identity !== data.identity) selected = "";
+  if (!profile || profile.identity !== data.identity || typeof data.layoutOrder==="string")
+    dashboardOrder = readOrder(data.layoutOrder);
   profile = data;
   time = updated;
   days = Array.from({ length: 10 }, (_, i) => {
@@ -1150,6 +1141,8 @@ function liveUpdate(data, updated) {
   liveRender();
 }
 document.addEventListener("click", (event) => {
+  if (event.target.closest(".edit-register")) return editDashboard();
+  if (event.target.closest(".agenda-subject")) return agendaSubjects();
   if (event.target.closest(".strip-month")) return pickToday();
   const expand = event.target.closest(".read-homework");
   if (expand) {
@@ -1231,8 +1224,12 @@ function receive(base64, updated, theme, keep = false) {
   const parsed = JSON.parse(new TextDecoder().decode(bytes));
   initialTheme = theme;
   applyAppearance();
+  document.querySelector(".refresh-success")?.remove();
+  const refreshed=document.body.classList.contains("refreshing");
   pending(false);
   liveUpdate(parsed, updated);
+  if (refreshed && !parsed.offline && !parsed.interrupted?.length && !parsed.partial?.length &&
+      !Object.keys(parsed.stale || {}).length) showRefreshNotice();
   return true;
 }
 function pending(active) {
@@ -1272,6 +1269,18 @@ function detailsSheet(key, id) {
       save.textContent = "Scarica · " + file[1];
       sheet.append(save);
     });
+  }
+  if (key === "grades") {
+    const weight = Number.isFinite(record[8]) ? record[8] : null;
+    const eligible = Number.isFinite(record[7]) && weight>0;
+    const average = profile.averages && record[6] ? meanOf(profile.grades.filter(r=>
+      r[1]===record[1] && r[6]===record[6])) : null;
+    sheet.insertAdjacentHTML("beforeend",'<div class="grade-insight">'+
+      (record[6]?'<b>'+esc(record[6])+'</b>':"")+
+      (eligible ? '<p>Peso del voto · '+esc(weight)+'%</p>' :
+        '<p>Escluso dalla media indicativa</p>')+
+      (Number.isFinite(average)?'<p>Media della materia nel periodo · <b>'+average.toFixed(2).replace(".",",")+'</b></p>':"")+
+      '</div>');
   }
   if (key === "lessons") {
     const recap = document.createElement("button");
@@ -1397,6 +1406,9 @@ function filterRows() {
   const subject = document.querySelector(".pick-subject")?.dataset.subject;
   const dropdown = document.querySelector(".section-filter");
   const idx = dropdown?.selectedIndex || 0;
+  const kind=document.querySelector(".agenda-kind")?.value;
+  const subjectLabel=document.querySelector(".agenda-subject span");
+  if(subjectLabel) subjectLabel.textContent=dropdown.selectedOptions[0].textContent;
   const query = document
     .querySelector('main input[type="search"]')
     .value.trim()
@@ -1421,6 +1433,7 @@ function filterRows() {
       if (key === "grades" || key === "lessons")
         match = r[1] === dropdown.selectedOptions[0].textContent;
     }
+    if (kind && key!==kind) match=false;
     if (key === "homework" && month && !r[0].startsWith(month)) match = false;
     if (key === "homework" && subject && r[1] !== subject) match = false;
     if (key === "board" && document.querySelector("#active-only")?.checked && r[7] === false)
@@ -1440,7 +1453,7 @@ document.addEventListener("input", (e) => {
   if (e.target.type === "search") filterRows();
 });
 document.addEventListener("change", (e) => {
-  if (e.target.matches(".section-filter, #active-only")) filterRows();
+  if (e.target.matches(".section-filter, .agenda-kind, #active-only")) filterRows();
 });
 
 // Android owns the refresh request. Mirror its 100 dp pull threshold visually.

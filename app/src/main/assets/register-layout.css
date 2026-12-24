@@ -1,0 +1,86 @@
+.edit-register {background:none;border:0;color:white;display:flex;align-items:center;justify-content:center;padding:9px}
+.edit-register svg {width:23px;height:23px}
+body[data-screen="register"] .header-refresh {display:none}
+.register-preview .between h2 {margin-block:16px 10px}
+.register-preview .between {display:flex;justify-content:space-between}
+.register-preview .row {margin:6px 0}
+.register-shortcuts {margin-block:12px}
+.dashboard-top [data-widget=g] {margin-block:14px}
+.edit-dashboard {display:flex;flex-direction:column;max-height:87vh;overflow:hidden;padding:0 16px 12px}
+.edit-dashboard:not([open]) {display:none}
+.edit-dashboard .between h2 {margin:6px 0;font:700 19px Gilroy,sans-serif}
+.edit-dashboard button,.agenda-sheet button {border:none;background:none;color:inherit;font:inherit}
+.edit-dashboard .small {margin:10px 0}
+.edit-dashboard .between button,.editor-footer button {font-weight:600;font-size:14px;padding:10px 4px}
+.tile-catalog {overflow:auto;overscroll-behavior:contain;padding:4px 1px 14px;min-height:80px}
+.tile-catalog h3 {margin-top:22px}
+.tile-line,.tile-catalog .add-tile,.agenda-sheet button {display:flex;align-items:center;gap:4px;width:100%;margin-bottom:7px;background:var(--surface);border:1px solid #8883;border-radius:12px;text-align:left;min-height:56px}
+.tile-line b,.add-tile b,.agenda-sheet b {flex:1;font:700 15px/1.2 Gilroy,sans-serif;overflow-wrap:anywhere}
+.tile-line button {display:grid;place-items:center;min-height:44px;width:clamp(34px,10vw,44px);padding:0;font:600 22px Gilroy,sans-serif}
+.tile-line button:disabled {opacity:.25}
+.tile-line [data-op=remove] {color:var(--accent,var(--red))}
+.drag-handle {touch-action:none;user-select:none;display:grid;place-items:center;width:34px;height:52px;cursor:grab}
+.drag-handle svg {opacity:.65;width:18px;height:24px}
+.tile-line.dragging {opacity:.55}
+.tile-line.drop-target {outline:2px solid var(--accent,var(--red))}
+.tile-catalog .add-tile,.agenda-sheet button {gap:12px;padding:12px 14px}
+.add-tile span {color:#689d1a;font-size:24px}
+.add-tile svg,.agenda-sheet button svg {width:22px;height:22px}
+.editor-footer {display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid #8884}
+.editor-footer .action {width:45%;margin:0}
+.agenda-sheet {max-height:78vh;overflow:auto}
+.agenda-sheet h3 {text-align:center}
+.agenda-sheet button[aria-pressed=true] {border-color:var(--accent,var(--red))}
+.agenda-sheet button b {text-transform:uppercase}
+body[data-screen="agenda"] main .section-filter {display:none}
+.agenda-filters {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;max-width:100%;margin-bottom:8px}
+.agenda-filters>* {min-width:0;max-width:100%;color:inherit;background:var(--surface);font:500 14px Gilroy,sans-serif;border:1px solid #8882;border-radius:26px;padding:10px}
+.agenda-subject {display:flex;align-items:center;gap:5px}
+.agenda-subject span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.agenda-subject svg,.month-picker svg {width:16px;height:16px;flex-shrink:0;vertical-align:middle}
+body[data-screen="agenda"] .month-picker {margin:2px 0 14px;padding:0;background:transparent}
+.month-picker summary {list-style:none;background:var(--surface);border-radius:24px;display:inline-block;font-size:14px;padding:10px 14px}
+.month-picker summary::-webkit-details-marker {display:none}
+.month-picker[open] .month-grid {padding-bottom:10px}
+.agenda-rail {border-left-color:#c68076;padding-left:17px}
+.agenda-rail h3::before {background:#bc7166;box-shadow:0 0 0 3px var(--bg);left:-22px}
+.agenda-rail h3 {font:700 13px Gilroy,sans-serif;color:#943633}
+.agenda-rail .today-event h3 {color:#578014}
+.agenda-rail .today-event h3::before,.agenda-rail .today-event h3 span {background:#567f18}
+.agenda-rail .today-event h3 span {display:inline-block;padding:3px 7px;border-radius:14px;color:#fff;margin-right:5px}
+[data-appearance=dark] .agenda-rail h3 {color:#f3b2a7}
+[data-appearance=dark] .agenda-rail h3::before {background:#edafa0}
+[data-appearance=dark] .agenda-rail .today-event h3 {color:#afd775}
+body[data-screen="agenda"] .jump-today {padding:9px 14px;font-size:13px;margin:0 0 15px auto}
+body[data-screen="agenda"] .month-picker:not([open]) {display:inline-block;max-width:54%}
+body[data-screen="agenda"] .month-picker:not([open])+.jump-today {float:right;margin-top:3px}
+body[data-screen="agenda"] .agenda-rail {clear:both}
+body[data-screen="agenda"] .month-picker:not([open]) {background:transparent}
+body[data-screen="agenda"] .month-picker summary {white-space:normal}
+body[data-screen="agenda"] .agenda-kind {width:auto;min-width:9.2em}
+body[data-screen="agenda"] .agenda-rail .row small {display:flex;align-items:center;gap:6px}
+.agenda-rail .row small svg {height:15px;width:15px}
+body[data-screen="agenda"] .agenda-rail .row small b {font-size:11px;letter-spacing:.03em}
+body[data-screen="agenda"] .agenda-rail .row small b::first-letter {text-transform:uppercase}
+.edit-dashboard .tile-line [data-op=remove] {color:#b31a23}
+[data-appearance=dark] .edit-dashboard .tile-line [data-op=remove] {color:#ff8585}
+.edit-dashboard .tile-line [data-op=remove]:disabled {opacity:.4}
+body[data-screen="board"] .row small {display:flex;align-items:center;gap:5px 10px;flex-wrap:wrap;margin-top:8px}
+body[data-screen="board"] .row small span {display:inline-flex;gap:3px;align-items:center}
+body[data-screen="board"] .row small svg {width:14px;height:14px}
+body[data-screen="board"] .row .unread {color:#ae2c28}
+body[data-screen="board"] .row .read {color:#487513}
+[data-appearance=dark] body[data-screen="board"] .row .unread {color:#faa699}
+[data-appearance=dark] body[data-screen="board"] .row .read {color:#9ccc66}
+.grade-insight {border-radius:16px;padding:14px;background:var(--surface);margin-block:16px}
+.grade-insight p {margin:6px 0}
+.appearance label img {width:60px;height:76px;object-fit:contain;margin:10px 0}
+.appearance label b {flex:1;margin-left:12px}
+.refresh-success {position:fixed;z-index:10;bottom:calc(102px + env(safe-area-inset-bottom));left:5%;width:90%;display:flex;align-items:center;justify-content:space-between;border-radius:14px;padding:18px;background:#d3f0b3;color:#254312;box-shadow:0 5px 14px #0002;font-weight:600;pointer-events:none}
+.refresh-success svg {width:23px;height:23px}
+@media (prefers-reduced-motion:no-preference) {
+ .refresh-success {animation:success-in .25s ease-out,success-in .2s ease-in 2s reverse forwards}
+ @keyframes success-in {from {transform:translateY(25px);opacity:0}}
+ .tile-line {animation:tile-ready .28s ease-in-out}
+ @keyframes tile-ready {25%{transform:rotate(-.6deg)}75%{transform:rotate(.6deg)}}
+}
