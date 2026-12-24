@@ -1,5 +1,16 @@
 // Asset names follow the 7402 manifest. Glyph assignments are visual matches.
 const schoolGlyphs = {
+  history: "sf1da",
+  institution: "sf19c",
+  camera: "sf030",
+  support: "sf590",
+  lesson: "sf51c",
+  marks: "sf03a",
+  book: "sf02d",
+  chart: "sf201",
+  document: "sf15b",
+  pencil: "sf303",
+  payment: "sf09d",
   refresh: "sf021",
   rocket: "sf135",
   dashboard: "sf61b",
@@ -286,23 +297,19 @@ function openPanel(sheet) {
 
 function functionTiles(live) {
   const tiles = [
-    ["grades", "voti", "Valutazioni", "list-checks"],
+    ["grades", "voti", "Valutazioni", "marks"],
     ["board", "bacheca", "Bacheca", "pin"],
-    ["reports", "scrutini", "Scrutini", "chart-column"],
+    ["reports", "scrutini", "Scrutini", "chart"],
     ["absences", "assenze", "Assenze", "user-round"],
-    ["notes", "note", "Note", "pen-line"],
-    ["agenda", "agenda", "Agenda", "calendar-days"],
-    ["lessons", "lezioni", "Lezioni", "book-open"],
-    ["homework", "compiti", "Compiti", "files"],
-    ["materials", "materiali", "Materiali", "folder"],
+    ["notes", "note", "Note", "pencil"],
+    ["agenda", "agenda", "Agenda", "book"],
+    ["lessons", "lezioni", "Lezioni", "lesson"],
+    ["homework", "compiti", "Compiti/<br>Materiali", "document"],
+    ["ministerial", "bacheca/ministero", "Bacheca<br>Ministeriale", "institution"],
     ["talks", "colloqui", "Colloqui", "users"],
-    ["payments", "pagamenti", "PagoOnline", "wallet"],
-    [
-      "services",
-      "shop",
-      live ? "ClasseViva Web" : "Shop",
-      live ? "globe" : "shopping-bag",
-    ],
+    ["payments", "pagamenti", "PagoOnline", "payment"],
+    ["schoolWeb", "portale", "ClasseViva<br>Web", "globe"],
+    ["previousYear", "precedente", "Vai all’anno<br>precedente", "history"],
   ];
   return (
     '<div class="function-tiles">' +
@@ -320,4 +327,59 @@ function functionTiles(live) {
       .join("") +
     "</div>"
   );
+}
+
+function workSwitch(materials) {
+  return '<div class="work-switch">' + ["compiti","materiali"].map((key,i) =>
+    '<a href="#'+key+'" '+(!!i===materials?'aria-current="page"':'')+'>'+
+      (i?"Materiali":"Compiti")+'</a>').join("")+'</div>';
+}
+
+function extraCover(live) {
+  const phones = ["Ripassa","Prova 2","I miei appunti"].map((title,i) =>
+    '<div class="mini-phone"><b>'+title+'</b><i></i>'+
+      (i===0?'<div class="mini-book">'+schoolIcon("book-open")+'</div>':
+        '<strong>'+(i===1?"√ 16 = ?":"49")+'</strong><i></i><i></i><i></i>')+
+      '<em></em></div>').join("");
+  return '<section class="extra-cover"><div class="extra-art" aria-hidden="true">'+phones+
+    '</div><h2>ClasseViva Extra</h2><p>Un’app separata per studiare con mappe concettuali, esercizi e strumenti di ripasso.</p>'+
+    (live ? '<a href="#account">Vai al tuo account</a>' : '<a href="#extra">Esplora le letture della demo</a>') +
+    '</section>';
+}
+
+// One dot per calendar day. A neutral day only means no event in this reading.
+function schoolMonths(records, reference) {
+  const startYear = d => d.getFullYear() - (d.getMonth()<8 ? 1 : 0);
+  const years = new Set();
+  const buckets = new Map();
+  for (const [date,kind] of records) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    const d = new Date(date+"T12:00:00");
+    if (isNaN(d) || d.getDate()!==Number(date.slice(8))) continue;
+    years.add(startYear(d));
+    const key = date.slice(0,7);
+    if (!buckets.has(key)) buckets.set(key,new Map());
+    const month=buckets.get(key);
+    const day=d.getDate();
+    if (!month.has(day)) month.set(day,new Set());
+    month.get(day).add(kind);
+  }
+  if (!years.size) years.add(startYear(reference));
+  const names=["Settembre","Ottobre","Novembre","Dicembre","Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto"];
+  return [...years].sort((a,b)=>b-a).map(year =>
+    '<section class="school-months"><h3>'+year+' / '+(year+1)+'</h3>'+
+    names.map((name,i)=>{
+      const d=new Date(year,8+i,1);
+      const stamp=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+      const data=buckets.get(stamp);
+      const days=new Date(year,9+i,0).getDate();
+      const dots=Array.from({length:days},(_,j)=>{
+        const types=data?.get(j+1);
+        return '<i class="'+(!types?'neutral':types.size>1?'multiple':types.values().next().value)+'"></i>';
+      }).join("");
+      const label=name+" · "+(data?data.size:0)+" giorni con eventi";
+      return '<div class="month-stats card" role="img" aria-label="'+label+'"><b>'+name+
+        '</b><div class="day-dots" aria-hidden="true">'+dots+'</div></div>';
+    }).join("")+'</section>').join("")+
+    '<p class="dot-key"><span class="absent">Assenza</span><span class="late">Ritardo</span><span class="out">Uscita</span><span class="multiple">Altro o più eventi</span></p>';
 }

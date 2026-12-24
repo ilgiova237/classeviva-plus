@@ -93,6 +93,8 @@ function profile() {
   return (
     `<div class="card center"><span class="initials">AL</span><h2>Andrea Leone</h2><p>3A · ${demo.get("family") ? "Famiglia" : "Studente"}</p><small>Anno scolastico 2024/25 · Demo</small></div>` +
     entry("badge", "Visualizza Badge", "id-card") +
+    entry("scanner", "Scansiona QR Code", "scan-line") +
+    entry("precedente", "Anno precedente web", "history") +
     entry("accesso", "Cambia profilo", "users") +
     entry("impostazioni", "Impostazioni", "settings") +
     entry("migrazione", "Studenti e Famiglie", "circle-alert")

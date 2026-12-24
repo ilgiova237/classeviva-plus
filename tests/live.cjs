@@ -53,6 +53,7 @@ const { pathToFileURL } = require("node:url"),
         ],
         payments: [[day, "Gita", "", "42 €", "42 €", "10 €", false]],
         talks: [],
+        notes: [[day,"Nota disciplinare","Docente","Richiamo"],[day,"Annotazione","Docente","Avviso"]],
         averages: true,
         homework: [[day, "Algebra", "Rossi", "Sistemi"]],
         absences: [[day, "Ritardo breve", "Giustificato", ""]],
@@ -85,7 +86,7 @@ const { pathToFileURL } = require("node:url"),
         assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
         if (process.env.PREVIEW && width !== 320)
           await p.screenshot({
-            path: "../Anteprima-0926/" + n + width + ".png",
+            path: "../Anteprima-0940/" + n + width + ".png",
           });
       };
       await send(data);
@@ -99,6 +100,12 @@ const { pathToFileURL } = require("node:url"),
       assert.ok(await p.isVisible('a[href="cvplus://second"]'));
       await click('a[href="#services"]');
       await snap("servizi");
+      await click('a[href="#payments"]');
+      assert.equal(await p.locator(".payment-tabs a").count(),3);
+      await click('a[href="#donations"]');
+      assert.match(await p.innerText("main"), /iniziative/);
+      await click('a[href="#paid"]');
+      assert.equal(await p.locator(".row").count(),1);
       await click('a[href="#payments"]');
       await click(".row");
       assert.match(await p.innerText("dialog"),/Versato · 10/);
@@ -182,7 +189,8 @@ const { pathToFileURL } = require("node:url"),
           if (key === "absences") {
             await click('a[href="#attendance"]');
             assert.ok(await p.isVisible(".attendance-summary"));
-            assert.ok(await p.isVisible(".month-stats"));
+            assert.equal(await p.locator(".month-stats").count(),12);
+            assert.equal(await p.locator(".day-dots .late").count(),1);
             await snap("monthly");
             await click('.tabs a[href="#absences"]');
             await snap("absences");
@@ -200,6 +208,15 @@ const { pathToFileURL } = require("node:url"),
       await click("dialog button");
       await click('nav a[href="#today"]');
       await snap("oggi");
+      await click(".strip-month");
+      await click('[data-choice="3"]');
+      await click(".school-calendar [data-apply]");
+      await p.waitForSelector(".school-calendar",{state:"detached"});
+      await send({...data,homework:[[day,"Algebra","Rossi","Sistemi ".repeat(45),"",true]]});
+      await click(".read-homework");
+      assert.ok(await p.isVisible(".show-description .task-state.done"));
+      await click(".read-homework");
+      await send(data);
       const quiet = {...data, homework:[], lessons:[], agenda:[], absences:[], notes:[]};
       await send({...quiet,agenda:null,interrupted:["agenda"]});
       assert.match(await p.innerText(".interrupted"), /Agenda/);
@@ -213,6 +230,9 @@ const { pathToFileURL } = require("node:url"),
       await send(data);
       await click('header a[href="#account"]');
       await snap("account");
+      await click('a[href="#scan"]');
+      assert.ok(await p.isVisible('a[href="cvplus://photo"]'));
+      await click('a[href="#back"]');
       await click('main a[href="#preferences"]');
       await p.check('[name=theme][value=dark]');
       assert.equal(await p.getAttribute("html", "data-appearance"), "dark");
@@ -244,6 +264,18 @@ const { pathToFileURL } = require("node:url"),
       assert.ok((await p.innerText("main")).includes("Porta il quaderno"));
       await click('nav a[href="#didactics"]');
       await snap("funzioni");
+      assert.equal(await p.locator(".function-tiles a").count(),13);
+      for (const key of ["ministerial","schoolWeb","previousYear"]) {
+        await click('a[href="#'+key+'"]');
+        assert.ok(await p.isVisible('a[href="cvplus://portal"]'));
+        await click('a[href="#back"]');
+      }
+      await click('a[href="#notes"]');
+      assert.equal(await p.locator(".row").count(),1);
+      assert.ok(await p.isVisible('a[href="#notes/1"]'));
+      await click('a[href="#disciplinary"]');
+      assert.ok(await p.isVisible('a[href="#notes/0"]'));
+      await click('a[href="#back"]');
       await click('a[href="#lessons"]');
       await p.fill("input", "niente");
       assert.ok(await p.isVisible(".no-match"));

@@ -413,6 +413,10 @@ public class RegistroActivity extends Activity {
     }
     @Override protected void onActivityResult(int request,int result,android.content.Intent intent){
         super.onActivityResult(request,result,intent);
+        if (request == LocalTools.PHOTO || request == LocalTools.PICK) {
+            if (result == RESULT_OK && intent != null) LocalTools.read(this, request, intent);
+            return;
+        }
         if(request!=71)return;
         byte[] file=pendingFile;
         pendingFile=null;
@@ -474,6 +478,8 @@ public class RegistroActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r) {
                 if(r.isForMainFrame() && r.hasGesture()){
                     String action=r.getUrl().toString();
+                    if (DASHBOARD.equals(w.getUrl()) && ("cvplus://photo".equals(action) || "cvplus://pick".equals(action)))
+                        return LocalTools.open(RegistroActivity.this, action);
                     if(!Profiles.second && "cvplus://digital".equals(action))DigitalAccess.choose(RegistroActivity.this);
                     if("cvplus://exit".equals(action)) signOut();
                     if("cvplus://close".equals(action)) finish();
