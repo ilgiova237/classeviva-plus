@@ -85,7 +85,7 @@ const { pathToFileURL } = require("node:url"),
         assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
         if (process.env.PREVIEW && width !== 320)
           await p.screenshot({
-            path: "../Anteprima-0924/" + n + width + ".png",
+            path: "../Anteprima-0926/" + n + width + ".png",
           });
       };
       await send(data);
@@ -108,6 +108,9 @@ const { pathToFileURL } = require("node:url"),
       await click('a[href="#talks"]');
       assert.ok(await p.isVisible(".service-empty"));
       await snap("talks");
+      await send({...data,partial:["talks"]});
+      assert.doesNotMatch(await p.innerText("main"), /Nessun colloquio disponibile/);
+      await send(data);
       await click('a[href="#back"]');
       await click('a[href="#materials"]');
       assert.match(await p.innerText(".material-folder summary"),/Scienze/);
@@ -276,6 +279,10 @@ const { pathToFileURL } = require("node:url"),
       await snap("voti");
       assert.ok(await p.isHidden(".finder"));
       await click('a[href="#term-0"]');
+      const extra = [day,"Storia","Orale","","9","green","Secondo",9,100];
+      await send({...data, grades:[...data.grades,extra]});
+      assert.equal(await p.innerText(".grade-tabs .active"),"Primo");
+      await send(data);
       assert.equal(await p.locator(".row").count(), 1);
       await click('.tabs a[href="#grades"]');
       await click(".toggle-search");
@@ -289,6 +296,14 @@ const { pathToFileURL } = require("node:url"),
       await click('a[href="#subject/0"]');
       assert.match(await p.innerText(".period-cards"), /8,00/);
       await snap("subject");
+      await send({...data,grades:[extra,...data.grades]});
+      assert.equal(await p.innerText("main h2"),"Italiano");
+      await send({...data,grades:[extra]});
+      assert.equal(await p.locator(".subject-grid").count(),1);
+      await send({...data,grades:null,interrupted:["grades"]});
+      assert.match(await p.innerText(".interrupted"), /Valutazioni/);
+      await send(data);
+      await click('a[href="#subject/0"]');
       assert.equal(await p.locator(".row").count(), 1);
       await click('nav a[href="#didactics"]');
       await click('a[href="#agenda"]');

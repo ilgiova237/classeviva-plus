@@ -8,6 +8,12 @@ Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La
 
 Il codice sorgente originale di ClasseViva+ è distribuito con [licenza MIT](LICENSE). Sono esclusi marchi, loghi, font, icone, illustrazioni, schermate, dipendenze e altre risorse di terzi, che restano soggetti ai rispettivi diritti. La licenza non concede accesso ai servizi Spaggiari. Questa versione non incorpora codice di Skoolio.
 
+## 0.9.26 Beta · Valutazioni
+
+- Quando aggiorni il registro, la materia e il periodo restano selezionati anche se cambia l’ordine dei voti. Se la materia scompare, torni all’elenco.
+- Oggi, Materie e Statistiche segnalano le letture interrotte. Colloqui e Pagamenti distinguono una lettura incompleta da una lista vuota.
+- SPID/CIE resta sul portale esterno, senza importazione da quella sessione.
+
 ## 0.9.25 Beta · Letture incomplete
 
 - Oggi e Agenda distinguono un periodo vuoto da una lettura incompleta. Se manca una sezione, le attività disponibili restano visibili.
