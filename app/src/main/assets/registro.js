@@ -352,6 +352,7 @@
           clean(b.pubId),
           b.readStatus === false,
           b.cntValidInRange !== false,
+          b.readStatus === true,
         ],
         true,
       ),

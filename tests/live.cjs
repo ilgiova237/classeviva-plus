@@ -86,7 +86,7 @@ const { pathToFileURL } = require("node:url"),
         assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
         if (process.env.PREVIEW && width !== 320)
           await p.screenshot({
-            path: "../Anteprima-0940/" + n + width + ".png",
+            path: "../Anteprima-0950/" + n + width + ".png",
           });
       };
       await send(data);
@@ -202,6 +202,22 @@ const { pathToFileURL } = require("node:url"),
       }
       await click('nav a[href="#register"]');
       await snap("registro");
+      await click(".edit-register");
+      await snap("personalizza");
+      await click('[data-id="m"] [data-op="down"]');
+      await click('[data-id="e"] [data-op="remove"]');
+      await click('[data-id="h"][data-op="add"]');
+      await click("[data-save]");
+      assert.equal(await p.locator("[data-widget]").first().getAttribute("data-widget"),"v");
+      assert.equal(await p.locator('[data-widget="e"]').count(),0);
+      assert.ok(await p.isVisible('[data-widget="h"]'));
+      await click(".edit-register");
+      await click("[data-reset]");
+      await click("[data-save]");
+      assert.equal(await p.locator("[data-widget]").first().getAttribute("data-widget"),"m");
+      await click('a[href="#grades/0"]');
+      assert.match(await p.innerText(".grade-insight"),/8,00/);
+      await click("dialog button");
       assert.match(await p.innerText(".dashboard-mean"), /1 materia\b/);
       await click('a[href="#grades/1"]');
       assert.equal(await p.locator("dialog img").count(), 0);
@@ -234,6 +250,7 @@ const { pathToFileURL } = require("node:url"),
       assert.ok(await p.isVisible('a[href="cvplus://photo"]'));
       await click('a[href="#back"]');
       await click('main a[href="#preferences"]');
+      await p.locator(".appearance img").evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
       await p.check('[name=theme][value=dark]');
       assert.equal(await p.getAttribute("html", "data-appearance"), "dark");
       await p.check('[name=theme][value=default]');
@@ -301,6 +318,7 @@ const { pathToFileURL } = require("node:url"),
       assert.ok(await p.evaluate(() => liveBack()));
       await p.evaluate(() => pending(true));
       await send(data);
+      assert.ok(await p.isVisible(".refresh-success"));
       assert.equal(
         await p.locator('header a[href="cvplus://close"]').count(),
         width === 390 ? 0 : 1,
@@ -343,7 +361,13 @@ const { pathToFileURL } = require("node:url"),
       await click(".month-picker summary");
       await click('[data-date="' + day + '"]');
       await snap("agenda");
-      await p.selectOption(".section-filter", {label:"Algebra"});
+      await click(".agenda-subject");
+      await snap("agenda-materia");
+      await p.getByRole("button",{name:"Algebra",exact:true}).click();
+      await p.waitForSelector(".agenda-sheet",{state:"detached"});
+      await p.selectOption(".agenda-kind","lessons");
+      assert.equal(await p.locator(".agenda-rail .row:visible").count(),0);
+      await p.selectOption(".agenda-kind","homework");
       assert.equal(await p.locator(".agenda-rail .row:visible").count(), 1);
       await click(".jump-today");
       assert.equal(await p.locator(".agenda-rail .row:visible").count(), 3);
