@@ -118,11 +118,14 @@ if __name__ == "__main__":
         find_label("Dashboard", True)
         find_label("Personalizza Dashboard", True)
         find_label("Sposta giù Media del periodo", True)
+        capture("dashboard-order")
         find_label("Salva", True)
         time.sleep(2)
         import xml.etree.ElementTree as ET
+        capture("dashboard-saved")
         prefs = ET.fromstring(adb("exec-out","run-as","it.classevivaplus.demo","cat","shared_prefs/portal.xml"))
-        assert prefs.findtext("./string[@name='layoutOrder']") == "vmasel"
+        actual = prefs.findtext("./string[@name='layoutOrder']")
+        assert actual == "vmasel", ("Layout", actual)
         print("Verified dashboard order saved in the primary slot",flush=True)
         find_label("Agenda", True, scroll=True)
         find_label("Porta il quaderno")
@@ -141,6 +144,7 @@ if __name__ == "__main__":
         find_label("Elimina copia offline")
         find_label("Categorie di avvisi", True)
         find_label("Circolari", True)
+        capture("dashboard-order")
         find_label("Salva", True)
         find_label("3 / 4")
         raw=adb("exec-out","run-as","it.classevivaplus.demo","cat","no_backup/register.v1")

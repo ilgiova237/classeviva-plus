@@ -53,6 +53,13 @@ function registerContent(all, latest) {
   ).join("")+'</div>';
 }
 
+function applyLayoutOrder(order) {
+  dashboardOrder=readOrder(order);
+  if(typeof profile.layoutOrder==="string")profile.layoutOrder=dashboardOrder;
+  document.querySelector("dialog.edit-dashboard[open]")?.close();
+  liveRender();
+}
+
 function editDashboard() {
   let draft=[...dashboardOrder];
   const panel=document.createElement("dialog");
@@ -117,10 +124,10 @@ function editDashboard() {
     if(btn.hasAttribute("data-reset")){draft=[...originalOrder];redraw();list.scrollTop=0;return;}
     if(btn===save){
       // Keep native link activation in the same user gesture. Browser previews are local only.
-      if(typeof profile.layoutOrder!=="string")e.preventDefault();
-      dashboardOrder=draft.join("");
-      panel.close();
-      liveRender();
+      if(typeof profile.layoutOrder!=="string"){
+        e.preventDefault();
+        applyLayoutOrder(draft.join(""));
+      }
       return;
     }
     const id=btn.closest("[data-id]")?.dataset.id;

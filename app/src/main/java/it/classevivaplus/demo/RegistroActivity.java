@@ -480,8 +480,10 @@ public class RegistroActivity extends Activity {
                     String action=r.getUrl().toString();
                     if (DASHBOARD.equals(w.getUrl()) && action.matches("cvplus://layout/[mvaselhbtnrg]{1,12}")) {
                         String order=r.getUrl().getLastPathSegment();
-                        if (order!=null && order.chars().distinct().count()==order.length())
+                        if (order!=null && order.chars().distinct().count()==order.length()) {
                             prefs.edit().putString("layoutOrder",order).apply();
+                            w.evaluateJavascript("applyLayoutOrder("+JSONObject.quote(order)+")",null);
+                        }
                         return true;
                     }
                     if (DASHBOARD.equals(w.getUrl()) && ("cvplus://photo".equals(action) || "cvplus://pick".equals(action)))
