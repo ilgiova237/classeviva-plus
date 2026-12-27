@@ -57,7 +57,7 @@ def tap(x,y):
     adb("shell","input","tap",str(round(x*width)),str(round(y*height)))
     time.sleep(2)
 
-def find_label(label, click=False, scroll=False):
+def find_label(label, click=False, scroll=False, exact=False):
     import xml.etree.ElementTree as ET
     import re
     tree = ET.Element("empty")
@@ -72,6 +72,8 @@ def find_label(label, click=False, scroll=False):
             continue
         tree = ET.fromstring(adb("exec-out","cat","/sdcard/window.xml"))
         for item in tree.iter("node"):
+            if exact and label not in (item.get("text"),item.get("content-desc")):
+                continue
             if label.casefold() in (item.get("text","")+" "+item.get("content-desc","")).casefold() and item.get("enabled")=="true":
                 if click:
                     x,y,r,b = map(int,re.findall(r"\d+",item.get("bounds")))
@@ -117,22 +119,16 @@ if __name__ == "__main__":
         find_label("Geografia")
         find_label("Dashboard", True)
         find_label("Personalizza Dashboard", True)
-        # Wait for the sheet to settle. Check the actual accessible row order
-        # before saving so that a missed AVD tap is distinct from a storage error.
-        time.sleep(2)
-        for attempt in range(3):
-            find_label("Sposta su Ultimi voti", True)
-            find_label("Salva")
-            import xml.etree.ElementTree as ET
-            tree = ET.fromstring(adb("exec-out","cat","/sdcard/window.xml"))
-            rows = [(i.get("text") or i.get("content-desc"),i.get("bounds"))
-                    for i in tree.iter("node") if "Sposta su " in (i.get("text","")+i.get("content-desc",""))]
-            print("Dashboard arrows",rows,flush=True)
-            if rows and "Ultimi voti" in rows[0][0]:
-                break
-        else:
-            raise AssertionError("Dashboard row did not move")
-        find_label("Salva", True)
+        # WebView exposes a combined list label as well as each arrow.
+        find_label("Sposta giù Media del periodo", True, exact=True)
+        find_label("Salva", exact=True)
+        import xml.etree.ElementTree as ET
+        tree = ET.fromstring(adb("exec-out","cat","/sdcard/window.xml"))
+        arrows = [field for item in tree.iter("node")
+                  for field in (item.get("text",""),item.get("content-desc",""))
+                  if field.startswith("Sposta su ")]
+        assert arrows[:2] == ["Sposta su Ultimi voti","Sposta su Media del periodo"], arrows
+        find_label("Salva", True, exact=True)
         time.sleep(2)
         prefs = ET.fromstring(adb("exec-out","run-as","it.classevivaplus.demo","cat","shared_prefs/portal.xml"))
         actual = prefs.findtext("./string[@name='layoutOrder']")
