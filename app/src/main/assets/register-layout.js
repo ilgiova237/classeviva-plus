@@ -14,6 +14,17 @@ function readOrder(value) {
     new Set(value).size===value.length ? value : originalOrder;
 }
 let dashboardOrder=originalOrder;
+const quickDestinations=[
+  ["agenda","Agenda"],["lessons","Lezioni"],["subjects","Materie"],["absences","Assenze"],
+  ["board","Bacheca"],["stats","Statistiche"],["homework","Compiti"],["materials","Materiali"],
+  ["talks","Colloqui"],["payments","PagoOnline"],["notes","Note"],["reports","Pagelle"]
+];
+const initialLinks="012345";
+let quickLinks=initialLinks;
+function checkedLinks(value){
+  return typeof value==="string" && /^[0-9ab]{1,12}$/.test(value) &&
+    new Set(value).size===value.length ? value : initialLinks;
+}
 
 function registerContent(all, latest) {
   const today=localDate(days[3]), end=localDate(days[9]);
@@ -37,8 +48,7 @@ function registerContent(all, latest) {
     v:()=>latest,
     a:()=>attendanceCard() || link("absences","Assenze"),
     s:()=>'<div class="grid register-shortcuts">'+
-      [["agenda","Agenda"],["lessons","Lezioni"],["subjects","Materie"],["absences","Assenze"],
-       ["board","Bacheca"],["stats","Statistiche"]].map(pair=>link(...pair)).join("")+'</div>',
+      [...quickLinks].map(id=>link(...quickDestinations[parseInt(id,16)])).join("")+'</div>',
     e:()=>preview("agenda","In agenda",true),
     l:()=>preview("lessons","Lezioni della settimana",true),
     h:()=>preview("homework","Compiti in scadenza",true),
@@ -53,7 +63,9 @@ function registerContent(all, latest) {
   ).join("")+'</div>';
 }
 
-function applyLayoutOrder(order) {
+function applyLayoutOrder(order,links=initialLinks) {
+  quickLinks=checkedLinks(links);
+  if(typeof profile.layoutOrder==="string")profile.quickLinks=quickLinks;
   dashboardOrder=readOrder(order);
   if(typeof profile.layoutOrder==="string")profile.layoutOrder=dashboardOrder;
   document.querySelector("dialog.edit-dashboard[open]")?.close();
@@ -61,7 +73,7 @@ function applyLayoutOrder(order) {
 }
 
 function editDashboard() {
-  let draft=[...dashboardOrder];
+  let draft=[...dashboardOrder],links=quickLinks;
   const panel=document.createElement("dialog");
   panel.className="filters-sheet edit-dashboard";
   panel.setAttribute("aria-label","Personalizza Dashboard");
@@ -84,7 +96,26 @@ function editDashboard() {
     if(available.length) list.innerHTML+='<h3>Aggiungi riquadri</h3>'+available.map(id=>
       '<button class="add-tile" data-op="add" data-id="'+id+'">'+schoolIcon(registerTiles[id][1])+
       '<b>'+registerTiles[id][0]+'</b><span>+</span></button>').join("");
-    save.href="cvplus://layout/"+draft.join("");
+    if(draft.includes("s")){
+      const options=document.createElement("details");
+      options.className="quick-options";
+      options.innerHTML='<summary>Personalizza scorciatoie</summary><div class="refine-tags">'+
+        quickDestinations.map(([,title],index)=>{
+          const id=index.toString(16);
+          return '<label><input type="checkbox" value="'+id+'" '+(links.includes(id)?"checked":"")+'>'+title+'</label>';
+        }).join("")+'</div>';
+      options.onchange=()=>{
+        const selected=[...options.querySelectorAll("input:checked")].map(b=>b.value);
+        if(!selected.length) {options.querySelector("input").checked=true;selected.push("0");}
+        links=selected.join("");
+        setLink();
+      };
+      list.querySelector('[data-id="s"]').after(options);
+    }
+    setLink();
+    function setLink(){
+      save.href="cvplus://layout/"+draft.join("")+(links===initialLinks?"":"/"+links);
+    }
     if(focusKey) list.querySelector('[data-id="'+focusKey+'"] [data-op="'+action+'"]')?.focus({preventScroll:true});
   }
   function move(id,to,action) {
@@ -121,12 +152,12 @@ function editDashboard() {
     const btn=e.target.closest("button,a");
     if(!btn)return;
     if(btn.hasAttribute("data-dismiss"))return panel.dismiss();
-    if(btn.hasAttribute("data-reset")){draft=[...originalOrder];redraw();list.scrollTop=0;return;}
+    if(btn.hasAttribute("data-reset")){draft=[...originalOrder];links=initialLinks;redraw();list.scrollTop=0;return;}
     if(btn===save){
       // Keep native link activation in the same user gesture. Browser previews are local only.
       if(typeof profile.layoutOrder!=="string"){
         e.preventDefault();
-        applyLayoutOrder(draft.join(""));
+        applyLayoutOrder(draft.join(""),links);
       }
       return;
     }

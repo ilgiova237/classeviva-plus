@@ -133,6 +133,7 @@ if __name__ == "__main__":
         prefs = ET.fromstring(adb("exec-out","run-as","it.classevivaplus.demo","cat","shared_prefs/portal.xml"))
         actual = prefs.findtext("./string[@name='layoutOrder']")
         assert actual == "vmasel", ("Layout", actual)
+        assert prefs.findtext("./string[@name='quickLinks']") == "012345"
         print("Verified dashboard order saved in the primary slot",flush=True)
         find_label("Agenda", True, scroll=True)
         find_label("Porta il quaderno")
@@ -151,7 +152,6 @@ if __name__ == "__main__":
         find_label("Elimina copia offline")
         find_label("Categorie di avvisi", True)
         find_label("Circolari", True)
-        capture("dashboard-order")
         find_label("Salva", True)
         find_label("3 / 4")
         raw=adb("exec-out","run-as","it.classevivaplus.demo","cat","no_backup/register.v1")

@@ -599,7 +599,8 @@ function liveRender() {
     arrow +
     '</h3></a><div class="grid">' +
     items("grades", undefined, true, [0,1,2,3].slice(0,all.length)) +
-    "</div></article>";
+    "</div>"+(page==="register" && all.length>4 ?
+      '<details class="more-grades"><summary>Altre valutazioni · '+(all.length-4)+'</summary></details>' : "")+"</article>";
   let title =
       (page === "agenda" ? "Agenda" : pages.find((p) => p[0] === page)?.[1]) ||
       labels[page] ||
@@ -654,7 +655,7 @@ function liveRender() {
         .map((key) => {
           if (!profile[key]?.some(same)) return "";
           return (
-            '<section><h3 class="between">' +
+            '<section data-daily="'+key+'"><h3 class="between">' +
             (labels[key] || services[key] || "Agenda") +
             '<a href="#' +
             key +
@@ -754,7 +755,8 @@ function liveRender() {
             : "Attiva sincronizzazione") +
           "</a>" +
           (profile.background && !profile.alerts
-            ? "<p>Notifiche disattivate nelle impostazioni Android.</p>"
+            ? '<aside class="notice-disabled" role="status">Notifiche disattivate nelle impostazioni Android.'+
+              '<a href="cvplus://notification-settings">Apri impostazioni notifiche</a></aside>'
             : "") +
           "</article>"
         : '<p class="small">Attiva la copia offline per sincronizzare anche ad app chiusa.</p>');
@@ -1039,6 +1041,15 @@ function liveRender() {
   }
   main.getAnimations?.().filter(a => a.id === "register-route").forEach(a => a.cancel());
   main.innerHTML = body;
+  refineList(main,page);
+  if(page==="today")dailyIndex(main);
+  if(page==="sync" || page==="account")localDataSummary(main);
+  const remaining=main.querySelector(".more-grades");
+  if(remaining)remaining.ontoggle=()=>{
+    if(remaining.open && !remaining.querySelector(".grid"))
+      remaining.insertAdjacentHTML("beforeend",'<div class="grid">'+
+        items("grades",undefined,true,all.map((_,i)=>i).slice(4))+'</div>');
+  };
   const tab = document.querySelector(".tabs .active");
   if (tab) tab.scrollIntoView({ inline: "center", block: "nearest" });
   moveStrip();
@@ -1089,8 +1100,8 @@ function liveRender() {
           '<a href="#' +
           id +
           '" class="' +
-          (stack[0] === id ? "active" : "") +
-          '">' +
+          (stack[0] === id ? 'active" aria-current="page"' : '"') +
+          '>' +
           schoolIcon(icon) +
           label +
           "</a>",
@@ -1128,8 +1139,10 @@ function liveUpdate(data, updated) {
     refreshGradeRoutes(profile.grades || [], data.grades || []);
   }
   if (profile?.month !== data.month || profile?.identity !== data.identity) selected = "";
-  if (!profile || profile.identity !== data.identity || typeof data.layoutOrder==="string")
+  if (!profile || profile.identity !== data.identity || typeof data.layoutOrder==="string"){
     dashboardOrder = readOrder(data.layoutOrder);
+    quickLinks=checkedLinks(data.quickLinks);
+  }
   profile = data;
   time = updated;
   days = Array.from({ length: 10 }, (_, i) => {
@@ -1270,6 +1283,7 @@ function detailsSheet(key, id) {
       sheet.append(save);
     });
   }
+  refineDetail(sheet,key,record);
   if (key === "grades") {
     const weight = Number.isFinite(record[8]) ? record[8] : null;
     const eligible = Number.isFinite(record[7]) && weight>0;
@@ -1402,6 +1416,7 @@ function pickSubject(button) {
   openPanel(sheet);
 }
 function filterRows() {
+  const extraMatch=extraPredicate();
   const month = document.querySelector(".pick-month")?.dataset.month;
   const subject = document.querySelector(".pick-subject")?.dataset.subject;
   const dropdown = document.querySelector(".section-filter");
@@ -1439,14 +1454,15 @@ function filterRows() {
     if (key === "board" && document.querySelector("#active-only")?.checked && r[7] === false)
       match = false;
     row.hidden =
-      !match || !(row.textContent + " " + (r[3] || "")).toLocaleLowerCase("it").includes(query);
+      !extraMatch(row,r) || !match || !(row.textContent + " " + (r[3] || "")).toLocaleLowerCase("it").includes(query);
   }
-  for (const section of document.querySelectorAll(".agenda-rail section"))
+  for (const section of document.querySelectorAll(".agenda-rail section, .event-group"))
     section.hidden = !section.querySelector(".row:not([hidden])");
   for (const folder of document.querySelectorAll(".material-folder")) {
     folder.hidden = !folder.querySelector(".row:not([hidden])");
     if (query && !folder.hidden) folder.open = true;
   }
+  updateResultCount();
   document.querySelector(".no-match").hidden = rows.some((r) => !r.hidden);
 }
 document.addEventListener("input", (e) => {
