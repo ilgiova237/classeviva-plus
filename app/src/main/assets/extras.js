@@ -92,6 +92,7 @@ function mealCalendar(next, selected) {
   );
 }
 function enhancePage(page) {
+  refineDemo(page);
   if ((!page || page === "oggi") && !demo.get("guided040"))
     document.querySelector("main").prepend(tour());
   if (page === "menu") {

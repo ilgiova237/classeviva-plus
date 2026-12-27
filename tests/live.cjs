@@ -95,6 +95,10 @@ const { pathToFileURL } = require("node:url"),
         width === 390 ? 0 : 1,
       );
       assert.ok((await p.innerText("main")).includes("Sistemi"));
+      await click(".daily-index button");
+      assert.equal(await p.locator("section[data-daily]:visible").count(),1);
+      await click(".daily-index button");
+      assert.ok(await p.locator("section[data-daily]:visible").count()>=3);
       await click('nav a[href="#menu"]');
       await snap("menu");
       assert.ok(await p.isVisible('a[href="cvplus://second"]'));
@@ -141,6 +145,11 @@ const { pathToFileURL } = require("node:url"),
         assert.equal(await p.innerText('[data-section="grades"] strong'), "Aggiornata");
         assert.ok(await p.isVisible('main a[href="cvplus://refresh"]'));
         assert.ok(await p.isVisible('a[href="cvplus://categories"]'));
+        await click(".data-usage summary");
+        await p.waitForSelector(".data-usage progress");
+        assert.ok(await p.locator(".data-usage progress").count()>4);
+        await send({...data,background:true,alerts:false});
+        assert.ok(await p.isVisible('.notice-disabled [href="cvplus://notification-settings"]'));
         await send({...data,partial:["homework"]});
         assert.equal(await p.innerText('[data-section="homework"] strong'),"Lettura parziale");
         assert.ok(await p.isVisible("aside.stale"));
@@ -166,6 +175,14 @@ const { pathToFileURL } = require("node:url"),
         } else {
           if (key === "board") {
             assert.equal(await p.locator("#active-only").evaluate(el=>getComputedStyle(el).appearance),"none");
+            await click(".refine summary");
+            await p.check('.refine input[value="Da leggere"]');
+            assert.equal(await p.innerText(".refine output"),"1 / 2");
+            await p.locator('.refine input[type=date]').first().fill("2099-12-31");
+            assert.equal(await p.innerText(".refine output"),"0 / 2");
+            await click(".refine button");
+            assert.equal(await p.innerText(".refine output"),"2 / 2");
+            await click(".refine summary");
             await p.check("#active-only");
             assert.equal(await p.locator(".row:visible").count(), 1);
             await snap("board");

@@ -101,6 +101,7 @@ function canteen(id) {
 <article class="card"><div class="between"><b class="date">${dayName(selected)}</b>${icon("utensils")}</div><hr>
 <small>Primo</small><h3>${mealNames[i]}</h3><small>Secondo e contorno</small><h3>${["Frittata e patate", "Pollo e carote", "Merluzzo e spinaci", "Ceci e insalata", "Mozzarella e pomodori"][i]}</h3><small>Frutta</small><h3>Frutta di stagione</h3>
 ${selected < 30 ? hint("Prenotazioni chiuse") : localButton("meal" + selected, "Prenota pasto · 4,00 €", "Annulla prenotazione")}</article>
+${mealReport(selected,dates,reserved,dayName)}
 ${box("Riepilogo", reserved.map((n) => `<a class="between subject-item" href="#mensa/${n}">${dayName(n)} ${icon("check")}</a>`).join("") || hint("Nessun pasto prenotato"))}
 <details class="card"><summary>Legenda e informazioni</summary><p>Il punto verde indica un pasto prenotato. Le prenotazioni modificano solo il saldo dimostrativo.</p></details>`;
 }

@@ -478,16 +478,30 @@ public class RegistroActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r) {
                 if(r.isForMainFrame() && r.hasGesture()){
                     String action=r.getUrl().toString();
-                    if (DASHBOARD.equals(w.getUrl()) && action.matches("cvplus://layout/[mvaselhbtnrg]{1,12}")) {
-                        String order=r.getUrl().getLastPathSegment();
-                        if (order!=null && order.chars().distinct().count()==order.length()) {
-                            prefs.edit().putString("layoutOrder",order).apply();
-                            w.evaluateJavascript("applyLayoutOrder("+JSONObject.quote(order)+")",null);
+                    if (DASHBOARD.equals(w.getUrl()) && action.matches("cvplus://layout/[mvaselhbtnrg]{1,12}(/[0-9ab]{1,12})?")) {
+                        java.util.List<String> parts=r.getUrl().getPathSegments();
+                        String order=parts.get(0);
+                        String links=parts.size()==2 ? parts.get(1) : "012345";
+                        if (order.chars().distinct().count()==order.length() &&
+                                links.chars().distinct().count()==links.length()) {
+                            prefs.edit().putString("layoutOrder",order).putString("quickLinks",links).apply();
+                            w.evaluateJavascript("applyLayoutOrder("+JSONObject.quote(order)+","+JSONObject.quote(links)+")",null);
                         }
                         return true;
                     }
                     if (DASHBOARD.equals(w.getUrl()) && ("cvplus://photo".equals(action) || "cvplus://pick".equals(action)))
                         return LocalTools.open(RegistroActivity.this, action);
+                    if (DASHBOARD.equals(w.getUrl()) && "cvplus://notification-settings".equals(action)) {
+                        android.content.Intent intent=new android.content.Intent(
+                                android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,getPackageName());
+                        try { startActivity(intent); }
+                        catch(android.content.ActivityNotFoundException unavailable) {
+                            android.widget.Toast.makeText(RegistroActivity.this,
+                                    "Apri Notifiche nelle impostazioni Android",android.widget.Toast.LENGTH_LONG).show();
+                        }
+                        return true;
+                    }
                     if(!Profiles.second && "cvplus://digital".equals(action))DigitalAccess.choose(RegistroActivity.this);
                     if("cvplus://exit".equals(action)) signOut();
                     if("cvplus://close".equals(action)) finish();
@@ -572,6 +586,7 @@ public class RegistroActivity extends Activity {
         if(!DASHBOARD.equals(dashboard.getUrl()) || data==null) return;
         String theme=getIntent().getBooleanExtra("dark",false)?"dark":"light";
         try {
+            data.put("quickLinks",prefs.getString("quickLinks","012345"));
             data.put("layoutOrder",prefs.getString("layoutOrder","mvasel"));
             data.put("slot",Profiles.second?2:1);
             data.put("canOpenSecond",canOpenSecond());
@@ -611,6 +626,11 @@ public class RegistroActivity extends Activity {
         super.onResume();
         RegisterJob.visible=true;
         RegisterJob.revision++;
+        if(ready && dashboard!=null && DASHBOARD.equals(dashboard.getUrl())) {
+            boolean alerts=getSystemService(android.app.NotificationManager.class).areNotificationsEnabled();
+            dashboard.evaluateJavascript("if(profile && profile.alerts!=="+alerts+"){profile.alerts="+alerts+
+                    ";if(document.body.dataset.screen==='sync')liveRender();}",null);
+        }
         if(!services && ready && sync.isEnabled() && android.os.SystemClock.elapsedRealtime()-refreshed>300000)
             refresh(data.optString("month"));
     }
