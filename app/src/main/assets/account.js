@@ -131,17 +131,27 @@ function storageView() {
     ["Pasti prenotati", mealDays.filter((d) => demo.get("meal" + d)).length],
     ["Libri nel carrello", books.filter((_, i) => demo.get("book" + i)).length],
   ];
+  const groups=new Map();
   let bytes = 0;
   try {
     for (const key of Object.keys(localStorage))
-      if (key.startsWith("cvp:"))
-        bytes += new Blob([key, localStorage.getItem(key)]).size;
+      if (key.startsWith("cvp:")){
+        const size=new Blob([key,localStorage.getItem(key)]).size;
+        const group=[[/^cvp:(meal|paid|slot|overall)/,"Servizi"],[/^cvp:(task|cause|read|join|reply)/,"Registro"],
+          [/^cvp:(notify|layout|theme|size)/,"Preferenze"]].find(([re])=>re.test(key))?.[1]||"Altri dati demo";
+        bytes+=size;
+        groups.set(group,(groups.get(group)||0)+size);
+      }
   } catch {}
   return (
     box(
       "Spazio utilizzato",
       `<strong class="amount">${bytes} B</strong>${hint("Dimensione delle chiavi e dei valori della demo in UTF-8. Esclude il pacchetto Android.")}`,
     ) +
+    '<details class="card data-usage"><summary>Ripartizione dello spazio</summary>'+
+      ([...groups].sort((a,b)=>b[1]-a[1]).map(([title,n])=>
+        '<label>'+title+' · '+n+' B<progress max="'+bytes+'" value="'+n+'"></progress></label>').join("") ||
+        hint("Nessuna preferenza salvata."))+'</details>'+
     box(
       "Dati locali",
       stats

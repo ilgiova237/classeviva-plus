@@ -9,7 +9,8 @@ function recordFlags(key,r) {
     case "absences": return [r[1],["Da giustificare","In attesa","Giustificato"].find(s=>r[2]?.includes(s))];
     case "grades": return [r[6],Number.isFinite(r[7]) && r[8]>0?"Con peso":"Escluso dalla media"];
     case "notes": case "lessons": return [r[1],r[2]];
-    case "talks": case "reports": case "teachers": case "messages": return [r[1]];
+    case "talks":return [r[4],r[1]];
+    case "reports": case "teachers": case "messages": return [r[1]];
     default:return [];
   }
 }
@@ -17,11 +18,15 @@ function refineList(main,page) {
   const finder=main.querySelector(".finder");
   if(!finder)return;
   const rows=[...main.querySelectorAll("a.row")];
-  const tags=new Set();
+  const tags=new Map();
   for(const row of rows){
     const [key,id]=row.hash.slice(1).split("/");
     const r=profile[key][id];
-    for(const label of recordFlags(key,r))if(label)tags.add(label);
+    recordFlags(key,r).forEach((label,group)=>{
+      if(!label)return;
+      if(!tags.has(group))tags.set(group,new Set());
+      tags.get(group).add(label);
+    });
   }
   const panel=document.createElement("details");
   panel.className="card refine";
@@ -29,17 +34,37 @@ function refineList(main,page) {
     '<div class="date-range"><label>Dal<input type="date"></label><label>Al<input type="date"></label></div>'+
     '<div class="refine-tags"></div><button type="button">Azzera filtri</button>';
   finder.after(panel);
+  if(page==="talks"){
+    const months=[...new Set(profile.talks.map(r=>r[0].slice(0,7))
+      .filter(m=>/^\d{4}-(0[1-9]|1[0-2])$/.test(m)))].sort();
+    const rail=document.createElement("div");
+    rail.className="daily-index talk-months";
+    for(const month of ["",...months]){
+      const btn=document.createElement("button");
+      btn.textContent=month?italianDate(new Date(month+"-01T12:00:00"),"yearMonth",{month:"long",year:"numeric"}):"Tutti i mesi";
+      btn.dataset.period=month;
+      btn.setAttribute("aria-pressed",String(!month));
+      btn.onclick=()=>{
+        for(const other of rail.children)other.setAttribute("aria-pressed",String(other===btn));
+        filterRows();
+      };
+      rail.append(btn);
+    }
+    if(months.length)panel.before(rail);
+  }
   const group=panel.querySelector(".refine-tags");
-  for(const tag of [...tags].sort((a,b)=>String(a).localeCompare(String(b),"it"))){
+  for(const [field,values] of tags)for(const tag of [...values].sort((a,b)=>String(a).localeCompare(String(b),"it"))){
     const label=document.createElement("label");
     const box=document.createElement("input");
     box.type="checkbox";
+    box.dataset.field=field;
     box.value=tag;
     label.append(box,document.createTextNode(tag));
     group.append(label);
   }
   panel.onchange=filterRows;
   panel.querySelector("button").onclick=()=>{
+    for(const b of main.querySelectorAll(".talk-months button"))b.setAttribute("aria-pressed",String(!b.dataset.period));
     main.querySelectorAll(".refine input, .finder input, #active-only").forEach(i=>{
       if(i.type==="checkbox")i.checked=false;
       else i.value="";
@@ -57,14 +82,22 @@ function extraPredicate(){
   const panel=document.querySelector("main .refine");
   if(!panel)return ()=>true;
   const [from,to]=panel.querySelectorAll("input[type=date]");
-  const tags=[...panel.querySelectorAll(":checked")].map(b=>b.value);
+  const selected=new Map();
+  for(const b of panel.querySelectorAll(":checked")){
+    const key=b.dataset.field;
+    if(!selected.has(key))selected.set(key,new Set());
+    selected.get(key).add(b.value);
+  }
   const start=from.value,end=to.value;
+  const month=document.querySelector(".talk-months [aria-pressed=true]")?.dataset.period;
   return (row,r)=>{
     const date=(r[0]||"").slice(0,10);
+    if(month && !date.startsWith(month))return false;
     if((start||end) && (!date || date<start || (end && date>end)))return false;
-    if(!tags.length)return true;
+    if(!selected.size)return true;
     const flags=recordFlags(row.hash.slice(1).split("/")[0],r);
-    return tags.every(tag=>flags.includes(tag));
+    for(const [field,values] of selected)if(!values.has(flags[field]))return false;
+    return true;
   };
 }
 function updateResultCount(){
@@ -77,6 +110,12 @@ function refineDetail(sheet,key,r) {
   const fields=[];
   if(["homework","absences","board","payments"].includes(key))
     fields.push(...recordFlags(key,r).filter(t=>t && t!==r[1] && t!==r[2]));
+  if(key==="talks"){
+    fields.push(r[4]);
+    const message=sheet.querySelector("p");
+    if(r[3])message.insertAdjacentHTML("beforebegin",r[4]==="Individuale"?
+      "<h3>Avviso del docente</h3>":"<h3>Avviso</h3>");
+  }
   if(key==="materials")fields.push(r[5],r[6]);
   if(key==="grades" && profile.averages && Number.isFinite(r[7]) && r[7]>=0 && r[7]<=10){
     const gauge=document.createElement("progress");
@@ -118,6 +157,16 @@ function mealReport(selected,week,reserved,dayName){
       '<small>Simulazione · La prenotazione si modifica nella scheda del giorno.</small></details>';
 }
 function refineDemo(page){
+  if(page==="termini"){
+    const note=document.createElement("button");
+    note.className="action outline";
+    note.textContent="Uso del portale ufficiale";
+    note.onclick=()=>showDemoInfo("Accesso al portale",[
+      "La presa visione nella demo vale solo per questa applicazione.",
+      "Le condizioni della scuola e del gestore si consultano sul portale ufficiale. Nessuna conferma viene inviata da questa pagina."
+    ]);
+    document.querySelector("main").append(note);
+  }
   if(!["colloqui","pls","pagamenti","extra","materiali","bacheca"].includes(page))return;
   const main=document.querySelector("main");
   const cards=[...main.querySelectorAll(":scope > .card")];
@@ -185,3 +234,37 @@ function renderSizes(details){
     details.append(line);
   }
 }
+
+function showDemoInfo(title,lines){
+  const sheet=document.createElement("dialog");
+  sheet.className="filters-sheet detail-sheet demo-info";
+  sheet.innerHTML='<h2></h2><small>Simulazione locale</small><button class="action">Chiudi</button>';
+  sheet.querySelector("h2").textContent=title;
+  const close=sheet.querySelector("button");
+  for(const text of lines){
+    const p=document.createElement("p");
+    p.textContent=text;
+    close.before(p);
+  }
+  close.onclick=()=>sheet.dismiss();
+  sheet.onclose=()=>sheet.remove();
+  document.body.append(sheet);
+  openPanel(sheet);
+}
+document.addEventListener("click",event=>{
+  const button=event.target.closest("[data-talk-info],[data-meal-info]");
+  if(!button || typeof demo==="undefined")return;
+  if(button.hasAttribute("data-meal-info")){
+    const id=Number(button.dataset.mealInfo);
+    const menu=[...button.closest("article").querySelectorAll(".date,h3")].map(e=>e.textContent);
+    showDemoInfo("Menù del giorno",menu.concat(id<30?"Prenotazioni chiuse":
+      demo.get("meal"+id)?"Pasto prenotato · 4,00 €":"Pasto disponibile · 4,00 €",
+      "Per allergie e variazioni consulta il menù ufficiale della scuola."));
+    return;
+  }
+  const id=button.dataset.talkInfo;
+  if(id==="general")return showDemoInfo("Colloquio generale",["Consiglio di classe · 3A","8 novembre · 15:00 – 17:00","Aula magna"]);
+  const [subject,day,room,hours]=meetings[id];
+  const hour=hours.find((_,i)=>demo.get("slot"+id+"-"+i));
+  if(hour)showDemoInfo("Colloquio individuale",[subject,teachers[subject],day+" · "+hour,room]);
+});

@@ -8,6 +8,17 @@ Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La
 
 Il codice sorgente originale di ClasseViva+ è distribuito con [licenza MIT](LICENSE). Sono esclusi marchi, loghi, font, icone, illustrazioni, schermate, dipendenze e altre risorse di terzi, che restano soggetti ai rispettivi diritti. La licenza non concede accesso ai servizi Spaggiari. Questa versione non incorpora codice di Skoolio.
 
+## 0.9.55 Beta · Filtri, Dashboard e colloqui
+
+- Filtri avanzati nel registro con intervallo di date, criteri combinabili, conteggio dei risultati e azzeramento. In Oggi puoi isolare una sezione toccando il suo nome e ripristinare la vista completa con un secondo tocco.
+- La matita della Dashboard apre anche la guida e la scelta delle scorciatoie per profilo. Le ultime valutazioni si espandono per mostrare gli altri voti disponibili.
+- Colloqui individuali e generali distinti alle nuove letture, con selezione del mese. La disponibilità di un colloquio non conferma una prenotazione.
+- Dettagli degli allegati, riepilogo dello spazio in memoria, selettore dei profili disponibili e collegamento alle impostazioni Android per gli avvisi disattivati.
+- Nella demo puoi consultare i consumi mensa e il menù del giorno, vedere i dettagli delle prenotazioni e controllare il peso delle preferenze locali.
+- SPID/CIE resta sul portale ufficiale. Le prove con dati simulati non attestano la sincronizzazione con una scuola reale.
+
+[Checklist REA e limiti](docs/checklist-rea.md)
+
 ## 0.9.50 Beta · Dashboard e Agenda
 
 - Nel registro interno tocca la matita nella Dashboard. Puoi riordinare i riquadri con la maniglia o le frecce, rimuoverli, aggiungerne altri e ripristinare la disposizione iniziale. Il telefono conserva solo l’ordine dei riquadri per spazio profilo.
