@@ -79,6 +79,7 @@ function editDashboard() {
   panel.setAttribute("aria-label","Personalizza Dashboard");
   panel.innerHTML='<div class="between"><h2>Personalizza Dashboard</h2><button data-dismiss>Annulla</button></div>'+
     '<p class="small">Trascina per riordinare o usa le frecce. Puoi aggiungere e rimuovere i riquadri.</p>'+
+    '<details class="layout-guide"><summary>Guida alla Dashboard</summary><p>Usa + per aggiungere una scheda e − per rimuoverla. Apri Personalizza scorciatoie per scegliere i collegamenti. Ripristina annulla anche la scelta delle scorciatoie. Salva applica le modifiche a questo profilo.</p></details>'+
     '<div class="tile-catalog"></div><div class="editor-footer"><button data-reset>Ripristina</button>'+
     '<a class="action" data-save>Salva</a></div>';
   const list=panel.querySelector(".tile-catalog"),save=panel.querySelector("[data-save]");

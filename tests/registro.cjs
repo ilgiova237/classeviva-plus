@@ -128,7 +128,7 @@ async function run(profile, grades, week, site = origin, more = [], retryStatus,
           { evtDesc: "Gita", payPlan: [{ amountDue: 42, payKey: "segreto" }] },
         ],
       },
-      { overallTalks: [] },
+      { overallTalks: [{date:"2026-11-01",description:"Consiglio"}] },
     ],
   );
   assert.equal(extra.value.materials[0][1], "Testo");
@@ -136,6 +136,8 @@ async function run(profile, grades, week, site = origin, more = [], retryStatus,
   assert.equal(extra.value.reports[0][1], "Pagella");
   assert.equal(extra.value.teachers[0][1], "Docente");
   assert.equal(extra.value.talks[0][0], "2026-10-10");
+  assert.equal(extra.value.talks[0][4],"Individuale");
+  assert.equal(extra.value.talks[1][4],"Generale");
   assert.equal(extra.value.payments[0][3], "42,00 €");
   assert.equal(extra.value.payments[0][4], "42,00 €");
   assert.equal(extra.value.payments[0][5], "");

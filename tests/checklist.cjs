@@ -4,6 +4,8 @@ const fs = require("node:fs");
 const {createHash} = require("node:crypto");
 const doc = fs.readFileSync("docs/checklist-rea.md","utf8");
 const rows = [...doc.matchAll(/^\| `([a-z0-9_]+)` \| ([^|]+) \| ([^|]+) \|$/gm)];
+const evidence=[...doc.matchAll(/\[([a-z-]+)\]\(\.\.\/tests\/([a-z-]+)\.cjs\)/g)];
+for (const [,label,file] of evidence) assert.ok(fs.existsSync("tests/"+file+".cjs"),label);
 const names = rows.map(r => r[1]).sort();
 assert.equal(names.length,268);
 assert.equal(new Set(names).size,268);

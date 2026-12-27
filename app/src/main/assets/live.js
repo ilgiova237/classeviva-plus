@@ -393,6 +393,7 @@ function items(key, filter = () => true, mini = false, indices = null) {
             : document.body.dataset.screen === "today" || !row[0]
             ? "" : schoolIcon("calendar") + " " + esc(dateLabel(row[0]))) +
           " " +
+          (key==="talks" && row[4]?esc(row[4])+" · ":"")+
           esc(row[2]) +
           "</small>" +
           (grade
@@ -424,7 +425,7 @@ function initials() {
 }
 function accountCards() {
   return (
-    '<div class="accounts"><article class="card"><span class="monogram">' +
+    '<div class="accounts" role="group" aria-label="Profili"><article class="card"><span class="monogram">' +
     initials() +
     "</span><b>" +
     esc(profile.profile) +
@@ -1043,6 +1044,21 @@ function liveRender() {
   main.innerHTML = body;
   refineList(main,page);
   if(page==="today")dailyIndex(main);
+  if(page==="account" && profile.canOpenSecond){
+    const select=document.createElement("button");
+    select.className="action outline";
+    select.textContent="Scegli profilo";
+    select.onclick=()=>{
+      const dialog=document.createElement("dialog");
+      dialog.className="filters-sheet detail-sheet";
+      dialog.innerHTML='<h2>Scegli profilo</h2>'+accountCards()+'<button class="action">Chiudi</button>';
+      dialog.querySelector("button").onclick=()=>dialog.dismiss();
+      dialog.onclose=()=>dialog.remove();
+      document.body.append(dialog);
+      openPanel(dialog);
+    };
+    main.querySelector(".accounts")?.after(select);
+  }
   if(page==="sync" || page==="account")localDataSummary(main);
   const remaining=main.querySelector(".more-grades");
   if(remaining)remaining.ontoggle=()=>{
@@ -1252,6 +1268,14 @@ function pending(active) {
   const indicator = document.querySelector(".refresh-indicator");
   document.querySelector(".pull-label").hidden = true;
   indicator.hidden = !active;
+  document.querySelector(".progress-info")?.remove();
+  if(active){
+    const info=document.createElement("div");
+    info.className="progress-info";
+    info.setAttribute("role","status");
+    info.textContent="Aggiornamento del registro…";
+    indicator.after(info);
+  }
   indicator.style.removeProperty("transform");
 }
 function detailsSheet(key, id) {

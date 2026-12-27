@@ -152,7 +152,7 @@ function appointments(booked) {
       if (booked && slot === -1) return "";
       const heading = `<small>${subject}</small><h3>${teachers[subject]}</h3><p>${day} · ${room}</p>`;
       if (slot !== -1)
-        return `<article class="card">${heading}<b class="ok">Prenotato alle ${hours[slot]}</b><button class="action outline" data-cancel="${i}-${slot}">Annulla prenotazione</button></article>`;
+        return `<article class="card">${heading}<b class="ok">Prenotato alle ${hours[slot]}</b><button class="action outline" data-talk-info="${i}">Dettagli prenotazione</button><button class="action outline" data-cancel="${i}-${slot}">Annulla prenotazione</button></article>`;
       if (!hours.length)
         return `<article class="card">${heading}<b class="status">Posti esauriti</b></article>`;
       return `<details class="card lesson"><summary>${heading}<div class="between"><b class="category">${hours.length} posti disponibili</b>${icon("chevron-down")}</div></summary><hr><form data-book="${i}"><label>Orario<select name="time">${hours.map((h, j) => `<option value="${j}">${h}</option>`).join("")}</select></label><button class="action">Prenota</button></form></details>`;
@@ -188,6 +188,7 @@ document.addEventListener("submit", (e) => {
   e.preventDefault();
   demo.set(`slot${i}-${e.target.elements.time.value}`, true);
   navigate("#colloqui/prenotati", true);
+  showDemoInfo("Prenotazione confermata",[meetings[i][0],meetings[i][1]+" · "+meetings[i][3][e.target.elements.time.value],"Nessun dato inviato alla scuola."]);
 });
 const books = [
   ["Italiano", "Percorsi di letteratura", 2490, "#006e7e"],

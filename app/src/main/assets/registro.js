@@ -190,6 +190,7 @@
     if (!fullHomework && Array.isArray(homework)) partial.push("homework");
     if (Array.isArray(talks?.talks) !== Array.isArray(meetings?.overallTalks))
       partial.push("talks");
+    const generalTalks=new Set(list(meetings?.overallTalks));
     const resultData = {
       interrupted, partial,
       materials: Array.isArray(folders)
@@ -259,9 +260,10 @@
               [...list(talks?.talks), ...list(meetings?.overallTalks)],
               (x) => [
                 clean(x.frameDate || x.date),
-                clean(x.teacherName || x.description) || "Colloquio generale",
+                clean(x.teacherName || x.description) || (generalTalks.has(x)?"Colloquio generale":"Colloquio individuale"),
                 join(x.frameTimeRange || x.time, x.framePlace),
                 clean(x.message),
+                generalTalks.has(x)?"Generale":"Individuale",
               ],
             )
           : null,
