@@ -8,6 +8,15 @@ Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La
 
 Il codice sorgente originale di ClasseViva+ è distribuito con [licenza MIT](LICENSE). Sono esclusi marchi, loghi, font, icone, illustrazioni, schermate, dipendenze e altre risorse di terzi, che restano soggetti ai rispettivi diritti. La licenza non concede accesso ai servizi Spaggiari. Questa versione non incorpora codice di Skoolio.
 
+## 0.9.50 Beta · Dashboard e Agenda
+
+- Nel registro interno tocca la matita nella Dashboard. Puoi riordinare i riquadri con la maniglia o le frecce, rimuoverli, aggiungerne altri e ripristinare la disposizione iniziale. Il telefono conserva solo l’ordine dei riquadri per spazio profilo.
+- In Agenda puoi scegliere la materia e combinare il filtro con il tipo di attività. Oggi è evidenziato nella sequenza dei giorni.
+- Il dettaglio del voto riporta peso e media indicativa della materia per il periodo, quando disponibili. La Bacheca distingue gli stati di lettura comunicati dal registro.
+- Anteprime dei temi e conferma visiva dopo un aggiornamento completo. SPID/CIE resta sul portale esterno, senza importazione da quella sessione.
+
+[Checklist dei 268 riferimenti grafici](docs/checklist-rea.md) · [Inventario REA](docs/inventario-7402.md)
+
 ## 0.9.40 Beta · Interfaccia Android
 
 - Funzioni passa a 13 riquadri. Compiti e Materiali condividono l’accesso. Shop resta disponibile scorrendo Extra nella demo.
