@@ -117,12 +117,23 @@ if __name__ == "__main__":
         find_label("Geografia")
         find_label("Dashboard", True)
         find_label("Personalizza Dashboard", True)
-        find_label("Sposta giù Media del periodo", True)
-        capture("dashboard-order")
+        # Wait for the sheet to settle. Check the actual accessible row order
+        # before saving so that a missed AVD tap is distinct from a storage error.
+        time.sleep(2)
+        for attempt in range(3):
+            find_label("Sposta su Ultimi voti", True)
+            find_label("Salva")
+            import xml.etree.ElementTree as ET
+            tree = ET.fromstring(adb("exec-out","cat","/sdcard/window.xml"))
+            rows = [(i.get("text") or i.get("content-desc"),i.get("bounds"))
+                    for i in tree.iter("node") if "Sposta su " in (i.get("text","")+i.get("content-desc",""))]
+            print("Dashboard arrows",rows,flush=True)
+            if rows and "Ultimi voti" in rows[0][0]:
+                break
+        else:
+            raise AssertionError("Dashboard row did not move")
         find_label("Salva", True)
         time.sleep(2)
-        import xml.etree.ElementTree as ET
-        capture("dashboard-saved")
         prefs = ET.fromstring(adb("exec-out","run-as","it.classevivaplus.demo","cat","shared_prefs/portal.xml"))
         actual = prefs.findtext("./string[@name='layoutOrder']")
         assert actual == "vmasel", ("Layout", actual)
