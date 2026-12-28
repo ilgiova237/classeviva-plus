@@ -1272,6 +1272,7 @@ function receive(base64, updated, theme, keep = false) {
       !Object.keys(parsed.stale || {}).length) showRefreshNotice();
   return true;
 }
+let loadingDelay;
 function pending(active) {
   const main = document.querySelector("main");
   main.setAttribute("aria-busy", String(active));
@@ -1279,15 +1280,18 @@ function pending(active) {
   const indicator = document.querySelector(".refresh-indicator");
   document.querySelector(".pull-label").hidden = true;
   indicator.hidden = !active;
-  toolUI.loading(active);
+  clearTimeout(loadingDelay);
+  toolUI.loading(false);
   document.querySelector(".progress-info")?.remove();
-  if(active){
+  // Avoid shifting content and starting extra animations on quick responses.
+  if(active)loadingDelay=setTimeout(()=>{
+    toolUI.loading(true);
     const info=document.createElement("div");
     info.className="progress-info";
     info.setAttribute("role","status");
     info.textContent="Aggiornamento del registro…";
     indicator.after(info);
-  }
+  },350);
   indicator.style.removeProperty("transform");
 }
 function detailsSheet(key, id) {

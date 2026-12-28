@@ -75,6 +75,7 @@ const path=require("node:path");
    const send=d=>p.evaluate(s=>receive(s,"09:00","light",true),Buffer.from(JSON.stringify(d)).toString("base64"));
    await send(data);
    await p.evaluate(()=>pending(true));
+   await p.waitForSelector(".daily-loading");
    assert.equal(await p.locator(".daily-loading i").count(),3);
    await p.evaluate(()=>pending(false));
    await click(".add-content");
@@ -90,7 +91,10 @@ const path=require("node:path");
    await send({...data,identity:"two",canOpenSecond:true,
      agenda:[[today,"Scienze","","Laboratorio"]],absences:[[today,"Assenza","Rifiutata","Test"]],
      reports:[[today,"Pagella","Primo","Dettaglio"]],talks:[[today,"Prof.","15:00","Nota","Generale"]],layoutOrder:"rt"});
-   await p.evaluate(()=>{stack=["today","agenda"];liveRender()});
+   await p.evaluate(()=>{stack=["today","lessons"];liveRender();pending(true)});
+   await p.waitForSelector(".progress-info");
+   assert.equal(await p.locator(".daily-loading").count(),0);
+   await p.evaluate(()=>{pending(false);stack=["today","agenda"];liveRender()});
    await click(".toggle-search");
    await p.fill(".finder input","laboratorio");
    assert.equal(await p.locator(".agenda-rail .row:visible").count(),1);
@@ -106,6 +110,7 @@ const path=require("node:path");
    assert.equal(await p.locator(".accounts .card").count(),2);
    await click(".data-usage summary");
    await p.evaluate(()=>pending(true));
+   await p.waitForSelector(".space-loading");
    assert.equal(await p.locator(".space-loading i").count(),3);
    await p.evaluate(()=>pending(false));
    await click(".file-browser");

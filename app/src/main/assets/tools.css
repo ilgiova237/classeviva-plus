@@ -19,14 +19,14 @@
 .denied {border-left:4px solid var(--accent,var(--red))}
 .email-tool output {display:block;font-size:14px;margin-bottom:12px}
 .cv-loading {display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0}
-.cv-loading i {height:52px;border-radius:14px;background:linear-gradient(100deg,#8882 35%,#8884,#8882 65%);background-size:240% 100%}
+.cv-loading i {height:52px;border-radius:14px;background:linear-gradient(100deg,#8882 35%,#8885,#8882 65%)}
 .cv-loading i:first-child {grid-column:span 2;height:76px}
 .space-loading i {height:14px!important}
 @media (prefers-reduced-motion:no-preference) {
  .cv-loading i {animation:cv-shine 1.15s linear infinite}
  .local-tools article,.outgoing {animation:cv-pop .18s ease-out}
 }
-@keyframes cv-shine {from{background-position:120% 0}to{background-position:-80% 0}}
+@keyframes cv-shine {0%,100%{opacity:.42}50%{opacity:1}}
 @keyframes cv-pop {from{opacity:0;transform:translateY(7px)}}
 
 

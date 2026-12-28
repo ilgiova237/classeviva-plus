@@ -41,6 +41,7 @@ const toolUI=(()=>{
     if(!active)return;
     const main=document.querySelector("main");
     const place=main.querySelector(".data-usage")||main;
+    if(place===main && document.body.dataset.screen!=="today")return;
     const block=document.createElement("div");
     block.className="cv-loading "+(place===main?"daily-loading":"space-loading");
     block.setAttribute("role","status");
