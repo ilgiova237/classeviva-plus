@@ -673,9 +673,12 @@ function liveRender() {
     body = functionTiles(true);
   } else if (page === "register") {
     body = registerContent(all, latest);
-  } else if (["ministerial","schoolWeb","previousYear","support","schoolInfo","schoolBadge"].includes(page)) {
+  } else if (page==="ministerial"){
+    title="Bacheca Ministeriale";
+    body='<p class="small">Solo avvisi classificati come ministeriali nella Bacheca caricata. Verifica gli altri sul portale.</p>'+
+      sectionSubset("board",r=>r[9]===true,"Nessun avviso ministeriale identificato.")+portalLink();
+  } else if (["schoolWeb","previousYear","support","schoolInfo","schoolBadge"].includes(page)) {
     const [label,description] = {
-      ministerial:["Bacheca Ministeriale","Per le comunicazioni ministeriali, cerca Bacheca Ministeriale nel portale."],
       schoolWeb:["ClasseViva Web","Consulta il registro e i servizi messi a disposizione dalla scuola."],
       previousYear:["Anno precedente web","Seleziona l’anno precedente nel portale, se disponibile per il tuo profilo."],
       support:["Assistenza","Per ricevere assistenza sul registro, apri il portale o contatta la segreteria della scuola."],
@@ -817,6 +820,15 @@ function liveRender() {
         : items(page,visible);
     }
     body += portalLink();
+  } else if (page==="reports"||page==="results"){
+    title="Pagelle e documenti";
+    more=serviceTabs(page,[["reports","Documenti"],["results","Scrutini"]]);
+    body=(page==="reports"?items("reports"):sectionSubset("reports",r=>r[4]==="report",
+      "Nessuno scrutinio riconosciuto. Aggiorna il registro o verifica sul portale."))+portalLink();
+  } else if(page==="justify"){
+    title="Assenze";
+    more=serviceTabs(page,excuseTabs);
+    body=justifications()+portalLink();
   } else if (services[page]) {
     body =
       (page === "materials" ? materialFolders() : page === "talks" && profile.talks?.length === 0 && !incompleteRead("talks")
@@ -826,8 +838,7 @@ function liveRender() {
       portalLink();
   } else if (page === "agenda") body = calendar();
   else if (page === "absences") {
-    more = '<div class="tabs absence-tabs"><a class="active" href="#absences">Assenze</a>' +
-      '<a href="#attendance">Statistiche</a></div>';
+    more=serviceTabs(page,excuseTabs);
     if (!profile.absences?.length) body=items(page);
     else {
       const byStatus = new Map();
@@ -841,8 +852,7 @@ function liveRender() {
     }
   } else if (page === "attendance") {
     title = "Assenze";
-    more = '<div class="tabs absence-tabs"><a href="#absences">Assenze</a>' +
-      '<a class="active" href="#attendance">Statistiche</a></div>';
+    more=serviceTabs(page,excuseTabs);
     body = profile.absences ? attendanceCard() +
       schoolMonths(profile.absences.map(([date,type])=>[date.slice(0,10),
         type.startsWith("Assenza") ? "absent" : type.startsWith("Ritardo") ? "late" :
@@ -1006,7 +1016,8 @@ function liveRender() {
   const names = { ...services, ...labels, grades: "Valutazioni", agenda: "Agenda" };
   const relevant = page === "today" ? [...daySections, "grades"] :
     ["subjects","subject","stats"].includes(page) ? ["grades"] :
-    page === "attendance" ? ["absences"] :
+    page === "results" ? ["reports"] : page === "ministerial" ? ["board"] :
+    ["attendance","justify"].includes(page) ? ["absences"] :
     page === "agenda" ? ["agenda","homework","lessons"] :
     page === "register" ? ["grades","absences","agenda","lessons","homework","board","reports","talks","notes"] : [page];
   const failed = relevant.filter(key => names[key] && profile.interrupted?.includes(key) &&
@@ -1267,7 +1278,9 @@ function receive(base64, updated, theme, keep = false) {
   document.querySelector(".refresh-success")?.remove();
   const refreshed=document.body.classList.contains("refreshing");
   pending(false);
+  const changes=changedHomework(profile,parsed);
   liveUpdate(parsed, updated);
+  homeworkNotice(changes);
   if (refreshed && !parsed.offline && !parsed.interrupted?.length && !parsed.partial?.length &&
       !Object.keys(parsed.stale || {}).length) showRefreshNotice();
   return true;
@@ -1353,7 +1366,8 @@ function detailsSheet(key, id) {
       (record[5] ? "<br>Versato · " + esc(record[5]) : "") +
       (record[6] ? "<br>Scaduto" : "");
   }
-  if (["absences", "messages", "board","payments","talks"].includes(key))
+  serviceDetails(sheet,key,record);
+  if (["messages", "board","payments"].includes(key))
     sheet.insertAdjacentHTML("beforeend", portalLink());
   sheet.querySelector("button").onclick = () => sheet.dismiss();
   sheet.onclose = () => sheet.remove();
