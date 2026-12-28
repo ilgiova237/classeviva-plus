@@ -2,6 +2,10 @@ name: Prova Android
 on:
   workflow_dispatch:
     inputs:
+      camera:
+        description: Test scanner, photo preview and notification errors on an isolated emulator
+        type: boolean
+        default: false
       recent:
         description: Upgrade from 0.9.55 to current beta with simulated data
         type: boolean
@@ -86,7 +90,7 @@ jobs:
           fi
           emulator -list-avds | grep -Fx cvptest
           emulator -avd cvptest -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader -cores 2 > /tmp/emulator.log 2>&1 &
-          trap 'adb emu kill || true; tail -30 /tmp/emulator.log' EXIT
+          trap 'adb emu kill || true; tail -60 /tmp/emulator.log' EXIT
           pid=$!
           sleep 5
           kill -0 "$pid"
@@ -109,7 +113,11 @@ jobs:
             python tests/recent_upgrade.py
           else
             adb install app/build/outputs/apk/debug/app-debug.apk
-            python tests/android.py
+            if [ "${{ inputs.camera }}" = true ]; then
+              python tests/android_camera.py
+            else
+              python tests/android.py
+            fi
           fi
       - uses: actions/upload-artifact@v4
         if: always()
