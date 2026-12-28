@@ -8,6 +8,15 @@ Prototipo indipendente e non ufficiale dell’area studenti, con codice proprio 
 
 Il codice sorgente originale di ClasseViva+ è distribuito con [licenza MIT](LICENSE). Sono esclusi marchi, loghi, font, icone, illustrazioni, schermate, dipendenze e altre risorse di terzi, che restano soggetti ai rispettivi diritti. La licenza non concede accesso ai servizi Spaggiari. Grazie a Federico Scutariu per il permesso di adattare il passaggio a CieID di [Skoolio](https://github.com/scootymadethis/media-voti). Vedi i [crediti](THIRD_PARTY.md).
 
+## 0.9.71 Beta · Agenda e servizi
+
+- In Agenda cerca nel mese scelto, nel precedente e nel successivo. Sulla Dashboard aggiorna un riquadro alla volta.
+- In Servizi trovi i riferimenti a mensa e progettazione didattica nei documenti caricati. Scrutini e colloqui mostrano i campi disponibili. Le azioni della scuola richiedono il portale.
+- In Account controlla la privacy e le versioni pubblicate su GitHub. Gli allegati hanno un limite di 8 MB.
+- In Aspetto puoi passare all’inglese per i comandi principali. Alcuni testi restano in italiano.
+
+[Checklist REA aggiornata](docs/checklist-rea.md)
+
 ## 0.9.70 Beta · SPID e CIE nel registro
 
 1. Dal selettore di accesso del profilo principale scegli **SPID o CIE nel registro · Beta**. Su un dispositivo personale puoi spuntare **Mantieni l’accesso su questo telefono**.

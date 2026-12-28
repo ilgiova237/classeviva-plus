@@ -1,15 +1,19 @@
-# Checklist grafica · ClasseViva+ 0.9.70
+# Checklist grafica · ClasseViva+ 0.9.71
 
 Registro di lavoro per la build Android 7402. Comprende 208 nomi UI di ClasseViva e 60 della libreria grafica ricavati dall’[archivio REA](inventario-7402.md). I nomi sono identificatori di file, inclusi helper e comportamenti. Non rappresentano 268 pagine indipendenti.
 
 | Stato | Numero | Significato |
 |---|---:|---|
-| Verificato | 219 | La funzione indicata nella riga è stata implementata e provata nella beta. |
-| Parziale | 36 | Esiste un equivalente limitato, condiviso, simulato o ancora da confrontare. |
+| Verificato | 232 | La funzione indicata nella riga è stata implementata e provata nella beta. |
+| Parziale | 23 | Esiste un equivalente limitato, condiviso, simulato o ancora da confrontare. |
 | Mancante | 0 | Nessun equivalente specifico confermato. |
 | Esterno | 13 | La beta rimanda l’operazione al servizio ufficiale. |
 
 Le verifiche riguardano il comportamento specificato, con dati simulati. Non certificano la corrispondenza pixel per pixel, i tempi delle animazioni o le operazioni scolastiche reali. I risultati non vanno convertiti in una percentuale di somiglianza.
+
+## Riesame della 0.9.71
+
+Riesaminate le 36 voci parziali. Per 13 è stata verificata la funzione indicata, 23 restano parziali. Le verifiche sui dati usano risposte simulate. La lettura non conferma che la scuola fornisca gli stessi campi. I documenti mensa e di progettazione sono risultati di una ricerca tra i dati già caricati.
 
 ## Riesame della 0.9.70
 
@@ -52,8 +56,8 @@ Ogni identificatore compare una volta, senza il suffisso .dart. Per aggiornare u
 | `barcode_fullscreen_page` | Verificato | Apertura del facsimile a schermo intero, privo di validità · [demo-sections](../tests/demo-sections.cjs) |
 | `forgot_password_page` | Esterno | Aiuto per l’accesso nella beta. Verifiche e modifiche dei dati di accesso sul sito ufficiale |
 | `forgot_password_web_page` | Esterno | Aiuto per l’accesso nella beta. Verifiche e modifiche dei dati di accesso sul sito ufficiale |
-| `privacy_page` | Parziale | Informativa della beta e stime dei dati caricati. Non sostituisce le informative ufficiali |
-| `login_page` | Parziale | Accesso interno e rientro con [gestore simulato](../tests/android_identity.py). Da provare con SPID e CieID reali |
+| `privacy_page` | Verificato | Preferenze del profilo, copia offline, uscita e rinvio al portale per le informative scolastiche · [prova](../tests/services971.cjs) |
+| `login_page` | Parziale | Rientro simulato e controllo del dominio. Accesso reale SPID e CieID da verificare · [prova](../tests/android_identity.py) |
 | `choice_account_sheet` | Verificato | Apertura del selettore profili, destinazione del secondo spazio e chiusura · [sections](../tests/sections.cjs) |
 | `terms_widget` | Verificato | Consultazione delle condizioni della demo e persistenza della presa visione locale · [demo-sections](../tests/demo-sections.cjs) |
 
@@ -61,19 +65,19 @@ Ogni identificatore compare una volta, senza il suffisso .dart. Per aggiornare u
 
 | Riferimento | Stato | Implementazione o limite |
 |---|---|---|
-| `agenda_page` | Parziale | Navigazione per mese e selezione diretta con link Android. Ricerca estesa a più mesi non disponibile |
+| `agenda_page` | Verificato | Ricerca testuale nei tre mesi attorno al mese selezionato · [prova](../tests/services971.cjs) |
 | `agenda_search_page` | Verificato | Ricerca nella descrizione attività, risultati e stato vuoto del mese caricato · [tools](../tests/tools.cjs) |
 | `agenda_filter_picker_sheet` | Verificato | Agenda · scelta della materia in un pannello e filtro combinato per attività |
 | `filter_by_section_widget` | Verificato | Agenda · scelta della materia in un pannello e filtro combinato per attività |
 | `authenticated_wrapper_page` | Verificato | Ripresa dopo aggiornamento, rimozione della copia con sessione negata, dati simulati · [recent_upgrade.py](../tests/recent_upgrade.py) |
-| `camera_barcode` | Parziale | Riconoscimento continuo QR e Code 128 su fotogrammi sintetici anche ruotati. Manca la verifica ottica sul telefono |
+| `camera_barcode` | Parziale | Ripresa dopo interruzione e fotogrammi sintetici. Manca una prova ottica fisica · [prova](../tests/android_camera.py) |
 | `qr_scanner_overlay_shape` | Verificato | Apertura e chiusura del lettore Android con mirino e permesso facoltativo. Resa ottica da confrontare · [android_camera.py](../tests/android_camera.py) |
 | `camera_page` | Verificato | Apertura e chiusura del lettore Android con mirino e permesso facoltativo. Resa ottica da confrontare · [android_camera.py](../tests/android_camera.py) |
 | `dynamic_splash_screen` | Verificato | Avvio canvas, interruzione, salto alla riapertura e movimento ridotto · [motion](../tests/motion.cjs) |
 | `extra_page` | Verificato | Apertura di Extra e visualizzazione della copertina · [tools](../tests/tools.cjs) |
-| `grading_meetings_page` | Parziale | Filtro Scrutini e dettaglio, documento originale sul portale · [prova](../tests/services970.cjs) |
-| `updater_page` | Parziale | Collegamento dalla pagina versione a GitHub Releases. Verifica e installazione manuali |
-| `webview_page` | Parziale | Portale in WebView separata, sessione simulata. Nessun trasferimento SPID/CIE |
+| `grading_meetings_page` | Parziale | Esito e voti se forniti nel riepilogo. Documento originale sul portale, formato reale da verificare · [prova](../tests/services971.cjs) |
+| `updater_page` | Verificato | Controllo su richiesta delle versioni con APK. Installazione manuale da GitHub · [prova](../tests/mock_portal.py) |
+| `webview_page` | Verificato | Navigazione separata e ritorno al registro simulato con sessione locale · [prova](../tests/android_identity.py) |
 | `received_message` | Verificato | Bolle in entrata e uscita, editor con grassetto e corsivo per messaggi dimostrativi nella sessione. Nessun invio alla scuola · [tools](../tests/tools.cjs) |
 | `sent_message` | Verificato | Bolle in entrata e uscita, editor con grassetto e corsivo per messaggi dimostrativi nella sessione. Nessun invio alla scuola · [tools](../tests/tools.cjs) |
 | `files_dialog` | Verificato | Elenco allegati con origine, destinazioni di download e disattivazione offline · [tools](../tests/tools.cjs) |
@@ -85,14 +89,14 @@ Ogni identificatore compare una volta, senza il suffisso .dart. Per aggiornare u
 | `grade_skill_card` | Verificato | Scheda dimostrativa della competenza nel dettaglio della valutazione · [tools](../tests/tools.cjs) |
 | `grades_modal` | Verificato | Dettaglio voto con peso e media indicativa del periodo |
 | `brand_logo_version_widget` | Verificato | Versione corrispondente a Gradle nelle impostazioni e nelle informazioni · [parity](../tests/parity.cjs) |
-| `download_generic_dialog` | Parziale | Conferma e annullamento provati con un allegato simulato. Avanzamento, salvataggio e apertura di un documento reale da verificare |
-| `file_opener_handler_widget` | Parziale | Conferma e annullamento provati con un allegato simulato. Avanzamento, salvataggio e apertura di un documento reale da verificare |
-| `lifecycle_detector` | Parziale | Pausa e rilascio fotocamera e ripresa del registro. Da testare durante rotazione e interruzioni su dispositivo |
-| `mixin_basic_system_feedback` | Parziale | Conferme e errori nativi per download, notifiche e fotocamera. Feedback tattile da confrontare |
-| `mixin_modal_system_file_picker` | Parziale | Scelta tramite Android e anteprima locale. Da verificare con più fornitori di file |
-| `preparation_widget` | Parziale | Avvio del registro e segnaposto dedicati. Prima lettura reale da confrontare |
+| `download_generic_dialog` | Verificato | Conferma, annullamento e salvataggio Android con contenuto di prova verificato. Avanzamento in byte o percentuale · [prova](../tests/android.py) |
+| `file_opener_handler_widget` | Parziale | Salvataggio verificato. Apertura con un visualizzatore esterno ancora da provare · [prova](../tests/android.py) |
+| `lifecycle_detector` | Verificato | Interruzione, rotazione richiesta e ritorno alla fotocamera su emulatore · [prova](../tests/android_camera.py) |
+| `mixin_basic_system_feedback` | Parziale | Feedback tattile per scansione, aggiornamento singolo e salvataggio. Intensità su telefono da verificare · [prova](../tests/android_camera.py) |
+| `mixin_modal_system_file_picker` | Parziale | Selettore di sistema e anteprima. Compatibilità con altri fornitori da provare · [prova](../tests/android_camera.py) |
+| `preparation_widget` | Parziale | Segnaposto durante la ripresa della sessione con descrizione accessibile. Animazione sospesa in background, confronto visivo aperto · [prova](../tests/android_identity.py) |
 | `refresh_success_snack` | Verificato | Conferma visiva dopo una lettura completa simulata |
-| `selectable_animated_card_wrapper` | Parziale | Selezione e transizioni delle schede locali. Curve originali non confermate |
+| `selectable_animated_card_wrapper` | Parziale | Pressione della scheda e movimento ridotto. Curva originale non confermata · [prova](../tests/graphics971.cjs) |
 | `splash_screen_loading` | Verificato | Avvio canvas, interruzione, salto alla riapertura e movimento ridotto · [motion](../tests/motion.cjs) |
 | `text_toolbar_button_items` | Verificato | Bolle in entrata e uscita, editor con grassetto e corsivo per messaggi dimostrativi nella sessione. Nessun invio alla scuola · [tools](../tests/tools.cjs) |
 | `day_timeline` | Verificato | Selezione del giorno, scorrimento oltre il mese e assenza giornaliera nella demo · [ui](../tests/ui.cjs) |
@@ -103,15 +107,15 @@ Ogni identificatore compare una volta, senza il suffisso .dart. Per aggiornare u
 
 | Riferimento | Stato | Implementazione o limite |
 |---|---|---|
-| `absence_justify_page` | Parziale | Libretto Web con stati e dettaglio, giustificazione sul portale · [prova](../tests/services970.cjs) |
-| `absence_justify_tab_page` | Parziale | Libretto Web con stati e dettaglio, giustificazione sul portale · [prova](../tests/services970.cjs) |
-| `absences_page` | Parziale | Eventi e giustificazioni in lettura con rifiuto testuale. Codici numerici e invio reale da verificare |
+| `absence_justify_page` | Parziale | Selezione per stato e dettaglio. Invio della giustificazione sul portale · [prova](../tests/services971.cjs) |
+| `absence_justify_tab_page` | Verificato | Filtro degli stati e dettaglio con risposta della scuola se presente · [prova](../tests/services971.cjs) |
+| `absences_page` | Parziale | Codici sconosciuti indicati come da verificare. Mappatura numerica incompleta · [prova](../tests/registro.cjs) |
 | `absences_tab_page` | Verificato | Passaggio alle statistiche con 12 mesi e indicatore del ritardo · [live](../tests/live.cjs) |
 | `statistics_tab_page` | Verificato | Assenze · 12 mesi con indicatore per giorno |
 | `absence_daily_stats_widget` | Verificato | Passaggio alle statistiche con 12 mesi e indicatore del ritardo · [live](../tests/live.cjs) |
 | `absence_denied_widget` | Verificato | Stato rifiutato con esempio nel Libretto e gruppo dedicato per rifiuti testuali espliciti · [tools](../tests/tools.cjs) |
 | `absence_justified_widget` | Verificato | Selezione combinata di eventi giustificati, da giustificare e ritardi · [sections](../tests/sections.cjs) |
-| `absence_justify_tile` | Parziale | Libretto Web con stati e dettaglio, giustificazione sul portale · [prova](../tests/services970.cjs) |
+| `absence_justify_tile` | Verificato | Filtro degli stati e dettaglio con risposta della scuola se presente · [prova](../tests/services971.cjs) |
 | `absence_month_card` | Verificato | Assenze · 12 mesi con indicatore per giorno |
 | `absence_tile` | Verificato | Evento da giustificare filtrabile con data e dettaglio · [sections](../tests/sections.cjs) |
 | `absence_to_justified_widget` | Verificato | Evento da giustificare filtrabile con data e dettaglio · [sections](../tests/sections.cjs) |
@@ -150,10 +154,10 @@ Ogni identificatore compare una volta, senza il suffisso .dart. Per aggiornare u
 | Riferimento | Stato | Implementazione o limite |
 |---|---|---|
 | `individual_talks_page` | Verificato | Ricerca tra le disponibilità della demo e ripristino dei risultati · [demo-sections](../tests/demo-sections.cjs) |
-| `meetings_page` | Parziale | Tipi, mese e messaggi disponibili nelle letture. Prenotazione e cancellazione solo dimostrative |
+| `meetings_page` | Parziale | Tipo, stato, materia e posti se forniti. Conferma e annullamento sul portale · [prova](../tests/services971.cjs) |
 | `meetings_result_dialog` | Verificato | Conferma del colloquio individuale nella demo con indicazione della simulazione · [demo-sections](../tests/demo-sections.cjs) |
-| `booking_individual_talks_modal` | Parziale | Scheda del colloquio, disponibilità e conferma sul portale · [prova](../tests/services970.cjs) |
-| `booking_overall_talks_modal` | Parziale | Scheda del colloquio, disponibilità e conferma sul portale · [prova](../tests/services970.cjs) |
+| `booking_individual_talks_modal` | Parziale | Tipo, stato, materia e posti se forniti. Conferma e annullamento sul portale · [prova](../tests/services971.cjs) |
+| `booking_overall_talks_modal` | Parziale | Tipo, stato, materia e posti se forniti. Conferma e annullamento sul portale · [prova](../tests/services971.cjs) |
 | `individual_booked_talk_modal` | Verificato | Apertura e chiusura dei due dettagli prenotazione con docente o aula nella demo · [demo-sections](../tests/demo-sections.cjs) |
 | `overall_booked_talk_modal` | Verificato | Apertura e chiusura dei due dettagli prenotazione con docente o aula nella demo · [demo-sections](../tests/demo-sections.cjs) |
 | `overall_talks_page` | Verificato | Passaggio alla scheda generale, prenotazione locale e verifica dell’aula · [demo-sections](../tests/demo-sections.cjs) |
@@ -233,7 +237,7 @@ Ogni identificatore compare una volta, senza il suffisso .dart. Per aggiornare u
 | `gs_badge` | Verificato | Visualizzazione del voto con segno nel dettaglio della demo · [components](../tests/components.cjs) |
 | `gs_chip` | Verificato | Selezione di un criterio, combinazione con la data e azzeramento · [sections](../tests/sections.cjs) |
 | `gs_vote_badge` | Verificato | Visualizzazione del voto con segno nel dettaglio della demo · [components](../tests/components.cjs) |
-| `gs_auth_provider_button` | Parziale | Accesso interno e rientro con [gestore simulato](../tests/android_identity.py). Da provare con SPID e CieID reali |
+| `gs_auth_provider_button` | Parziale | Rientro simulato e controllo del dominio. Accesso reale SPID e CieID da verificare · [prova](../tests/android_identity.py) |
 | `gs_button` | Verificato | Azzera filtri ripristina le righe nella vista corrente · [sections](../tests/sections.cjs) |
 | `gs_fab` | Verificato | Ritorno a oggi e ripristino delle attività in Agenda · [live](../tests/live.cjs) |
 | `gs_icon_button` | Verificato | Matita di modifica della Dashboard e apertura editor · [live](../tests/live.cjs) |
@@ -247,7 +251,7 @@ Ogni identificatore compare una volta, senza il suffisso .dart. Per aggiornare u
 | `gs_sub_info` | Verificato | Schede dei promemoria e metadati degli allegati, con i valori del registro resi come testo · [tools](../tests/tools.cjs) |
 | `gs_dialog` | Verificato | Descrizione nel pannello e chiusura del dettaglio su 13 elenchi · [sections](../tests/sections.cjs) |
 | `gs_loader` | Verificato | Indicatore testuale presente durante la lettura e rimosso al termine · [sections](../tests/sections.cjs) |
-| `gs_progress_dialog` | Parziale | Conferma e annullamento provati con un allegato simulato. Avanzamento, salvataggio e apertura di un documento reale da verificare |
+| `gs_progress_dialog` | Verificato | Conferma, annullamento e salvataggio Android con contenuto di prova verificato. Avanzamento in byte o percentuale · [prova](../tests/android.py) |
 | `gs_refresh_indicator` | Verificato | Indicatore e conferma di aggiornamento nella simulazione |
 | `gs_snackbar` | Verificato | Indicatore e conferma di aggiornamento nella simulazione |
 | `gs_radio` | Verificato | Aspetto e Bacheca · controlli verificati |
@@ -288,9 +292,9 @@ Ogni identificatore compare una volta, senza il suffisso .dart. Per aggiornare u
 | `gs_render_budget` | Verificato | Elenco di 85 allegati in blocchi di massimo 30 elementi con limite temporale per fotogramma · [tools](../tests/tools.cjs) |
 | `gs_spacing` | Verificato | Valori attivi per i due temi, colori di stato e spaziatura compatta a 320 pixel · [motion](../tests/motion.cjs) |
 | `gs_status_colors` | Verificato | Valori attivi per i due temi, colori di stato e spaziatura compatta a 320 pixel · [motion](../tests/motion.cjs) |
-| `gs_glyph_icon` | Parziale | 59 associazioni controllate tra font e codici nel pacchetto con [catalog.py](../tests/catalog.py). Corrispondenza visiva da confermare |
-| `gs_localizations` | Parziale | Catalogo italiano e inglese per gli strumenti locali. Manca la traduzione integrale del registro |
-| `gs_localizations_en` | Parziale | Catalogo italiano e inglese per gli strumenti locali. Manca la traduzione integrale del registro |
+| `gs_glyph_icon` | Verificato | 59 glifi renderizzati e 25 font confrontati per SHA-256 con [REA](../tests/catalog.py) · [prova](../tests/graphics971.cjs) |
+| `gs_localizations` | Parziale | Comandi e navigazione italiano/inglese. Testi descrittivi e schermate Android non interamente tradotti · [prova](../tests/services971.cjs) |
+| `gs_localizations_en` | Parziale | Comandi e navigazione italiano/inglese. Testi descrittivi e schermate Android non interamente tradotti · [prova](../tests/services971.cjs) |
 | `gs_localizations_it` | Verificato | Testi italiani dei nuovi controlli e cambio lingua nella demo · [tools](../tests/tools.cjs) |
 
 ## Libreria grafica · theme
@@ -304,8 +308,8 @@ Ogni identificatore compare una volta, senza il suffisso .dart. Per aggiornare u
 
 | Riferimento | Stato | Implementazione o limite |
 |---|---|---|
-| `canteen_page` | Parziale | Calendario, menù, saldo e stato nella demo. Dati mensa e documenti ufficiali non integrati |
-| `canteen_service_tab_page` | Parziale | Calendario, menù, saldo e stato nella demo. Dati mensa e documenti ufficiali non integrati |
+| `canteen_page` | Parziale | Ricerca nei materiali della scuola. Saldo e prenotazioni sul portale · [prova](../tests/services971.cjs) |
+| `canteen_service_tab_page` | Parziale | Ricerca nei materiali della scuola. Saldo e prenotazioni sul portale · [prova](../tests/services971.cjs) |
 | `canteen_booking_phase_extensions` | Verificato | Banner della mensa dimostrativa per prenotazioni aperte e chiuse · [tools](../tests/tools.cjs) |
 | `canteen_meal_status_extensions` | Verificato | Stato chiuso e prenotato e apertura della legenda nella demo · [demo-sections](../tests/demo-sections.cjs) |
 | `canteen_day_sheet` | Verificato | Pannello della giornata con portate, note e prenotazioni chiuse nella demo · [demo-sections](../tests/demo-sections.cjs) |
@@ -313,7 +317,7 @@ Ogni identificatore compare una volta, senza il suffisso .dart. Per aggiornare u
 | `canteen_legend_sheet` | Verificato | Stato chiuso e prenotato e apertura della legenda nella demo · [demo-sections](../tests/demo-sections.cjs) |
 | `canteen_balances_section` | Verificato | Riepilogo del mese e saldo dopo prenotazione e annullamento locali · [services](../tests/services.cjs) |
 | `canteen_booking_time_banner` | Verificato | Banner della mensa dimostrativa per prenotazioni aperte e chiuse · [tools](../tests/tools.cjs) |
-| `canteen_file_menu_card` | Parziale | Calendario, menù, saldo e stato nella demo. Dati mensa e documenti ufficiali non integrati |
+| `canteen_file_menu_card` | Parziale | Apertura degli allegati mensa riconosciuti per titolo o nome. Archivio mensa dedicato non disponibile · [prova](../tests/services971.cjs) |
 | `canteen_month_calendar` | Verificato | Calendario demo con passaggio fra ottobre e novembre e selezione del giorno · [demo-sections](../tests/demo-sections.cjs) |
 | `canteen_month_summary` | Verificato | Riepilogo del mese e saldo dopo prenotazione e annullamento locali · [services](../tests/services.cjs) |
 | `canteen_period_navigator` | Verificato | Calendario demo con passaggio fra ottobre e novembre e selezione del giorno · [demo-sections](../tests/demo-sections.cjs) |
@@ -353,7 +357,7 @@ Ogni identificatore compare una volta, senza il suffisso .dart. Per aggiornare u
 | `dashboard_page` | Verificato | Cambio giorno, selezione attività e navigazione fra le quattro destinazioni · [live](../tests/live.cjs) |
 | `absence_item_dashboard` | Verificato | Selezione del giorno, scorrimento oltre il mese e assenza giornaliera nella demo · [ui](../tests/ui.cjs) |
 | `add_content_button` | Verificato | Promemoria di sessione in Oggi con data, ora, rimozione e isolamento al cambio profilo · [tools](../tests/tools.cjs) |
-| `logo_dashboard` | Parziale | Marchio della beta nella testata, differente dal marchio ufficiale |
+| `logo_dashboard` | Parziale | Marchio indipendente CV+ sulla Dashboard quando c’è spazio. Resta distinto da quello ufficiale · [prova](../tests/services971.cjs) |
 | `home_page` | Verificato | Cambio giorno, selezione attività e navigazione fra le quattro destinazioni · [live](../tests/live.cjs) |
 | `hub_page` | Verificato | Funzioni · 13 accessi nella demo e nel registro |
 | `svg_icon_tile` | Verificato | Funzioni · 13 accessi nella demo e nel registro |
@@ -363,14 +367,14 @@ Ogni identificatore compare una volta, senza il suffisso .dart. Per aggiornare u
 | `grades_average_tile_renderer` | Verificato | Dashboard · riepilogo, media e apertura voto verificati con dati simulati |
 | `grades_list_tile_renderer` | Verificato | Espansione degli altri tre voti dopo i primi quattro · [dashboard](../tests/dashboard.cjs) |
 | `grades_preview_tile_renderer` | Verificato | Dashboard · riepilogo, media e apertura voto verificati con dati simulati |
-| `grading_meetings_tile_renderer` | Parziale | Riquadro con i documenti disponibili. Esiti strutturati degli scrutini non disponibili |
+| `grading_meetings_tile_renderer` | Verificato | Riquadro con gli esiti strutturati se presenti, provato con dati simulati · [prova](../tests/services971.cjs) |
 | `homeworks_tile_renderer` | Verificato | Dashboard · aggiunta di Compiti in scadenza verificata |
 | `meetings_tile_renderer` | Verificato | Riquadro con prossimi colloqui e distinzione del tipo sulla nuova lettura · [tools](../tests/tools.cjs) |
-| `registry_refreshable_tile_state` | Parziale | Aggiornamento del registro intero. I riquadri non dispongono di una richiesta indipendente |
+| `registry_refreshable_tile_state` | Verificato | Richieste per sezione, senza aggiornare le altre schede. Scorciatoie locali escluse · [prova](../tests/registro.cjs) |
 | `registry_tile_context` | Verificato | Composizione dei 12 riquadri, ordine e cambio profilo · [dashboard](../tests/dashboard.cjs) |
 | `subject_averages_tile_renderer` | Verificato | Griglia delle medie e apertura della materia selezionata · [dashboard](../tests/dashboard.cjs) |
 | `tile_renderer_factory` | Verificato | Composizione dei 12 riquadri, ordine e cambio profilo · [dashboard](../tests/dashboard.cjs) |
-| `booked_individual_talk_card` | Parziale | Scheda demo con tipo, materia, data e ora. Stato di prenotazione reale non confermato |
+| `booked_individual_talk_card` | Parziale | Scheda con prenotazione e posti disponibili se dichiarati. Formato scuola da verificare · [prova](../tests/services971.cjs) |
 | `booked_overall_talk_card` | Verificato | Colloquio generale prenotato nella demo visibile nel Registro · [services](../tests/services.cjs) |
 | `draggable_tile_card` | Verificato | Trascinamento, annullamento e ripristino dell’ordine · [dashboard](../tests/dashboard.cjs) |
 | `next_booked_talks_widget` | Verificato | Colloquio generale prenotato nella demo visibile nel Registro · [services](../tests/services.cjs) |
@@ -388,7 +392,7 @@ Ogni identificatore compare una volta, senza il suffisso .dart. Per aggiornare u
 
 | Riferimento | Stato | Implementazione o limite |
 |---|---|---|
-| `pagonline_page` | Parziale | Avviso, riepilogo, simulazione e ricevuta demo. Pagamento vero sul portale |
+| `pagonline_page` | Parziale | Importi e residuo calcolato. Pagamento sul portale · [prova](../tests/services971.cjs) |
 | `payment_detail_page` | Verificato | Scadenza, importo e versamento parziale nel dettaglio · [sections](../tests/sections.cjs) |
 | `payments_section_page` | Verificato | Tre schede con versamenti parziali mantenuti nelle scadenze · [live](../tests/live.cjs) |
 | `payment_widget` | Verificato | Scadenza, importo e versamento parziale nel dettaglio · [sections](../tests/sections.cjs) |
@@ -399,7 +403,7 @@ Ogni identificatore compare una volta, senza il suffisso .dart. Per aggiornare u
 | Riferimento | Stato | Implementazione o limite |
 |---|---|---|
 | `pls_documents_page` | Verificato | Spostamento di un documento demo da Firme a Documenti dopo la simulazione · [services](../tests/services.cjs) |
-| `pls_page` | Parziale | Documenti e firma dimostrativi. Nessuna firma valida viene inviata alla scuola |
+| `pls_page` | Parziale | Ricerca dei piani di lavoro nei documenti caricati. Firma sul portale · [prova](../tests/services971.cjs) |
 | `pls_document_card` | Verificato | Spostamento di un documento demo da Firme a Documenti dopo la simulazione · [services](../tests/services.cjs) |
 
 ## Valutazioni
@@ -415,4 +419,4 @@ Ogni identificatore compare una volta, senza il suffisso .dart. Per aggiornare u
 | `average_period_grade_detail_widget` | Verificato | Media per materia e periodo, aggiornamento e ritorno alla griglia · [live](../tests/live.cjs) |
 | `grade_item` | Verificato | Filtro per periodo, apertura del voto e media indicativa · [live](../tests/live.cjs) |
 | `overview_grades_detail_widget` | Verificato | Filtro per periodo, apertura del voto e media indicativa · [live](../tests/live.cjs) |
-| `stroke_text_linear_percent_indicator` | Parziale | Barra del voto in decimi e valore numerico. Contorno del testo da confrontare |
+| `stroke_text_linear_percent_indicator` | Verificato | Valore in decimi con contorno sovrapposto alla barra · [prova](../tests/services971.cjs) |
