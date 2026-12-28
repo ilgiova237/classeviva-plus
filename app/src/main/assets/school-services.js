@@ -33,7 +33,13 @@ function serviceDetails(sheet,key,r){
     homework:["Compito",r[5]?"Il registro indica il compito come svolto.":"Per aggiornare lo stato usa la sezione Compiti del portale, se abilitata."],
   };
   if(!prompts[key])return;
-  const [title,description]=prompts[key];
+  const english={
+    talks:[type==="individuale"?"Individual meeting":type==="generale"?"General meeting":"Meeting","Check availability and manage your booking on the school portal."],
+    absences:["Justifications","Check the status and submit any justification on the school portal."],
+    reports:[r[4]==="report"?"Results":"Document","Open the original document on the school portal."],
+    homework:["Homework",r[5]?"Marked as done.":"Update the task on the school portal if enabled."]
+  };
+  const [title,description]=(toolUI.ctx().lang==="en"?english:prompts)[key];
   const info=document.createElement("details");
   info.className="school-action card";
   info.open=key==="talks"||key==="reports";
