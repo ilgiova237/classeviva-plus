@@ -1,12 +1,28 @@
 # ClasseViva+ per Android
 
-Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La demo offline si apre sul 30 ottobre 2024. Persone e dati della demo sono inventati. La sezione online è separata.
+Prototipo indipendente e non ufficiale dell’area studenti, con codice proprio e un adattamento da Skoolio. La demo offline si apre sul 30 ottobre 2024. Persone e dati della demo sono inventati. La sezione online è separata.
 
 <img src="docs/oggi.png" width="30%" alt="Oggi"> <img src="docs/registro.png" width="30%" alt="Registro"> <img src="docs/materie.png" width="30%" alt="Materie">
 
 ## Licenza
 
 Il codice sorgente originale di ClasseViva+ è distribuito con [licenza MIT](LICENSE). Sono esclusi marchi, loghi, font, icone, illustrazioni, schermate, dipendenze e altre risorse di terzi, che restano soggetti ai rispettivi diritti. La licenza non concede accesso ai servizi Spaggiari. Grazie a Federico Scutariu per il permesso di adattare il passaggio a CieID di [Skoolio](https://github.com/scootymadethis/media-voti). Vedi i [crediti](THIRD_PARTY.md).
+
+## 0.9.70 Beta · SPID e CIE nel registro
+
+1. Dal selettore di accesso del profilo principale scegli **SPID o CIE nel registro · Beta**. Su un dispositivo personale puoi spuntare **Mantieni l’accesso su questo telefono**.
+2. Tocca **Continua con SPID o CIE**. Scegli il metodo sul portale Spaggiari e controlla il dominio del gestore prima di proseguire.
+3. Al rientro su **web.spaggiari.eu**, seleziona lo studente e tocca **Apri il mio registro**. Con una sessione valida e un profilo abilitato la beta prova a leggere i dati direttamente dal telefono.
+
+Le pagine di accesso si aprono in una WebView dedicata che condivide la sessione Android dell’app con il lettore del registro. Nessun server intermedio di ClasseViva+ o Skoolio. La scuola o il gestore possono richiedere un nuovo accesso. Per uscire usa **Extra → Esci e rimuovi**. L’opzione **Accesso ufficiale** apre invece l’app o il browser esterno e non trasferisce la sessione. In **Dati reali → Aiuto per l’accesso** trovi indicazioni per il recupero dei dati di accesso.
+
+La prova Android usa un gestore simulato. Restano da verificare i singoli gestori SPID, il passaggio a CieID e la lettura con una scuola reale.
+
+- Il Libretto Web raggruppa le assenze per stato. I colloqui mostrano il tipo di incontro se disponibile. Per giustificare o prenotare apri la sezione corrispondente sul portale e conferma lì.
+- Scrutini filtra le schede disponibili tra i documenti. La Bacheca ministeriale mostra solo gli avvisi riconoscibili dalla categoria ricevuta.
+- Quando aggiorni il registro compare un avviso se un compito già caricato cambia stato.
+
+[Checklist REA e limiti](docs/checklist-rea.md) · [Adattamento da Skoolio](THIRD_PARTY.md)
 
 ## 0.9.60 Beta · Scanner, allegati e strumenti locali
 
@@ -115,7 +131,7 @@ Installa direttamente sopra la 0.9.13. Prove con dati simulati. Le modifiche rig
 
 In Scegli accesso ufficiale → Portale web, il sito Spaggiari si apre in una scheda gestita dal browser Android, oppure nel browser normale se le Custom Tabs non sono disponibili. Puoi impostarlo come destinazione automatica e mantenere la scelta fatta nella beta precedente.
 
-La sessione resta nel browser. Chiudere la scheda non disconnette l’account. Su un dispositivo condiviso usa Esci nel portale. La beta non riceve la sessione SPID/CIE e non importa questi dati nel registro interno. Nessun server intermedio di ClasseViva+ o Skoolio.
+Con l’opzione esterna la sessione resta nel browser. Chiudere la scheda non disconnette l’account. Su un dispositivo condiviso usa Esci nel portale. La beta non riceve la sessione SPID/CIE e non importa questi dati nel registro interno. Nessun server intermedio di ClasseViva+ o Skoolio.
 
 Prove con dati simulati. Accesso SPID/CIE reale non verificato.
 

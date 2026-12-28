@@ -30,7 +30,9 @@ if not version:
                 String domain=r.getUrl().getHost(),path=r.getUrl().getPath();
                 String html="Unknown";
                 if("web.spaggiari.eu".equals(domain)&&path.endsWith("login.php"))
-                    html="<a href='https://provider.invalid/signin'>Provider simulato</a>";
+                    html="<a href='https://provider.invalid/signin'>Provider simulato</a>"+
+                        "<p><a href='https://idserver.servizicie.interno.gov.it/OpenApp?test=invalid'>Rientro errato</a></p>"+
+                        "<p><a href='https://idserver.servizicie.interno.gov.it/OpenApp?test=ok'>Rientro valido</a></p>";
                 if("provider.invalid".equals(domain))
                     html="<a href='https://web.spaggiari.eu/profile'>Conferma prova</a>";
                 if("web.spaggiari.eu".equals(domain)&&path.equals("/profile"))
@@ -39,6 +41,18 @@ if not version:
                     ("<meta name='viewport' content='width=device-width'><body style='padding:48px;font-size:22px'>"+html).getBytes()));
             }
     """
+    # Intercept the outgoing intent entirely inside the disposable checkout.
+    # No CieID app, user account, identity document or network is involved.
+    call="startActivityForResult(intent,CIE);"
+    assert login.count(call)==1
+    login=login.replace(call,"""
+            if(!"it.ipzs.cieid".equals(intent.getComponent().getPackageName()) ||
+               !"it.ipzs.cieid.BaseActivity".equals(intent.getComponent().getClassName()) ||
+               !Intent.ACTION_VIEW.equals(intent.getAction()))throw new AssertionError();
+            String callback="ok".equals(intent.getData().getQueryParameter("test")) ?
+                "https://web.spaggiari.eu/profile" : "https://web.spaggiari.eu.invalid/profile";
+            browser.post(()->onActivityResult(CIE,RESULT_OK,new Intent().putExtra("URL",callback)));
+    """)
     identity.write_text(login.replace(point,point+fake))
     fixtures["/rest/w1/students/42/noticeboard"]={"items":[{"cntTitle":"Avviso prova","evtCode":"A",
         "pubId":12,"attachments":[{"attachNum":1,"fileName":"Prova.pdf"}]}]}
