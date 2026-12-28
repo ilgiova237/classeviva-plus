@@ -6,12 +6,16 @@ on:
         description: Use software rendering without Vulkan
         type: boolean
         default: false
+      identity:
+        description: Offline identity provider and session test
+        type: boolean
+        default: false
       camera:
         description: Test scanner, photo preview and notification errors on an isolated emulator
         type: boolean
         default: false
       recent:
-        description: Upgrade from 0.9.55 to current beta with simulated data
+        description: Upgrade from 0.9.60 to current beta with simulated data
         type: boolean
         default: false
       upgrades:
@@ -63,15 +67,15 @@ jobs:
       - if: inputs.recent && !inputs.upgrades
         uses: actions/checkout@v5
         with:
-          ref: 0f7bbe3f4cf505d7197405f1ee3c30ad68f2589d
+          ref: 6d1d65b0b658b7d14f43f6634c55cba33d494027
           path: previous
           persist-credentials: false
       - if: inputs.recent && !inputs.upgrades
         run: |
           set -eu
-          (cd previous && TEST_VERSION=0.9.55 python "$GITHUB_WORKSPACE/tests/mock_portal.py" && gradle :app:assembleDebug)
+          (cd previous && TEST_VERSION=0.9.60 python "$GITHUB_WORKSPACE/tests/mock_portal.py" && gradle :app:assembleDebug)
           cp previous/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/previous.apk"
-          TEST_VERSION=0.9.60 python tests/mock_portal.py
+          TEST_VERSION=0.9.70 python tests/mock_portal.py
           gradle :app:assembleDebug
       - if: '!inputs.upgrades && !inputs.recent'
         run: |
@@ -121,7 +125,9 @@ jobs:
             python tests/recent_upgrade.py
           else
             adb install app/build/outputs/apk/debug/app-debug.apk
-            if [ "${{ inputs.camera }}" = true ]; then
+            if [ "${{ inputs.identity }}" = true ]; then
+              python tests/android_identity.py
+            elif [ "${{ inputs.camera }}" = true ]; then
               python tests/android_camera.py
             else
               python tests/android.py

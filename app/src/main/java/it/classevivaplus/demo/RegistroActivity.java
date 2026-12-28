@@ -24,6 +24,8 @@ public class RegistroActivity extends Activity {
     private static final int FULL = -1, AUTO = -2;
     private static final String DASHBOARD = "file:///android_asset/live.html";
     private WebView dashboard;
+    private static final int IDENTITY=702;
+    private boolean identityLogin;
     private boolean ready, remember, resuming, keepSession;
     private android.content.SharedPreferences prefs;
 
@@ -162,13 +164,14 @@ public class RegistroActivity extends Activity {
             openPortal();
             return;
         }
+        identityLogin=!Profiles.second && getIntent().getBooleanExtra("identity",false);
         ScrollView scroll = new ScrollView(this);
         LinearLayout intro = layout(LinearLayout.VERTICAL);
         intro.setPadding(dp(6),dp(20),dp(6),dp(16));
         intro.addView(text("Consulta i tuoi dati",25,INK,true));
         intro.addView(text("Voti, assenze, agenda, compiti, lezioni e comunicazioni.",17,INK,false));
-        intro.addView(text("1   Accedi su web.spaggiari.eu e scegli il tuo profilo.",16,INK,true));
-        intro.addView(text("2   Tocca «Leggi dati» dopo l’accesso.",16,INK,true));
+        intro.addView(text(identityLogin?"1   Seleziona SPID o CIE sul sito ufficiale. Controlla il dominio del gestore prima di accedere.":"1   Accedi su web.spaggiari.eu e scegli il tuo profilo.",16,INK,true));
+        intro.addView(text(identityLogin?"2   Torna su web.spaggiari.eu, scegli lo studente e tocca «Apri il mio registro».":"2   Tocca «Leggi dati» dopo l’accesso.",16,INK,true));
         intro.addView(text("Le azioni nel portale sono reali. La beta legge i dati tramite API web non ufficialmente documentate.",15,MUTED,false));
         CheckBox stay=new CheckBox(this);
         stay.setText("Mantieni l’accesso su questo telefono");
@@ -177,10 +180,22 @@ public class RegistroActivity extends Activity {
         stay.setButtonTintList(android.content.res.ColorStateList.valueOf(INK));
         intro.addView(stay);
         intro.addView(text("Solo su dispositivi personali. Chiudi conserva la sessione finché valida. Menu → Esci la rimuove dal telefono.",14,MUTED,false));
-        intro.addView(button("Apri web.spaggiari.eu", v -> {
+        if(identityLogin)intro.addView(button("Continua con SPID o CIE", v -> {
+            remember=stay.isChecked();
+            identityLogin=true;
+            v.setEnabled(false);
+            CookieManager.getInstance().removeAllCookies(ignored->{
+                if(isFinishing()||isDestroyed())return;
+                v.setEnabled(true);
+                startActivityForResult(new android.content.Intent(this,IdentityActivity.class),IDENTITY);
+            });
+        }));
+        if(!identityLogin)intro.addView(button("Apri web.spaggiari.eu", v -> {
+            identityLogin=false;
             remember=stay.isChecked();
             openPortal();
         }));
+        if(!identityLogin)intro.addView(button("Aiuto per l’accesso",v->loginHelp()));
         if(!Profiles.second)intro.addView(button("SPID o CIE · Accesso ufficiale",v->DigitalAccess.choose(this)));
         if(canOpenSecond()) {
             Button other=button("Apri profilo 2",v->openSecond());
@@ -190,6 +205,23 @@ public class RegistroActivity extends Activity {
         }
         scroll.addView(intro);
         content.addView(scroll);
+    }
+    private void loginHelp(){
+        String[] cases={"Primo accesso o password da cambiare","Password dimenticata","E-mail da associare",
+            "Verifica con e-mail","Verifica con telefono o OTP","Nessun contatto disponibile","Problemi con SPID o CIE"};
+        String[] advice={
+            "Apri il portale e segui le istruzioni della scuola per il primo accesso o il cambio della password.",
+            "Nella pagina ufficiale cerca il recupero della password. Se la scuola richiede SPID o CIE, rivolgiti al gestore della tua identità.",
+            "Nell’Account del portale controlla i contatti del profilo scelto. Completa la conferma dall’e-mail ricevuta.",
+            "Seleziona un indirizzo che riconosci sulla pagina ufficiale. Controlla la posta e lo spam. Se non hai accesso all’indirizzo, contatta la segreteria.",
+            "Verifica il recapito proposto dal servizio ufficiale. Inserisci il codice solo nella pagina che lo ha richiesto. Non inviarlo a nessuno.",
+            "Se manca l’e-mail o il numero non è più attivo, chiedi alla segreteria di verificare i recapiti. Per SPID contatta il gestore.",
+            "Se il gestore non supporta l’accesso nella beta, consulta il portale nel browser. Questa sessione non verrà importata."};
+        new android.app.AlertDialog.Builder(this).setTitle("Aiuto per l’accesso")
+            .setItems(cases,(dialog,i)->new android.app.AlertDialog.Builder(this).setTitle(cases[i])
+                .setMessage(advice[i]).setNegativeButton("Chiudi",null)
+                .setPositiveButton("Accesso ufficiale",(d,w)->DigitalAccess.choose(this)).show())
+            .setNegativeButton("Chiudi",null).show();
     }
     private boolean canOpenSecond(){
         return android.os.Build.VERSION.SDK_INT>=28 && !Profiles.second;
@@ -312,6 +344,7 @@ public class RegistroActivity extends Activity {
                     if (response.has("error")) { failure(response.optString("error")); return; }
                     loading.setVisibility(View.GONE);
                     if (data != null) Toast.makeText(this, "Registro aggiornato", Toast.LENGTH_SHORT).show();
+                    if(identityLogin) getSharedPreferences("digitalAccess",MODE_PRIVATE).edit().remove("destination").apply();
                     if (remember && !keepSession) {
                         CookieManager.getInstance().flush();
                         keepSession=true;
@@ -357,6 +390,11 @@ public class RegistroActivity extends Activity {
             Toast.makeText(this,msg,Toast.LENGTH_LONG).show();
         }
         if (rejected) forgetCopy();
+        if(identityLogin && !ready && rejected){
+            Toast.makeText(this,"Accesso non concluso. Completa la scelta del profilo su ClasseViva.",Toast.LENGTH_LONG).show();
+            signOut();
+            return;
+        }
         if (!ready && keepSession && rejected) {
             keepSession=false;
             prefs.edit().remove("resume").apply();
@@ -433,6 +471,16 @@ public class RegistroActivity extends Activity {
     }
     @Override protected void onActivityResult(int request,int result,android.content.Intent intent){
         super.onActivityResult(request,result,intent);
+        if(request==IDENTITY){
+            if(result==RESULT_OK){
+                resuming=true;
+                openPortal();
+            }else{
+                CookieManager.getInstance().removeAllCookies(null);
+                status.setText("Accesso annullato. Puoi riprovare.");
+            }
+            return;
+        }
         if (request == LocalTools.PHOTO || request == LocalTools.PICK) {
             if (result == RESULT_OK && intent != null) LocalTools.read(this, request, intent);
             return;

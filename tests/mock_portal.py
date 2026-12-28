@@ -21,6 +21,25 @@ fixtures = {
 }
 version=os.environ.get("TEST_VERSION")
 if not version:
+    identity=source.with_name("IdentityActivity.java")
+    login=identity.read_text()
+    point="browser.setWebViewClient(new WebViewClient(){"
+    assert point in login
+    fake="""
+            @Override public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest r){
+                String domain=r.getUrl().getHost(),path=r.getUrl().getPath();
+                String html="Unknown";
+                if("web.spaggiari.eu".equals(domain)&&path.endsWith("login.php"))
+                    html="<a href='https://provider.invalid/signin'>Provider simulato</a>";
+                if("provider.invalid".equals(domain))
+                    html="<a href='https://web.spaggiari.eu/profile'>Conferma prova</a>";
+                if("web.spaggiari.eu".equals(domain)&&path.equals("/profile"))
+                    html="<script>document.cookie='fixture=active;path=/;Secure;Max-Age=3600'</script>Profilo selezionato";
+                return new WebResourceResponse("text/html","UTF-8",new java.io.ByteArrayInputStream(
+                    ("<meta name='viewport' content='width=device-width'><body style='padding:48px;font-size:22px'>"+html).getBytes()));
+            }
+    """
+    identity.write_text(login.replace(point,point+fake))
     fixtures["/rest/w1/students/42/noticeboard"]={"items":[{"cntTitle":"Avviso prova","evtCode":"A",
         "pubId":12,"attachments":[{"attachNum":1,"fileName":"Prova.pdf"}]}]}
     fixtures["/rest/w1/students/42/noticeboard/attach/A/12/1"]="Allegato dimostrativo"
