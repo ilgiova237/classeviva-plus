@@ -12,7 +12,7 @@ function serviceTabs(active,choices){
 }
 const excuseTabs=[["absences","Assenze"],["attendance","Statistiche"],["justify","Libretto Web"]];
 function justifications(){
-  const stages=["Da giustificare","Rifiutata","In attesa","Giustificato"];
+  const stages=["Da giustificare","Rifiutata","In attesa","Da verificare","Giustificato"];
   if(!profile.absences?.length)return sectionSubset("absences",()=>true,"Nessun evento nel periodo.");
   const groups=new Map([...stages,"Altri eventi"].map(s=>[s,[]]));
   profile.absences.forEach((row,i)=>{

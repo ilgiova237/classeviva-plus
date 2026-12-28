@@ -1,5 +1,6 @@
 """Cross-check UI references and bundled icon codepoints against a local REA catalog."""
 from pathlib import Path
+import hashlib
 import re
 import sqlite3
 import sys
@@ -23,6 +24,12 @@ with zipfile.ZipFile(package) as apk:
         point = "U+" + (("e9" if len(code)==2 else "") + code).upper()
         assert (font,point) in glyphs, (name,font,point)
         assert apk.getinfo("assets/"+font).file_size > 0
+    hashes={row[0] for row in db.execute("SELECT sha256 FROM files WHERE path LIKE '%.ttf' OR path LIKE '%.otf'")}
+    packaged=[p for p in apk.namelist() if p.startswith("assets/") and p.endswith((".ttf",".otf"))]
+    assert len(packaged)==25
+    for p in packaged:
+        assert hashlib.sha256(apk.read(p)).hexdigest() in hashes, p
+    print(len(packaged),"font files matched by SHA-256.")
     for path in apk.namelist():
         if re.fullmatch(r"classes\d*\.dex", path):
             data = apk.read(path)

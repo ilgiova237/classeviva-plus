@@ -55,7 +55,9 @@ function registerContent(all, latest) {
     b:()=>preview("board","Bacheca"),
     t:()=>preview("talks","Prossimi colloqui",true),
     n:()=>preview("notes","Note"),
-    r:()=>preview("reports","Pagelle e documenti"),
+    r:()=>preview("reports","Pagelle e documenti")+
+      (profile.reports||[]).flatMap((r,i)=>r[4]==="report"&&r[5]?
+        ['<a class="card school-doc" href="#reports/'+i+'"><b>'+esc(r[1])+'</b>'+esc(r[5])+'</a>']:[]).slice(0,2).join(""),
     g:()=>all.length ? subjectGrid(gradeSubjects(all),all) : link("subjects","Materie")
   };
   return '<div class="dashboard-top">'+[...dashboardOrder].map(id=>

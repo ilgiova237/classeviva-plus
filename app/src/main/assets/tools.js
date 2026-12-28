@@ -53,11 +53,12 @@ const toolUI=(()=>{
   function settings(main,demoMode){
     const label=document.createElement("label");
     label.className="card tool-language";
-    label.innerHTML='Lingua degli strumenti locali<select aria-label="Lingua degli strumenti locali"><option value="it">Italiano</option><option value="en">English</option></select>';
+    label.innerHTML=(demoMode?"Lingua degli strumenti locali":"Lingua dei comandi")+'<select aria-label="Lingua degli strumenti locali"><option value="it">Italiano</option><option value="en">English</option></select>';
     const choice=label.lastElementChild;
     choice.value=language;
     choice.onchange=()=>{
       language=choice.value;
+      if(!demoMode){lastView=null;liveRender();}
       if(demoMode)try{localStorage.setItem("cvp:toolsLang",language);}catch{}
     };
     main.append(label);

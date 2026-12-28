@@ -357,6 +357,7 @@ public class RegistroActivity extends Activity {
                             dashboard.evaluateJavascript("pending(false);showAgendaRange('"+payload+"')",null);
                             return;
                         }
+                        if(response.optJSONArray(section)==null){failure("unavailable");return;}
                         data.put(section,response.getJSONArray(section));
                         if("grades".equals(section))data.put("averages",response.optBoolean("averages"));
                         JSONObject stale=data.optJSONObject("stale");
@@ -644,7 +645,7 @@ public class RegistroActivity extends Activity {
                     if("cvplus://close".equals(action)) finish();
                     if(sync.isEnabled()) {
                         if("cvplus://second".equals(action))openSecond();
-                        if(!offline && DASHBOARD.equals(w.getUrl()) && action.matches("cvplus://tile/(range|grades|absences|agenda|lessons|homework|board|talks|notes|reports)"))
+                        if(!offline && !services && DASHBOARD.equals(w.getUrl()) && action.matches("cvplus://tile/(range|grades|absences|agenda|lessons|homework|board|talks|notes|reports)"))
                             load(r.getUrl().getLastPathSegment());
                         if("cvplus://refresh".equals(action)) refresh(data.optString("month"));
                         if(action.matches("cvplus://month/20[0-9]{2}(0[1-9]|1[0-2])")) refresh(r.getUrl().getLastPathSegment());

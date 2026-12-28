@@ -1,0 +1,76 @@
+const {chromium}=require("playwright-core");
+const assert=require("node:assert/strict");
+const {pathToFileURL}=require("node:url");
+const path=require("node:path");
+(async()=>{
+ const browser=await chromium.launch({channel:"chrome"});
+ try{
+  for(const width of [320,390,430]){
+   const page=await browser.newPage({offline:true,reducedMotion:"reduce",viewport:{width,height:760}});
+   page.setDefaultTimeout(4500);
+   const errors=[];
+   page.on("pageerror",err=>errors.push(err.message));
+   await page.goto(pathToFileURL(path.resolve("app/src/main/assets/live.html")).href);
+   const date=await page.evaluate(()=>localDate(new Date()));
+   const base={profile:"Oggi",identity:"demo",slot:1,grades:[[date,"Storia","","","7","","I",7,100]],averages:true,
+    agenda:[],lessons:[],notes:[],layoutOrder:"mvaselhbtnrg",payments:[[date,"Visita","","","10 €","2 €",false,"8 €"]],
+    reports:[[date,"Pagella","","","report","Ammesso",[["Storia","7"]]]],
+    absences:[[date,"Ritardo","In attesa",""],[date,"Assenza","Da verificare","","","99"]],
+    board:[[date,"Avviso","","",[]],[date,"Mensa","","",[[0,"Menù.pdf"]]]],
+    materials:[[date,"Piano di lavoro","","",[]]],
+    talks:[[date,"A","","","Individuale","Prenotato",0],[date,"B","","","Generale","Annullato"]],
+    homework:[]};
+   const pack=v=>Buffer.from(JSON.stringify(v)).toString("base64");
+   const send=d=>page.evaluate(s=>receive(s,"09:00","light",true),pack(d));
+   const goto=k=>page.evaluate(k=>{stack=["menu",k];liveRender()},k);
+   const click=sel=>page.locator(sel).first().click();
+   const close=async()=>{await click("dialog button");await page.waitForSelector("dialog",{state:"detached"})};
+   await send(base);
+   for(const key of ["register","services","canteen","pls","justify","talks","account","preferences","agenda"]){
+     await goto(key);
+     assert.equal(await page.evaluate(()=>document.body.scrollWidth),width,key);
+   }
+   await goto("register");
+   assert.equal(await page.locator(".tile-refresh").count(),11);
+   assert.match(await page.innerText(".dashboard-sign"),/CV/);
+   assert.match(await page.innerText("[data-widget=r]"),/Ammesso/);
+   await goto("agenda");
+   assert.ok(await page.isVisible('[href="cvplus://tile/range"]'));
+   await page.evaluate(rows=>showAgendaRange(rows),pack([[date,"A","<img>","Prima"],[date,"B","","Seconda"]]));
+   await page.fill("dialog input","prima");
+   assert.equal(await page.innerText("dialog output"),"1 / 2");
+   assert.equal(await page.locator("dialog img").count(),0);
+   await close();
+   for(const [key,selector,match] of [["canteen","board/1",/Menù/],["pls","materials/0",/Piano di lavoro/],
+      ["results","reports/0",/Storia/],["payments","payments/0",/Residuo/],["grades","grades/0",/7 \/ 10/]]){
+     await goto(key);
+     await click('main a[href="#'+selector+'"]');
+     assert.match(await page.innerText("dialog"),match);
+     await close();
+   }
+   await goto("justify");
+   await page.selectOption(".absence-status","1");
+   assert.equal(await page.locator(".event-group:visible").count(),1);
+   await goto("talks");
+   await page.selectOption(".meeting-status","Prenotato");
+   assert.equal(await page.locator(".row:visible").count(),1);
+   await click('main a[href="#talks/0"]');
+   assert.match(await page.innerText("dialog"),/Posti indicati/);
+   await close();
+   await goto("account");
+   assert.ok(await page.isVisible(".privacy-control"));
+   await goto("preferences");
+   await page.selectOption(".tool-language select","en");
+   assert.match(await page.innerText("nav"),/Today/);
+   assert.match(await page.innerText("header .account"),/Oggi/);
+   await page.selectOption(".tool-language select","it");
+   assert.match(await page.innerText("nav"),/Oggi/);
+   await send({...base,offline:true});
+   await goto("register");
+   assert.equal(await page.locator(".tile-refresh").count(),0);
+   assert.deepEqual(errors,[]);
+   console.log(width,"OK");
+   await page.close();
+  }
+ }finally{await browser.close()}
+})();

@@ -6,7 +6,7 @@ const origin = "https://web.spaggiari.eu";
 async function run(profile, grades, week, site = origin, more = [], retryStatus, retryAfter = false, options = {}) {
   const calls = [];
   const window = {};
-  const ok = vm.runInNewContext(code.replace("__MONTH__", options.month || "__MONTH__"), {
+  const ok = vm.runInNewContext(code.replace("__MONTH__", options.month || "__MONTH__").replace("__SECTION__",options.scope||""), {
     Date: options.date || Date,
     window,
     AbortController, clearTimeout,
@@ -226,5 +226,24 @@ async function run(profile, grades, week, site = origin, more = [], retryStatus,
   assert.equal(otherMonth.value.agenda[0][3],"Oggi");
   assert.ok(otherMonth.value.partial.includes("agenda"));
   assert.ok(otherMonth.calls.some(([url]) => url.endsWith("/20261229/20270107")));
+  const scoped=(scope,first,extra)=>run(me,first,extra,origin,[],undefined,false,{scope,date:January,month:"202701"});
+  const range=await scoped("range",{agenda:[{evtDatetimeBegin:"2026-12-24",notes:"Evento"}]});
+  assert.equal(range.calls.length,2);
+  assert.ok(range.calls[1][0].endsWith("/20261201/20270228"));
+  assert.equal(range.value.agenda[0][3],"Evento");
+  const report=await scoped("reports",{schoolReports:[{title:"Finale",outcomeDesc:"Ammesso",subjects:[{subjectDesc:"Storia",grade:8}]}]});
+  assert.equal(report.calls.length,2);
+  assert.equal(report.value.reports[0][6][0][1],"8");
+  const talks=await scoped("talks",{talks:[{booked:true,availableSeats:0}]},{overallTalks:[{cancelled:true}]});
+  assert.equal(talks.calls.length,3);
+  assert.equal(talks.value.talks[0][5],"Prenotato");
+  assert.equal(talks.value.talks[0][6],0);
+  assert.equal(talks.value.talks[1][5],"Annullato");
+  const abs=await scoped("absences",{events:[{isJustified:false,webJustifStatus:99}]});
+  assert.equal(abs.value.absences[0][2],"Da verificare");
+  assert.equal((await scoped("absences",403)).value.error,"denied");
+  const gradeTile=await scoped("grades",{grades:[]},{functions:{valutazioni:{options:{"opt:votiHideAverage":false}}}});
+  assert.equal(gradeTile.calls.length,3);
+  assert.equal(gradeTile.value.averages,true);
   console.log("Registro OK");
 })();

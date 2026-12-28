@@ -120,7 +120,12 @@ function refineDetail(sheet,key,r) {
   if(key==="grades" && profile.averages && Number.isFinite(r[7]) && r[7]>=0 && r[7]<=10){
     const gauge=document.createElement("progress");
     gauge.max=10;gauge.value=r[7];gauge.setAttribute("aria-label","Voto in decimi");
-    sheet.append(gauge);
+    const wrap=document.createElement("div");
+    wrap.className="grade-meter";
+    const value=document.createElement("b");
+    value.textContent=r[7].toLocaleString("it-IT")+" / 10";
+    wrap.append(gauge,value);
+    sheet.append(wrap);
   }
   if(["materials","board"].includes(key) && Array.isArray(r[4]) && r[4].length){
     const list=document.createElement("details");

@@ -1,0 +1,15 @@
+.tile-refresh{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-height:44px;padding:0 12px;color:var(--accent,var(--red));font-size:14px;font-weight:600}
+.tile-refresh svg,.tile-refresh .glyph{width:17px;height:17px;font-size:17px}
+.term-events input,.meeting-status,.absence-status{width:100%;font:inherit;background:transparent;color:inherit;padding:12px;border:1px solid currentColor;border-radius:12px}
+.term-events output{display:block;text-align:right;font-size:14px;padding:8px}
+.school-field{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;overflow-wrap:anywhere}
+.school-doc{display:grid;gap:5px;overflow-wrap:anywhere}
+.dashboard-sign{border:1.5px solid currentColor;border-radius:7px;display:inline-block;font-size:13px;font-weight:bold;padding:4px;margin-right:6px;vertical-align:middle}
+@media(max-width:365px){.dashboard-sign{display:none}}
+.grade-meter{position:relative;display:grid;place-items:center}
+.detail-sheet .grade-meter progress{height:28px;grid-area:1/1}
+.grade-meter b{grid-area:1/1;z-index:1;color:white;font-size:16px;paint-order:stroke fill;-webkit-text-stroke:3px #363636}
+.privacy-control summary{font-weight:bold;cursor:pointer}
+.school-doc,.tile-refresh{transition:transform .15s cubic-bezier(.2,0,0,1)}
+.school-doc:active,.tile-refresh:active{transform:scale(.975)}
+@media(prefers-reduced-motion:reduce){.school-doc,.tile-refresh{transition:none;transform:none!important}}
