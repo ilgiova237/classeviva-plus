@@ -1,0 +1,48 @@
+.tool-sheet {width:min(100%,520px);box-sizing:border-box;max-width:100%;max-height:88vh;overflow:auto;background:var(--surface,#fff);color:inherit;border:0;border-radius:22px 22px 0 0;margin:auto auto 0;padding:16px 18px calc(24px + env(safe-area-inset-bottom))}
+.tool-sheet::backdrop {background:#0007}
+.tool-sheet h2,.practice-chat summary,.skill-card h3 {font-weight:700;overflow-wrap:anywhere}
+.tool-sheet .between {gap:12px}
+.tool-sheet label,.file-option small {display:block;margin:10px 0}
+.tool-sheet input,.tool-sheet textarea,.practice-chat textarea,.email-tool input,.tool-language select {box-sizing:border-box;display:block;width:100%;min-width:0;max-width:100%;font:inherit;font-size:16px;color:inherit;background:var(--bg,#f4f4f4);padding:12px;border:1px solid #8886;border-radius:12px;margin:8px 0}
+.tool-sheet textarea,.practice-chat textarea {min-height:84px;resize:vertical}
+.tool-close,.local-tools article button,[role=toolbar] button {background:transparent;color:var(--accent,var(--red));font:inherit;font-weight:600;min-height:44px;padding:8px 10px;border-radius:12px;border:1px solid #8884}
+[role=toolbar] {display:flex;flex-wrap:wrap;gap:6px;margin-block:8px;font-size:14px}
+[role=toolbar] button[aria-pressed=true],.outgoing {background:#b00000;color:#fff}
+.practice-chat .strong {font-weight:700}
+.practice-chat .emphasis {font-style:italic}
+.practice-chat [role=log] {display:flex;flex-direction:column;max-height:35vh;overflow:auto;margin-block:10px}
+.practice-chat [role=log] p {max-width:85%;overflow-wrap:anywhere;white-space:pre-wrap;padding:10px 14px;margin:4px 0;border-radius:18px}
+.practice-chat .incoming {align-self:flex-start;background:#8882;border-bottom-left-radius:4px}
+.practice-chat .outgoing {align-self:flex-end;border-bottom-right-radius:4px;color:#fff}
+.local-tools article p,.file-option {overflow-wrap:anywhere;white-space:pre-wrap}
+.skill-card progress {display:block;width:100%;accent-color:var(--accent,var(--red));margin:12px 0}
+.denied {border-left:4px solid var(--accent,var(--red))}
+.email-tool output {display:block;font-size:14px;margin-bottom:12px}
+.cv-loading {display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0}
+.cv-loading i {height:52px;border-radius:14px;background:linear-gradient(100deg,#8882 35%,#8884,#8882 65%);background-size:240% 100%}
+.cv-loading i:first-child {grid-column:span 2;height:76px}
+.space-loading i {height:14px!important}
+@media (prefers-reduced-motion:no-preference) {
+ .cv-loading i {animation:cv-shine 1.15s linear infinite}
+ .local-tools article,.outgoing {animation:cv-pop .18s ease-out}
+}
+@keyframes cv-shine {from{background-position:120% 0}to{background-position:-80% 0}}
+@keyframes cv-pop {from{opacity:0;transform:translateY(7px)}}
+
+
+:root {--cv-gap:12px;--cv-pad:16px;--cv-control:44px;--cv-ok:#4b7100;--cv-error:#ad1717;--cv-muted:#686868}
+[data-appearance=dark] {--cv-ok:#c5e886;--cv-error:#ffaaaa;--cv-muted:#ccc}
+@media(max-width:359px){:root {--cv-gap:8px;--cv-pad:12px}}
+.month-jump,.booking-window,.booked-card {display:flex;align-items:center;gap:var(--cv-gap);flex-wrap:wrap;font-size:14px;padding-block:var(--cv-gap)}
+.month-jump input {box-sizing:border-box;min-width:0;flex:1;background:transparent;color:inherit;font:inherit;border:1px solid #8886;border-radius:10px;padding:4px;min-height:var(--cv-control)}
+.month-jump a {font-weight:700;color:var(--accent,var(--red));padding:8px}
+.month-jump a:not([href]) {opacity:.5}
+.booking-window,.booked-card {background:var(--grade-bg);color:var(--grade-text);padding:var(--cv-pad);border-radius:14px;margin:10px 0}
+.denied,.denied h3 {color:var(--cv-error)}
+.event-group.denied {padding-inline-start:var(--cv-gap)}
+.booked-card p {margin:0}
+.email-tool:has(input:invalid) output {color:var(--cv-error)}
+.email-tool:has(input:valid) output {color:var(--cv-ok)}
+.file-option small {color:var(--cv-muted)}
+
+.booking-window.closed {color:var(--low-text);background:var(--low-bg)}

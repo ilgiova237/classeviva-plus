@@ -6,7 +6,7 @@ function recordFlags(key,r) {
     case "materials": return [files?"Con allegati":"Senza allegati",r[5],r[6]];
     case "homework": return [r[5]?"Svolto":"Da svolgere",r[1]];
     case "payments": return [r[6]?"Scaduto":"",parseFloat(String(r[5]).replace(",","."))>0?"Con versamenti":""];
-    case "absences": return [r[1],["Da giustificare","In attesa","Giustificato"].find(s=>r[2]?.includes(s))];
+    case "absences": return [r[1],["Rifiutata","Da giustificare","In attesa","Giustificato"].find(s=>r[2]?.includes(s))];
     case "grades": return [r[6],Number.isFinite(r[7]) && r[8]>0?"Con peso":"Escluso dalla media"];
     case "notes": case "lessons": return [r[1],r[2]];
     case "talks":return [r[4],r[1]];

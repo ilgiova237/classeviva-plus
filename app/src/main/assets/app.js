@@ -472,6 +472,7 @@ function render() {
   if ($(".carousel")) $(".carousel").scrollLeft = history.state?.rail || 0;
   moveStrip();
   enhancePage(page);
+  toolUI.demoTools(document.querySelector('main'),page,id);
   transitionPage();
 }
 document.addEventListener("click", (e) => {

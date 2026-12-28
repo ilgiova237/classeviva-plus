@@ -378,19 +378,38 @@ public class RegistroActivity extends Activity {
             String name=file.getString(1).replaceAll("[^a-zA-Z0-9 _.-]","_");
             if(name.length()>160)name=name.substring(name.length()-160);
             final String title=name;
-            int id=++generation;
-            sync.setEnabled(false);
-            Toast.makeText(this,"Download in corso…",Toast.LENGTH_SHORT).show();
-            String js="(()=>{if(location.origin!=='https://web.spaggiari.eu')return false;"
-                +"window.__cvFile=null;fetch('/rest/w1/"+path+"',{mode:'same-origin',redirect:'error',cache:'no-store'})"
-                +".then(async r=>{if(!r.ok||/html|json/i.test(r.headers.get('content-type'))||+r.headers.get('content-length')>8388608)throw 0;"
-                +"const b=await r.blob();if(!b.size||b.size>8388608)throw 0;const f=new FileReader();"
-                +"f.onload=()=>window.__cvFile=f.result.split(',')[1];f.readAsDataURL(b)})"
-                +".catch(()=>window.__cvFile=false);return true})()";
-            portal.evaluateJavascript(js,v->pollFile(id,title,120));
+            new android.app.AlertDialog.Builder(this).setTitle("Scarica allegato")
+                .setMessage(title+"\nScegli una destinazione sul dispositivo. Dimensione massima 8 MB.")
+                .setNegativeButton("Annulla",null)
+                .setPositiveButton("Scarica",(dialog,which)->startFile(path,title)).show();
         }catch(JSONException|NumberFormatException e){fileError();}
     }
+    private android.app.AlertDialog progressFile;
+    private void startFile(String path,String title){
+            if(isFinishing()||offline||!sync.isEnabled())return;
+            int id=++generation;
+            sync.setEnabled(false);
+            progressFile=new android.app.AlertDialog.Builder(this).setTitle("Download in corso…")
+                .setMessage(title).setView(new android.widget.ProgressBar(this))
+                .setCancelable(false).setNegativeButton("Annulla",(d,i)->{
+                    generation++;
+                    portal.evaluateJavascript("window.__cvFileId=null;window.__cvFile=null",null);
+                    sync.setEnabled(true);
+                    progressFile=null;
+                }).show();
+            String js="(()=>{if(location.origin!=='https://web.spaggiari.eu')return false;"
+                +"const ticket=window.__cvFileId="+id+";window.__cvFile=null;fetch('/rest/w1/"+path+"',{mode:'same-origin',redirect:'error',cache:'no-store'})"
+                +".then(async r=>{if(!r.ok||/html|json/i.test(r.headers.get('content-type'))||+r.headers.get('content-length')>8388608)throw 0;"
+                +"const b=await r.blob();if(!b.size||b.size>8388608)throw 0;const f=new FileReader();"
+                +"f.onload=()=>{if(window.__cvFileId===ticket)window.__cvFile=f.result.split(',')[1]};f.readAsDataURL(b)})"
+                +".catch(()=>{if(window.__cvFileId===ticket)window.__cvFile=false});return true})()";
+            portal.evaluateJavascript(js,v->pollFile(id,title,120));
+    }
+    private void endProgress(){
+        if(progressFile!=null){progressFile.dismiss();progressFile=null;}
+    }
     private void fileError(){
+        endProgress();
         sync.setEnabled(true);
         Toast.makeText(this,"File non disponibile o superiore a 8 MB",Toast.LENGTH_LONG).show();
     }
@@ -404,6 +423,7 @@ public class RegistroActivity extends Activity {
                     if(v==null || !v.startsWith("\"") || v.length()>11200000){fileError();return;}
                     String b64=new JSONTokener(v).nextValue().toString();
                     pendingFile=android.util.Base64.decode(b64,android.util.Base64.DEFAULT);
+                    endProgress();
                     startActivityForResult(new android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT)
                         .addCategory(android.content.Intent.CATEGORY_OPENABLE).setType("application/octet-stream")
                         .putExtra(android.content.Intent.EXTRA_TITLE,name),71);
@@ -432,7 +452,21 @@ public class RegistroActivity extends Activity {
                 runOnUiThread(()->Toast.makeText(this,"Salvataggio non riuscito",Toast.LENGTH_LONG).show());
                 return;
             }
-            runOnUiThread(()->Toast.makeText(this,"File salvato",Toast.LENGTH_SHORT).show());
+            runOnUiThread(()->{
+                if(isDestroyed()||isFinishing())return;
+                new android.app.AlertDialog.Builder(this).setTitle("File salvato")
+                    .setMessage("Apri il documento con un’app del telefono solo se conosci la provenienza del file.")
+                    .setNegativeButton("Chiudi",null)
+                    .setPositiveButton("Apri",(d,i)->{
+                        try{
+                            String type=getContentResolver().getType(destination);
+                            android.content.Intent open=new android.content.Intent(android.content.Intent.ACTION_VIEW)
+                                .setDataAndType(destination,type==null?"application/octet-stream":type)
+                                .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                            startActivity(android.content.Intent.createChooser(open,"Apri allegato"));
+                        }catch(RuntimeException error){Toast.makeText(this,"Impossibile aprire il file",Toast.LENGTH_LONG).show();}
+                    }).show();
+            });
         }).start();
     }
     private boolean services;
@@ -489,7 +523,7 @@ public class RegistroActivity extends Activity {
                         }
                         return true;
                     }
-                    if (DASHBOARD.equals(w.getUrl()) && ("cvplus://photo".equals(action) || "cvplus://pick".equals(action)))
+                    if (DASHBOARD.equals(w.getUrl()) && ("cvplus://scan".equals(action) || "cvplus://photo".equals(action) || "cvplus://pick".equals(action)))
                         return LocalTools.open(RegistroActivity.this, action);
                     if (DASHBOARD.equals(w.getUrl()) && "cvplus://notification-settings".equals(action)) {
                         android.content.Intent intent=new android.content.Intent(
@@ -641,6 +675,7 @@ public class RegistroActivity extends Activity {
     }
     @Override protected void onDestroy() {
         generation++;
+        endProgress();
         placeholder=null;
         data=null;
         if (portal!=null) {

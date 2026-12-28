@@ -302,6 +302,8 @@
             e.evtHPos && e.evtHPos + "ª ora",
             e.isJustified
               ? "Giustificato"
+              : /^(respinta|rifiutata|rejected|denied)$/i.test(clean(e.webJustifStatusDesc || e.webJustifStatus))
+                ? "Rifiutata"
               : e.webJustifStatus === 1
                 ? "In attesa"
                 : e.isJustified === false
