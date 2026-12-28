@@ -108,19 +108,6 @@ if __name__ == "__main__":
         assert len({first,registry,edit})==3 and after!=edit
         find_label("Extra",True)
         menu=wait_for_content("menu")
-        # Only grant the optional camera permission on the disposable CI emulator.
-        import os
-        if os.environ.get("GITHUB_ACTIONS")=="true" and adb("get-serialno").startswith(b"emulator-"):
-            adb("shell","pm","grant","it.classevivaplus.demo","android.permission.CAMERA")
-            find_label("Badge",True,scroll=True)
-            find_label("Lettore QR",True,scroll=True)
-            find_label("Scansione dal vivo",True,scroll=True)
-            find_label("Chiudi",True)
-            find_label("Scansione dal vivo")
-            adb("shell","input","keyevent","4")
-            find_label("Lettore QR")
-            adb("shell","input","keyevent","4")
-            find_label("Mensa")
         find_label("Mensa",True,scroll=True)
         meal=wait_for_content("mensa")
         assert menu!=meal and menu!=after
@@ -215,17 +202,6 @@ if __name__ == "__main__":
         find_label("Mantieni")
         find_label("Esci", True)
         find_label("Dati reali")
-        if os.environ.get("GITHUB_ACTIONS")=="true" and adb("get-serialno").startswith(b"emulator-"):
-            package="it.classevivaplus.demo"
-            adb("shell","am","force-stop",package)
-            adb("shell","pm","revoke",package,"android.permission.POST_NOTIFICATIONS")
-            adb("shell","am","start","-W","-n",package+"/.MainActivity","--ez","demoFixture","true")
-            find_label("Notifiche disattivate")
-            find_label("Chiudi",True)
-            find_label("Codice · QR_CODE")
-            find_label("DEMO960")
-            find_label("Immagine selezionata")
-            find_label("Chiudi",True)
     finally:
         logs=adb("logcat","-d","-t","2400").decode(errors="replace").splitlines()
         for line in [row for row in logs if any(x in row for x in ["chromium","AndroidRuntime","WebViewFactory","it.classevivaplus.demo/.MainActivity"])][-24:]:

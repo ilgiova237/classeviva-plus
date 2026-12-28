@@ -1,0 +1,36 @@
+"""Isolated checks for optional device controls, on a fresh CI emulator."""
+import os
+import time
+import android as ui
+
+assert os.environ.get("GITHUB_ACTIONS")=="true"
+assert ui.adb("get-serialno").startswith(b"emulator-")
+ui.width,ui.height=720,1520
+adb,find_label=ui.adb,ui.find_label
+time.sleep(12)
+ui.start()
+time.sleep(10)
+find_label("Esplora la demo",True)
+ui.wait_for_content("oggi")
+find_label("Extra",True)
+ui.wait_for_content("menu")
+adb("shell","pm","grant","it.classevivaplus.demo","android.permission.CAMERA")
+find_label("Badge",True,scroll=True)
+find_label("Lettore QR",True,scroll=True)
+find_label("Scansione dal vivo",True,scroll=True)
+find_label("Chiudi",True)
+find_label("Scansione dal vivo")
+adb("shell","input","keyevent","4")
+find_label("Lettore QR")
+adb("shell","input","keyevent","4")
+find_label("Mensa")
+package="it.classevivaplus.demo"
+adb("shell","am","force-stop",package)
+adb("shell","pm","revoke",package,"android.permission.POST_NOTIFICATIONS")
+adb("shell","am","start","-W","-n",package+"/.MainActivity","--ez","demoFixture","true")
+find_label("Notifiche disattivate")
+find_label("Chiudi",True)
+find_label("Codice · QR_CODE")
+find_label("DEMO960")
+find_label("Immagine selezionata")
+find_label("Chiudi",True)
