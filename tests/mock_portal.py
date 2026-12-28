@@ -3,6 +3,8 @@ from pathlib import Path
 import json
 import os
 
+assert os.environ.get("GITHUB_ACTIONS")=="true"
+
 source = Path("app/src/main/java/it/classevivaplus/demo/RegistroActivity.java")
 code = source.read_text()
 marker = "portal.setWebViewClient(new WebViewClient() {"
@@ -18,6 +20,10 @@ fixtures = {
     }
 }
 version=os.environ.get("TEST_VERSION")
+if not version:
+    fixtures["/rest/w1/students/42/noticeboard"]={"items":[{"cntTitle":"Avviso prova","evtCode":"A",
+        "pubId":12,"attachments":[{"attachNum":1,"fileName":"Prova.pdf"}]}]}
+    fixtures["/rest/w1/students/42/noticeboard/attach/A/12/1"]="Allegato dimostrativo"
 if version:
     # Only the initial emulator login can issue a cookie. A missing cookie
     # or explicit expiry must give 401 rather than a cached dashboard.
@@ -70,3 +76,23 @@ assert marker in job_code
 job_method=method.replace("Geografia","Matematica").replace('": 10,','": 11,')
 assert job_method!=method and '": 11,' in job_method
 job.write_text(job_code.replace(marker,marker+job_method))
+
+# Exercise the standard photo result and notification failure dialogs without
+# involving a real camera, gallery or account. Only the emulator checkout is edited.
+main=source.with_name("MainActivity.java")
+text=main.read_text()
+point="super.onCreate(state);"
+assert point in text
+fixture='''
+        if(getIntent().getBooleanExtra("demoFixture",false)){
+            android.graphics.Bitmap image=android.graphics.Bitmap.createBitmap(260,260,android.graphics.Bitmap.Config.ARGB_8888);
+            try{
+                com.google.zxing.common.BitMatrix qr=new com.google.zxing.MultiFormatWriter().encode(
+                    "DEMO960",com.google.zxing.BarcodeFormat.QR_CODE,260,260);
+                for(int y=0;y<260;y++)for(int x=0;x<260;x++) image.setPixel(x,y,qr.get(x,y)?0xff000000:0xffffffff);
+            }catch(Exception e){throw new AssertionError(e);}
+            LocalTools.read(this,LocalTools.PHOTO,new android.content.Intent().putExtra("data",image));
+            getWindow().getDecorView().postDelayed(()->LocalTools.notifyTest(this),1800);
+        }
+'''
+main.write_text(text.replace(point,point+fixture))

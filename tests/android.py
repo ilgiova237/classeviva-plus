@@ -130,6 +130,14 @@ if __name__ == "__main__":
         find_label("Apri web.spaggiari.eu", True)
         find_label("Leggi dati", True)
         find_label("Geografia")
+        find_label("Account",True,exact=True)
+        find_label("Allegati · 1",True,scroll=True,exact=True)
+        find_label("Prova.pdf",True)
+        find_label("Scarica allegato")
+        find_label("Annulla",True)
+        adb("shell","input","keyevent","4")
+        time.sleep(2)
+        find_label("Indietro", True,exact=True)
         find_label("Dashboard", True)
         find_label("Personalizza Dashboard", True)
         # WebView exposes a combined list label as well as each arrow.
@@ -207,6 +215,17 @@ if __name__ == "__main__":
         find_label("Mantieni")
         find_label("Esci", True)
         find_label("Dati reali")
+        if os.environ.get("GITHUB_ACTIONS")=="true" and adb("get-serialno").startswith(b"emulator-"):
+            package="it.classevivaplus.demo"
+            adb("shell","am","force-stop",package)
+            adb("shell","pm","revoke",package,"android.permission.POST_NOTIFICATIONS")
+            adb("shell","am","start","-W","-n",package+"/.MainActivity","--ez","demoFixture","true")
+            find_label("Notifiche disattivate")
+            find_label("Chiudi",True)
+            find_label("Codice · QR_CODE")
+            find_label("DEMO960")
+            find_label("Immagine selezionata")
+            find_label("Chiudi",True)
     finally:
         logs=adb("logcat","-d","-t","2400").decode(errors="replace").splitlines()
         for line in [row for row in logs if any(x in row for x in ["chromium","AndroidRuntime","WebViewFactory","it.classevivaplus.demo/.MainActivity"])][-24:]:
