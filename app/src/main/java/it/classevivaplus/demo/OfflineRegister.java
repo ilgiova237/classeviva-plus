@@ -60,7 +60,10 @@ final class OfflineRegister {
             for(int i=0;i<interrupted.length();i++){
                 if(!key.equals(interrupted.optString(i)))continue;
                 fresh.put(key,old.getJSONArray(key));
-                stale.put(key,previous!=null && previous.has(key)?previous.getString(key):old.optString("saved"));
+                JSONObject times=old.optJSONObject("fetchedAt");
+                String last=times==null?old.optString("saved"):times.optString(key,old.optString("saved"));
+                stale.put(key,previous!=null && previous.has(key)?previous.getString(key):last);
+                if(fresh.optJSONObject("fetchedAt")!=null)fresh.getJSONObject("fetchedAt").remove(key);
                 break;
             }
         }

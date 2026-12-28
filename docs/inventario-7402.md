@@ -1,5 +1,11 @@
 # Inventario statico di ClasseViva Android 5.13.2 (7402)
 
+## Riesame della sincronizzazione · 0.9.73
+
+Nel catalogo locale REA, la ricerca di `last_fetch` e `LastFetch` in `dart.normalized` individua il percorso `domains/shared_preferences/repositories/last_fetch_time_repository.dart`, il blocco `LastFetchBloc` e gli stati `PerformingLastFetchState`, `PerformedLastFetchState` ed `ErrorLastFetchState`. Sono presenti anche `RegistryRefreshableTileState` e la libreria `connectivity_plus`.
+
+Questi riferimenti indicano che l’app distingue lo stato dell’aggiornamento e conserva un orario. Non provano la granularità, una durata della cache, un intervallo di sincronizzazione o una strategia di ritentativo. Gli orari per sezione e le regole di recupero della beta sono scelte del progetto. Nessuna nuova schermata è stata dedotta da questi nomi.
+
 La beta 0.9.30 raccoglie in un unico indice i cinque pacchetti disponibili. Per la prossima modifica si può cercare direttamente nell’indice del PC. Nella demo, Profilo → Impostazioni → Versione applicazione → Inventario REA mostra la sintesi offline. Il [confronto visivo della 0.9.27](confronto-0.9.27.md) resta separato.
 
 ## Perimetro verificato

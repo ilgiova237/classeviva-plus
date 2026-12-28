@@ -1,18 +1,33 @@
 // Executed only on the portal after an explicit request. No DOM or cookie access.
 (() => {
   if (location.origin !== "https://web.spaggiari.eu") return false;
-  const result = {};
+  const active=new Set();
+  const result={cancel:()=>{for(const ctrl of active)ctrl.abort();}};
+  if(typeof window.__cvPlusRead?.cancel==="function")window.__cvPlusRead.cancel();
   window.__cvPlusRead = result;
   let retryBudget = 3;
-  let expired = false;
+  let expired = false, throttled=false;
+  async function repeat(path){
+    if(expired||throttled||retryBudget<=0||window.__cvPlusRead!==result)throw "network";
+    retryBudget--;
+    await new Promise(resolve=>setTimeout(resolve,750));
+    if(expired||throttled||window.__cvPlusRead!==result)throw "network";
+    return read(path);
+  }
   // Bound each section separately, including JSON download. Leave time for
   // a single transient retry within the foreground reader's 20 s deadline.
   const read = async (path, retry = false) => {
+    if(window.__cvPlusRead!==result||expired)throw "network";
     const controller = new AbortController();
+    active.add(controller);
     const timer = setTimeout(() => controller.abort(), 5500);
     try {
       return await request(path, retry, controller.signal);
+    } catch(error){
+      if(retry && error?.name==="TypeError" && !controller.signal.aborted)return repeat(path);
+      throw error;
     } finally {
+      active.delete(controller);
       clearTimeout(timer);
     }
   };
@@ -29,16 +44,15 @@
     });
     if (response.status === 401) {
       expired = true;
+      result.cancel();
       throw "login";
     }
+    if(response.status===429)throttled=true;
     // Retry a bounded number of transient section failures, never a POST.
     if (retry && retryBudget > 0 && !expired &&
         [502, 503, 504].includes(response.status) &&
         !response.headers.has("retry-after")) {
-      retryBudget--;
-      await new Promise(resolve => setTimeout(resolve, 750));
-      if (expired || window.__cvPlusRead !== result) throw "network";
-      return read(path);
+      return repeat(path);
     }
     if (response.status === 403) throw "denied";
     if (!response.ok)
@@ -96,7 +110,7 @@
       } catch (e) {
         if (e === "login") throw e;
         if (e === "denied") keys.forEach(key => denied.add(key));
-        if (e === "network" || e?.name === "TypeError" || e?.name === "AbortError" || e?.name === "SyntaxError")
+        if (e === "network" || e === "format" || e?.name === "TypeError" || e?.name === "AbortError" || e?.name === "SyntaxError")
           interrupted.push(...keys);
         return null;
       }
@@ -432,8 +446,7 @@
       ]),
     };
     if(scope && denied.size)throw "denied";
-    if (
-      ![
+    const sections=[
         "grades",
         "agenda",
         "lessons",
@@ -447,9 +460,11 @@
         "talks",
         "payments",
         "reports",
-      ].some((key) => resultData[key])
-    )
-      throw interrupted.length ? "network" : "unavailable";
+      ].filter(key=>Array.isArray(resultData[key]));
+    if(!sections.length)throw interrupted.length ? "network" : "unavailable";
+    const instant=new Date();
+    const label=pad(instant.getDate())+"/"+pad(instant.getMonth()+1)+"/"+instant.getFullYear()+" "+pad(instant.getHours())+":"+pad(instant.getMinutes());
+    resultData.fetchedAt=Object.fromEntries(sections.map(key=>[key,label]));
     return resultData;
   }
   load()

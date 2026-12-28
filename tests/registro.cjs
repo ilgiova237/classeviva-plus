@@ -19,6 +19,7 @@ async function run(profile, grades, week, site = origin, more = [], retryStatus,
       if (options.fastTimeout && url.endsWith("/grades26"))
         return new Promise((resolve,reject) => opts.signal.addEventListener("abort",()=>reject(opts.signal.reason)));
       const obj = calls.length > 15 ? (retryStatus ?? grades) : [profile, grades, week, ...more][calls.length - 1];
+      if (obj === "reset") throw new TypeError("disconnected");
       if (obj === "timeout") throw new DOMException("Test timeout","AbortError");
       return {
         status: typeof obj === "number" ? obj : 200,
@@ -252,5 +253,16 @@ async function run(profile, grades, week, site = origin, more = [], retryStatus,
     {isJustified:"0",webJustifStatus:0}
   ]});
   assert.equal(states.value.absences.map(r=>r[2]).join("|"),"Rifiutata|Giustificato|In attesa|Da giustificare");
+  const reset=await run(me,"reset",{agenda:[]},origin,[],{grades:[]});
+  assert.equal(reset.calls.length,16);
+  assert.match(reset.value.fetchedAt.grades,/^\d\d\/\d\d\/\d{4} \d\d:\d\d$/);
+  assert.equal(delayed.value.fetchedAt.grades,undefined);
+  assert.ok(delayed.value.fetchedAt.agenda);
+  const limited=await run(me,503,429,origin,[],{grades:[]});
+  assert.equal(limited.calls.length,15);
+  assert.ok(midRead.calls[1][1].signal.aborted);
+  const post=await scoped("reports","reset");
+  assert.equal(post.calls.length,2);
+  assert.equal(post.value.error,"network");
   console.log("Registro OK");
 })();
