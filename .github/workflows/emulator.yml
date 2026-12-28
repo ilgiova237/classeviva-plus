@@ -15,7 +15,7 @@ on:
         type: boolean
         default: false
       recent:
-        description: Upgrade from 0.9.70 to current beta with simulated data
+        description: Upgrade from 0.9.71 to current beta with simulated data
         type: boolean
         default: false
       upgrades:
@@ -67,15 +67,15 @@ jobs:
       - if: inputs.recent && !inputs.upgrades
         uses: actions/checkout@v5
         with:
-          ref: 98e14060b41e8f308feaf51c096f98a8aab0e342
+          ref: 552e7287bf00f69b368d8a61cf9c0d22d90c1aaa
           path: previous
           persist-credentials: false
       - if: inputs.recent && !inputs.upgrades
         run: |
           set -eu
-          (cd previous && TEST_VERSION=0.9.70 python "$GITHUB_WORKSPACE/tests/mock_portal.py" && gradle :app:assembleDebug)
+          (cd previous && TEST_VERSION=0.9.71 python "$GITHUB_WORKSPACE/tests/mock_portal.py" && gradle :app:assembleDebug)
           cp previous/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/previous.apk"
-          TEST_VERSION=0.9.71 python tests/mock_portal.py
+          TEST_VERSION=0.9.72 python tests/mock_portal.py
           gradle :app:assembleDebug
       - if: '!inputs.upgrades && !inputs.recent'
         run: |

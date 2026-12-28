@@ -128,7 +128,7 @@ fixture='''
             try{
                 com.google.zxing.common.BitMatrix qr=new com.google.zxing.MultiFormatWriter().encode(
                     "DEMO960",com.google.zxing.BarcodeFormat.QR_CODE,260,260);
-                for(int y=0;y<260;y++)for(int x=0;x<260;x++) image.setPixel(x,y,qr.get(x,y)?0xff000000:0xffffffff);
+                for(int y=0;y<260;y++)for(int x=0;x<260;x++) image.setPixel(x,y,qr.get(x,y)?0xffffffff:0xff000000);
             }catch(Exception e){throw new AssertionError(e);}
             LocalTools.read(this,LocalTools.PHOTO,new android.content.Intent().putExtra("data",image));
             getWindow().getDecorView().postDelayed(()->LocalTools.notifyTest(this),1800);

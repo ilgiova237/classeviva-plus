@@ -115,12 +115,19 @@ final class LocalTools {
                     picture.setContentDescription("Immagine selezionata");
                     dialog.setView(picture);
                 }
+                if(image!=null)a.getWindow().getDecorView().performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
                 dialog.setPositiveButton("Chiudi",null).show();
             });
         }).start();
     }
     static Result decode(int w,int h,int[] pixels) throws NotFoundException {
         BinaryBitmap bitmap=new BinaryBitmap(new HybridBinarizer(new RGBLuminanceSource(w,h,pixels)));
-        return new MultiFormatReader().decode(bitmap,Collections.singletonMap(DecodeHintType.TRY_HARDER,true));
+        MultiFormatReader reader=new MultiFormatReader();
+        try{return reader.decode(bitmap,Collections.singletonMap(DecodeHintType.TRY_HARDER,true));}
+        catch(NotFoundException e){
+            reader.reset();
+            BinaryBitmap inverted=new BinaryBitmap(new HybridBinarizer(new RGBLuminanceSource(w,h,pixels).invert()));
+            return reader.decode(inverted,Collections.singletonMap(DecodeHintType.TRY_HARDER,true));
+        }
     }
 }

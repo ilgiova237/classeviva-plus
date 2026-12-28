@@ -40,7 +40,19 @@ adb("shell","am","broadcast","-a","android.intent.action.MEDIA_SCANNER_SCAN_FILE
 time.sleep(3)
 find_label("Scegli immagine",True,scroll=True)
 time.sleep(3)
-find_label("Prova971",True)
+# The grid may hide filenames. Locate only our solid red test thumbnail.
+from io import BytesIO
+def select_image():
+    for _ in range(8):
+        img=Image.open(BytesIO(adb("exec-out","screencap","-p"))).convert("RGB")
+        for y in range(180,img.height-35,12):
+            for x in range(35,img.width-35,12):
+                if all(img.getpixel((x+dx,y+dy))==(255,0,0) for dx in (-28,0,28) for dy in (-20,0,20)):
+                    adb("shell","input","tap",str(x),str(y))
+                    return
+        time.sleep(1)
+    find_label("Prova971",True)
+select_image()
 find_label("Immagine selezionata")
 find_label("Chiudi",True)
 print("Verified Android image picker and preview",flush=True)
