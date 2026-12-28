@@ -46,12 +46,17 @@ uri="content://media/external/images/media/"+match.group(1)
 subprocess.run(["adb","exec-in","content","write","--uri",uri],input=image.read_bytes(),check=True)
 adb("shell","content","update","--uri",uri,"--bind","is_pending:i:0")
 print(adb("shell","content","query","--uri",uri,"--projection","_display_name:_size"))
+adb("push",str(image),"/sdcard/Download/Prova971.png")
 time.sleep(3)
 find_label("Scegli immagine",True,scroll=True)
 time.sleep(3)
 # The grid may hide filenames. Locate only our solid red test thumbnail.
 from io import BytesIO
 def select_image():
+    adb("shell","input","tap","52","92")
+    time.sleep(2)
+    find_label("Downloads",True)
+    time.sleep(3)
     for _ in range(8):
         img=Image.open(BytesIO(adb("exec-out","screencap","-p"))).convert("RGB")
         for y in range(180,img.height-35,12):
