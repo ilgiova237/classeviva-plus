@@ -22,6 +22,7 @@ const path=require("node:path");
       agenda:[],notes:[[date,"Annotazione","Rossi","Attività prova"],[date,"Nota disciplinare","Rossi","Attività prova"]]};
     await p.evaluate(s=>receive(s,"09:00","light",true),Buffer.from(JSON.stringify(data)).toString("base64"));
     await p.evaluate(()=>pending(true));
+    await p.waitForSelector(".progress-info");
     assert.ok(await p.isVisible(".progress-info"));
     await p.evaluate(()=>pending(false));
     assert.ok(await p.isHidden(".progress-info"));
