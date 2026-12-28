@@ -1,5 +1,6 @@
 // Translate fixed controls only. Never rewrite a subject, grade, message or user name.
 const controlsEN={
+  "Tutti i colloqui":"All meetings","Generali":"General","Individuali":"Individual","Tipo di colloquio":"Meeting type",
   "Oggi":"Today","Dashboard":"Dashboard","Funzioni":"Features","Extra":"More","Agenda":"Planner",
   "Registro personale":"My register","Lezioni":"Lessons","Valutazioni":"Grades","Materie":"Subjects",
   "Assenze":"Attendance","Statistiche":"Statistics","Compiti":"Homework","Materiali":"Materials",
@@ -28,7 +29,7 @@ function localizeControls(root){
     return;
   }
   const translate=s=>Object.hasOwn(controlsEN,s.trim())?s.replace(s.trim(),controlsEN[s.trim()]):s;
-  const fixed='nav a,header .title,header .leave,header a[href="cvplus://exit"],.tabs a,.action,.appearance h3,.appearance b,.tool-language,.tile-refresh span,.privacy-control summary,.term-events h2,.between>button,.meeting-status option:first-child,.absence-status option:first-child,.agenda-kind option,.section-filter option:first-child,.read-homework,main a[href^="#"]:not([href*="/"]):not(.row):not(.monogram)>b';
+  const fixed='nav a,header .title,header .leave,header a[href="cvplus://exit"],.tabs a,.action,.appearance h3,.appearance b,.tool-language,.tile-refresh span,.privacy-control summary,.term-events h2,.between>button,.meeting-kind option,.meeting-status option:first-child,.absence-status option:first-child,.agenda-kind option,.section-filter option:first-child,.read-homework,main a[href^="#"]:not([href*="/"]):not(.row):not(.monogram)>b';
   for(const node of root.querySelectorAll(fixed)){
     if(node.closest(".row,.summary,.accounts,.school-doc"))continue;
     for(const text of node.childNodes)if(text.nodeType===3)text.data=translate(text.data);
@@ -76,6 +77,17 @@ function showAgendaRange(encoded){
 }
 const tileReads={m:"grades",v:"grades",g:"grades",e:"agenda",l:"lessons",h:"homework",a:"absences",b:"board",t:"talks",n:"notes",r:"reports"};
 function addRegisterTools(main,page){
+  if(page==="canteen"||page==="pls")bindSchoolViews(main);
+  if(page==="payments" && stack[stack.length-1]==="payments" && profile.payments?.length){
+    const cents=profile.payments.map(r=>/^[0-9]+,[0-9]{2} €$/.test(r[7])?Number(r[7].replace(" €","").replace(",","")):null);
+    const known=cents.filter(Number.isSafeInteger);
+    if(known.length){
+      const amount=(known.reduce((sum,n)=>sum+n,0)/100).toLocaleString(toolUI.ctx().lang==="en"?"en-IE":"it-IT",{style:"currency",currency:"EUR"});
+      const label=toolUI.ctx().lang==="en"?"Estimated outstanding amount":"Residuo stimato";
+      main.insertAdjacentHTML("afterbegin",'<aside class="card payment-total"><b>'+label+' · '+amount+'</b><p>'+known.length+' / '+cents.length+
+        (toolUI.ctx().lang==="en"?" instalments with known amounts":" rate con importi disponibili")+'</p></aside>');
+    }
+  }
   if(page==="register"&&!profile.offline){
     for(const tile of main.querySelectorAll("[data-widget]")){
       const id=tile.dataset.widget,key=tileReads[id];
@@ -104,7 +116,13 @@ function addRegisterTools(main,page){
     select.className="meeting-status";
     for(const state of new Set(["Tutti gli stati",...profile.talks.map(r=>r[5]||"Stato non indicato")]))
       select.add(new Option(state,state));
+    const kind=document.createElement("select");
+    kind.className="meeting-kind";
+    for(const [id,title] of [["","Tutti i colloqui"],["Individuale","Individuali"],["Generale","Generali"]])kind.add(new Option(title,id));
+    kind.setAttribute("aria-label","Tipo di colloquio");
+    kind.onchange=()=>filterRows();
     select.onchange=()=>filterRows();
+    main.prepend(kind);
     main.prepend(select);
   }
   if(page==="justify"){
@@ -138,6 +156,7 @@ function additionalFields(sheet,key,r){
   };
   if(key==="reports"&&r[4]==="report"){
     line("Esito",r[5]||"Consulta il documento ufficiale");
+    if(Array.isArray(r[6])&&r[6].length)line("Materie valutate",r[6].length);
     if(Array.isArray(r[6]))for(const [subject,value] of r[6])line(subject,value);
   }
   if(key==="absences"){
@@ -153,7 +172,8 @@ function additionalFields(sheet,key,r){
 }
 function schoolFiles(page){
   const meals=page==="canteen";
-  const pattern=meals?/\b(mensa|refezione|men[uù] scolastic[oi]|buoni pasto)\b/i:
+  const en=toolUI.ctx().lang==="en";
+  const pattern=meals?/\b(mensa|refezione|men[uù] scolastic[oi]|buoni pasto|men[uù]|ristorazione scolastica)(?=$|[ ._-])/i:
     /\b(pls|progettazione didattica|programmazione didattica|piano di lavoro|patto formativo)\b/i;
   const matches=[];
   for(const key of ["board","materials","reports"]){
@@ -164,12 +184,65 @@ function schoolFiles(page){
     }
   }
   matches.sort((a,b)=>b.row[0].localeCompare(a.row[0]));
-  const cards=matches.map(({key,i,row,files})=>
-    '<a class="card school-doc" href="#'+key+'/'+i+'"><small>'+esc(dateLabel(row[0]))+'</small><b>'+
-    esc(row[1])+'</b><small>'+files.map(esc).join(" · ")+'</small></a>').join("");
+  const cards=matches.map(({key,i,row,files})=>{
+    const downloads=profile.offline?"":files.map((name,n)=>'<a class="action outline" href="cvplus://file/'+key+'/'+i+'/'+n+'">'+
+      (en?"Download":"Scarica")+' · '+esc(name)+'</a>').join("");
+    return '<article class="school-links" data-files="'+Number(files.length>0)+'"><a class="card school-doc" href="#'+key+'/'+i+'"><small>'+esc(dateLabel(row[0]))+'</small><b>'+
+      esc(row[1])+'</b><small>'+files.map(esc).join(" · ")+'</small></a>'+downloads+'</article>';
+  }).join("");
   const note=meals?"Per il saldo e le prenotazioni apri il servizio mensa sul portale.":
     "Per confermare la presa visione o firmare apri il documento sul portale.";
-  return '<p class="small">Risultati per titolo, categoria o nome del file tra gli avvisi e i documenti caricati.</p>'+
-    (cards||emptyState("Nessuna corrispondenza nei dati caricati.",profile.offline))+
-    '<article class="card"><h3>Servizio scolastico</h3><p>'+note+'</p>'+portalLink()+'</article>';
+  const buttons=en?["All","Files","Service"]:["Tutti","Allegati","Servizio"];
+  return '<div class="school-views">'+buttons.map((name,i)=>'<button aria-pressed="'+(i===0)+'">'+name+'</button>').join("")+'</div>'+
+    '<p class="small school-note">'+(en?"Matches in loaded notices, materials and documents.":"Risultati tra avvisi, materiali e documenti caricati.")+'</p>'+
+    cards+'<p class="card school-none" '+(cards?"hidden":"")+'>'+(en?"No matches in loaded data.":"Nessuna corrispondenza nei dati caricati.")+'</p>'+
+    '<article class="card school-portal" hidden><h3>'+ (en?"School service":"Servizio scolastico")+'</h3><p>'+
+    (en?(meals?"Check your balance and bookings on the school portal.":"Open the school portal to acknowledge or sign documents."):note)+'</p>'+portalLink()+'</article>';
+}
+function bindSchoolViews(main){
+  const buttons=[...main.querySelectorAll(".school-views button")];
+  buttons.forEach((button,index)=>button.onclick=()=>{
+    buttons.forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
+    const service=index===2;
+    main.querySelector(".school-portal").hidden=!service;
+    main.querySelector(".school-note").hidden=service;
+    const docs=[...main.querySelectorAll(".school-links")];
+    docs.forEach(d=>d.hidden=service||(index===1&&d.dataset.files==="0"));
+    main.querySelector(".school-none").hidden=service||docs.some(d=>!d.hidden);
+  });
+}
+function schoolUpdates(before,after){
+  if(!before?.identity||before.identity!==after.identity||after.offline||before.offline)return [];
+  const changes=[];
+  for(const [key,id,state] of [["absences",4,2],["talks",8,5]]){
+    const valid=p=>Array.isArray(p[key])&&!p.stale?.[key]&&!p.partial?.includes(key)&&!p.interrupted?.includes(key);
+    if(!valid(before)||!valid(after))continue;
+    const identity=r=>JSON.stringify([r[id],r[0],r[1],key==="talks"?r[4]:""]);
+    const old=new Map(before[key].filter(r=>r[id]).map(r=>[identity(r),r[state]]));
+    for(const r of after[key]){
+      const prev=old.get(identity(r));
+      if(prev&&r[state]&&prev!==r[state])changes.push([r[1],r[state]]);
+    }
+  }
+  return changes;
+}
+function showSchoolUpdates(changes){
+  document.querySelector(".school-changes")?.remove();
+  if(!changes.length)return;
+  const panel=document.createElement("aside");
+  panel.className="card school-changes";
+  panel.setAttribute("role","status");
+  const en=toolUI.ctx().lang==="en";
+  panel.textContent=(en?"Status changes":"Cambi di stato")+" · "+changes.length;
+  for(const pair of changes.slice(0,5)){
+    const row=document.createElement("p");
+    row.textContent=pair.join(" · ");
+    panel.append(row);
+  }
+  const close=document.createElement("button");
+  close.className="action outline";
+  close.textContent=en?"Close":"Chiudi";
+  close.onclick=()=>panel.remove();
+  panel.append(close);
+  document.querySelector("main").prepend(panel);
 }

@@ -1,11 +1,19 @@
 .tile-refresh{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-height:44px;padding:0 12px;color:var(--accent,var(--red));font-size:14px;font-weight:600}
 .tile-refresh svg,.tile-refresh .glyph{width:17px;height:17px;font-size:17px}
-.term-events input,.meeting-status,.absence-status{width:100%;font:inherit;background:transparent;color:inherit;padding:12px;border:1px solid currentColor;border-radius:12px}
+.term-events input,.meeting-status,.meeting-kind,.absence-status{width:100%;font:inherit;background:transparent;color:inherit;padding:12px;border:1px solid currentColor;border-radius:12px}
 .term-events output{display:block;text-align:right;font-size:14px;padding:8px}
 .school-field{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;overflow-wrap:anywhere}
 .school-doc{display:grid;gap:5px;overflow-wrap:anywhere}
 .dashboard-sign{border:1.5px solid currentColor;border-radius:7px;display:inline-block;font-size:13px;font-weight:bold;padding:4px;margin-right:6px;vertical-align:middle}
-@media(max-width:365px){.dashboard-sign{display:none}}
+@media(max-width:365px){.dashboard-sign{font-size:10px;padding:2px;margin-right:3px}}
+.school-doc:focus-visible,.tile-refresh:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+.school-views{display:flex;gap:8px;overflow:auto;padding:8px 0}
+.school-views button{flex:1;min-height:44px;background:transparent;color:inherit;border:1px solid #8886;border-radius:12px;padding:8px}
+.school-views [aria-pressed=true]{background:var(--red,#bd1326);color:white}
+.school-links[hidden],.school-portal[hidden],.school-none[hidden]{display:none}
+.school-links a{overflow-wrap:anywhere}
+.school-links small{display:block}
+.school-doc[hidden]{display:none}
 .grade-meter{position:relative;display:grid;place-items:center}
 .detail-sheet .grade-meter progress{height:28px;grid-area:1/1}
 .grade-meter b{grid-area:1/1;z-index:1;color:white;font-size:16px;paint-order:stroke fill;-webkit-text-stroke:3px #363636}

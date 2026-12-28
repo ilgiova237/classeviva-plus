@@ -278,7 +278,7 @@
                 generalTalks.has(x)?"Generale":"Individuale",
                 x.cancelled===true?"Annullato":x.booked===true?"Prenotato":clean(x.statusDesc),
                 Number.isInteger(x.availableSeats)&&x.availableSeats>=0?x.availableSeats:null,
-                clean(x.subjectDesc),
+                clean(x.subjectDesc),clean(x.talkId || x.evtId),
               ],
             )
           : null,
@@ -317,15 +317,17 @@
             : "Evento",
           join(
             e.evtHPos && e.evtHPos + "ª ora",
-            e.isJustified
+            e.isJustified===true || e.isJustified===1 || /^(true|1)$/i.test(clean(e.isJustified)) ||
+                /^(giustificat[ao]|accettata|approvata|approved|accepted)$/i.test(clean(e.webJustifStatusDesc || e.webJustifStatus))
               ? "Giustificato"
               : /^(respinta|rifiutata|rejected|denied)$/i.test(clean(e.webJustifStatusDesc || e.webJustifStatus))
                 ? "Rifiutata"
-              : /^(in attesa|pending)$/i.test(clean(e.webJustifStatusDesc)) || String(e.webJustifStatus)==="1"
+              : /^(in attesa|pending|inviata|in lavorazione)$/i.test(clean(e.webJustifStatusDesc || e.webJustifStatus)) || (!e.webJustifStatusDesc && String(e.webJustifStatus)==="1")
                 ? "In attesa"
+                : /^da giustificare$/i.test(clean(e.webJustifStatusDesc)) ? "Da giustificare"
                 : clean(e.webJustifStatusDesc) || (clean(e.webJustifStatus) && String(e.webJustifStatus)!=="0")
                   ? "Da verificare"
-                : e.isJustified === false
+                : e.isJustified === false || /^(false|0)$/i.test(clean(e.isJustified))
                   ? "Da giustificare"
                   : "",
           ),

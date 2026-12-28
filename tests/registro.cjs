@@ -245,5 +245,12 @@ async function run(profile, grades, week, site = origin, more = [], retryStatus,
   const gradeTile=await scoped("grades",{grades:[]},{functions:{valutazioni:{options:{"opt:votiHideAverage":false}}}});
   assert.equal(gradeTile.calls.length,3);
   assert.equal(gradeTile.value.averages,true);
+  const states=await scoped("absences",{events:[
+    {isJustified:"false",webJustifStatusDesc:"Rifiutata"},
+    {isJustified:"0",webJustifStatus:1,webJustifStatusDesc:"Accettata"},
+    {isJustified:0,webJustifStatusDesc:"Inviata"},
+    {isJustified:"0",webJustifStatus:0}
+  ]});
+  assert.equal(states.value.absences.map(r=>r[2]).join("|"),"Rifiutata|Giustificato|In attesa|Da giustificare");
   console.log("Registro OK");
 })();

@@ -1278,14 +1278,17 @@ function receive(base64, updated, theme, keep = false) {
   remembered = keep;
   const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
   const parsed = JSON.parse(new TextDecoder().decode(bytes));
+  if(!profile || profile.identity!==parsed.identity)toolUI.setLanguage(parsed.language);
   initialTheme = theme;
   applyAppearance();
   document.querySelector(".refresh-success")?.remove();
   const refreshed=document.body.classList.contains("refreshing");
   pending(false);
   const changes=changedHomework(profile,parsed);
+  const updatedStates=schoolUpdates(profile,parsed);
   liveUpdate(parsed, updated);
   homeworkNotice(changes);
+  showSchoolUpdates(updatedStates);
   if (refreshed && !parsed.offline && !parsed.interrupted?.length && !parsed.partial?.length &&
       !Object.keys(parsed.stale || {}).length) showRefreshNotice();
   return true;
@@ -1509,6 +1512,8 @@ function filterRows() {
         match = r[1] === dropdown.selectedOptions[0].textContent;
     }
     const status=document.querySelector(".meeting-status");
+    const meetingKind=document.querySelector(".meeting-kind")?.value;
+    if(key==="talks"&&meetingKind&&meetingKind!==r[4])match=false;
     if (key==="talks" && status?.selectedIndex>0 && status.value!==(r[5]||"Stato non indicato"))match=false;
     if (kind && key!==kind) match=false;
     if (key === "homework" && month && !r[0].startsWith(month)) match = false;
