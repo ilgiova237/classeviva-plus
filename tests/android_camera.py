@@ -29,6 +29,21 @@ adb("shell","input","keyevent","4")
 time.sleep(4)
 find_label("Chiudi",True)
 find_label("Scansione dal vivo")
+# Exercise the system picker with an image generated only for this AVD.
+from PIL import Image
+from pathlib import Path
+image=Path(os.environ["RUNNER_TEMP"])/"Prova971.png"
+Image.new("RGB",(240,180),"red").save(image)
+adb("push",str(image),"/sdcard/Download/Prova971.png")
+adb("shell","am","broadcast","-a","android.intent.action.MEDIA_SCANNER_SCAN_FILE",
+    "-d","file:///sdcard/Download/Prova971.png")
+time.sleep(3)
+find_label("Scegli immagine",True,scroll=True)
+time.sleep(3)
+find_label("Prova971",True)
+find_label("Immagine selezionata")
+find_label("Chiudi",True)
+print("Verified Android image picker and preview",flush=True)
 adb("shell","input","keyevent","4")
 find_label("Lettore QR")
 adb("shell","input","keyevent","4")
