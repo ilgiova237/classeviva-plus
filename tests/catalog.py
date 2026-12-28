@@ -27,4 +27,6 @@ with zipfile.ZipFile(package) as apk:
         if re.fullmatch(r"classes\d*\.dex", path):
             data = apk.read(path)
             assert b"demoFixture" not in data and b"DEMO960" not in data
+            assert b"provider.invalid" not in data and b"Provider simulato" not in data
+            assert b"web.spaggiari.eu.invalid" not in data and b"Rientro errato" not in data
 print("REA 7402",len(names),"checklist entries in catalog,",len(icons)-1,"glyph assignments. No emulator fixture in DEX.")
