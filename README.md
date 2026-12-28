@@ -8,6 +8,17 @@ Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La
 
 Il codice sorgente originale di ClasseViva+ è distribuito con [licenza MIT](LICENSE). Sono esclusi marchi, loghi, font, icone, illustrazioni, schermate, dipendenze e altre risorse di terzi, che restano soggetti ai rispettivi diritti. La licenza non concede accesso ai servizi Spaggiari. Questa versione non incorpora codice di Skoolio.
 
+## 0.9.60 Beta · Scanner, allegati e strumenti locali
+
+- In Badge → Lettore puoi inquadrare QR e codici a barre. La fotocamera è facoltativa. Il risultato viene mostrato come testo senza aprire collegamenti. Puoi anche scegliere una foto per vederne l’anteprima.
+- In Account, Materiali e Bacheca trovi l’elenco degli allegati disponibili. Il download richiede conferma e consente di scegliere dove salvare il file. Offline rimangono i nomi già caricati.
+- In Oggi puoi aggiungere un promemoria temporaneo per il giorno selezionato. Cambiando profilo o chiudendo la sessione lo perdi. In Agenda puoi scegliere direttamente il mese da caricare.
+- Nella demo trovi una conversazione di prova con editor, una scheda competenze e una conferma prima della simulazione di pagamento. Non vengono inviati messaggi o pagamenti alla scuola.
+- Gli strumenti locali hanno testi italiani e inglesi. La traduzione dell’intera app è ancora incompleta.
+- La sessione SPID/CIE resta sul portale ufficiale. Le prove con dati simulati non attestano la sincronizzazione con una scuola reale.
+
+[Checklist REA e limiti](docs/checklist-rea.md)
+
 ## 0.9.55 Beta · Filtri, Dashboard e colloqui
 
 - Filtri avanzati nel registro con intervallo di date, criteri combinabili, conteggio dei risultati e azzeramento. In Oggi puoi isolare una sezione toccando il suo nome e ripristinare la vista completa con un secondo tocco.
