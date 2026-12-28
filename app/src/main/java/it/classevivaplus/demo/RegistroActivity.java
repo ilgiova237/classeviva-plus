@@ -567,7 +567,10 @@ public class RegistroActivity extends Activity {
                             android.content.Intent open=new android.content.Intent(android.content.Intent.ACTION_VIEW)
                                 .setDataAndType(destination,type==null?"application/octet-stream":type)
                                 .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                            startActivity(android.content.Intent.createChooser(open,"Apri allegato"));
+                            android.content.Intent chooser=android.content.Intent.createChooser(open,"Apri allegato");
+                            chooser.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                            chooser.setClipData(android.content.ClipData.newRawUri("Allegato",destination));
+                            startActivity(chooser);
                         }catch(RuntimeException error){Toast.makeText(this,"Impossibile aprire il file",Toast.LENGTH_LONG).show();}
                     }).show();
             });

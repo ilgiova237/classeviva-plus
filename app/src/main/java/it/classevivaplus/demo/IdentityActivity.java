@@ -18,7 +18,11 @@ public final class IdentityActivity extends Activity {
     private WebView browser;
     private TextView origin;
     private Button done;
-    private boolean waiting;
+    private boolean waiting,failed;
+    private static boolean canReturn(Uri u){
+        return secure(u)&&RegistroActivity.allowed(u)&&u.getPath()!=null&&
+            !u.getPath().toLowerCase(Locale.ROOT).endsWith("/login.php");
+    }
 
     static boolean secure(Uri u){
         if(u==null||!"https".equals(u.getScheme())||u.getHost()==null||
@@ -65,7 +69,7 @@ public final class IdentityActivity extends Activity {
         done.setAllCaps(false);
         done.setOnClickListener(v->{
             String url=browser.getUrl();
-            if(waiting||url==null||!RegistroActivity.allowed(Uri.parse(url)))return;
+            if(waiting||failed||url==null||!canReturn(Uri.parse(url)))return;
             done.setEnabled(false);
             CookieManager.getInstance().flush();
             setResult(RESULT_OK);
@@ -101,19 +105,23 @@ public final class IdentityActivity extends Activity {
             }
             @Override public void onPageStarted(WebView w,String url,android.graphics.Bitmap icon){
                 Uri u=Uri.parse(url);
+                failed=false;
                 if(!secure(u)){w.stopLoading();report("Indirizzo non supportato");return;}
                 report("https://"+u.getHost().toLowerCase(Locale.ROOT));
             }
             @Override public void onPageFinished(WebView w,String url){
                 if(!url.equals(w.getUrl())||waiting||isFinishing())return;
                 Uri u=Uri.parse(url);
-                if(secure(u)&&RegistroActivity.allowed(u)){
+                if(!failed&&canReturn(u)){
                     origin.setText("web.spaggiari.eu · Completa l’accesso e scegli il profilo");
                     done.setEnabled(true);
                 }
             }
             @Override public void onReceivedError(WebView w,WebResourceRequest r,WebResourceError e){
-                if(r.isForMainFrame())report("Pagina non disponibile. Annulla e riprova.");
+                if(r.isForMainFrame()){failed=true;report("Pagina non disponibile. Annulla e riprova.");}
+            }
+            @Override public void onReceivedHttpError(WebView w,WebResourceRequest r,WebResourceResponse response){
+                if(r.isForMainFrame()){failed=true;report("Errore del servizio. Annulla e riprova.");}
             }
         });
         browser.loadUrl(START);
@@ -134,7 +142,7 @@ public final class IdentityActivity extends Activity {
         super.onActivityResult(request,result,data);
         if(request!=CIE||!waiting)return;
         waiting=false;
-        String next=data==null?null:data.getStringExtra("URL");
+        String next=result!=RESULT_OK||data==null?null:data.getStringExtra("URL");
         Uri u=next==null?null:Uri.parse(next);
         if(secure(u)&&(cie(u)||RegistroActivity.allowed(u)))browser.loadUrl(next);
         else report("Rientro da CieID non completato. Annulla e riprova.");

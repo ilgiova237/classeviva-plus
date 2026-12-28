@@ -14,6 +14,12 @@ time.sleep(9)
 find("SPID o CIE nel registro",True)
 find("Mantieni",True)
 find("Continua con SPID o CIE", True,scroll=True)
+find("Provider simulato")
+import xml.etree.ElementTree as ET
+def check_disabled():
+    screen=ET.fromstring(ui.adb("exec-out","cat","/sdcard/window.xml"))
+    assert any(n.get("text")=="Apri il mio registro" and n.get("enabled")=="false" for n in screen.iter("node"))
+check_disabled()
 find("Provider simulato",True)
 find("provider.invalid")
 import xml.etree.ElementTree as ET
