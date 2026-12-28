@@ -17,8 +17,7 @@ final class LocalTools {
         try {
             switch(url) {
                 case "cvplus://updates":
-                    a.startActivity(new Intent(Intent.ACTION_VIEW,
-                        Uri.parse("https://github.com/ilgiova237/classeviva-plus/releases")));
+                    ReleaseCheck.start(a);
                     return true;
                 case "cvplus://scan":
                     a.startActivity(new Intent(a,ScannerActivity.class));

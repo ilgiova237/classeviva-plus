@@ -310,13 +310,14 @@ public class RegistroActivity extends Activity {
         }
         return script.toString().replace("__MONTH__",month);
     }
-    private void load() {
+    private void load(){ load(""); }
+    private void load(String section) {
         if (portal.getUrl()==null || !allowed(Uri.parse(portal.getUrl()))) {
             failure("login");
             return;
         }
         String source;
-        try {source=script(this,month);} catch(IOException ex){failure("format");return;}
+        try {source=script(this,section.isEmpty()?month:data.optString("month")).replace("__SECTION__",section);} catch(IOException ex){failure("format");return;}
         int id = ++generation;
         sync.setEnabled(false);
         loading.setVisibility(View.VISIBLE);
@@ -324,17 +325,17 @@ public class RegistroActivity extends Activity {
         status.setText("Lettura da web.spaggiari.eu…");
         portal.evaluateJavascript(source, ok -> {
             if (id!=generation) return;
-            if ("true".equals(ok)) poll(id,100);
+            if ("true".equals(ok)) poll(id,100,section);
             else failure("login");
         });
     }
-    private void poll(int id,int remaining) {
+    private void poll(int id,int remaining,String section) {
         root.postDelayed(() -> {
             if (generation!=id || isFinishing()) return;
             portal.evaluateJavascript("(()=>{const r=window.__cvPlusRead;if(!r||!r.value)return null;delete window.__cvPlusRead;return r.value})()", value -> {
                 if (generation!=id || isFinishing()) return;
                 if (value==null || "null".equals(value)) {
-                    if (remaining>0) poll(id,remaining-1);
+                    if (remaining>0) poll(id,remaining-1,section);
                     else disconnected();
                     return;
                 }
@@ -343,6 +344,37 @@ public class RegistroActivity extends Activity {
                     if ("network".equals(response.optString("error"))) { disconnected(); return; }
                     if (response.has("error")) { failure(response.optString("error")); return; }
                     loading.setVisibility(View.GONE);
+                    if(!section.isEmpty()){
+                        if(!response.getString("identity").equals(data.getString("identity"))){
+                            failure("login");return;
+                        }
+                        if(response.getJSONArray("interrupted").length()>0){failure("network");return;}
+                        if("range".equals(section)){
+                            JSONArray rows=response.getJSONArray("agenda");
+                            String payload=android.util.Base64.encodeToString(rows.toString().getBytes(
+                                java.nio.charset.StandardCharsets.UTF_8),android.util.Base64.NO_WRAP);
+                            sync.setEnabled(true);
+                            dashboard.evaluateJavascript("pending(false);showAgendaRange('"+payload+"')",null);
+                            return;
+                        }
+                        data.put(section,response.getJSONArray(section));
+                        if("grades".equals(section))data.put("averages",response.optBoolean("averages"));
+                        JSONObject stale=data.optJSONObject("stale");
+                        if(stale!=null)stale.remove(section);
+                        for(String key:new String[]{"partial","interrupted"}){
+                            JSONArray list=data.optJSONArray(key);
+                            if(list==null)continue;
+                            for(int i=list.length()-1;i>=0;i--)
+                                if(section.equals(list.optString(i)) || ("talks".equals(section)&&
+                                    ("personalTalks".equals(list.optString(i))||"generalTalks".equals(list.optString(i))))) list.remove(i);
+                            JSONArray current=response.getJSONArray(key);
+                            for(int i=0;i<current.length();i++)if(section.equals(current.optString(i)))list.put(section);
+                        }
+                        if(prefs.getBoolean("copy",false))saveCopy();
+                        dashboard.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
+                        deliver();
+                        return;
+                    }
                     if (data != null) Toast.makeText(this, "Registro aggiornato", Toast.LENGTH_SHORT).show();
                     if(identityLogin) getSharedPreferences("digitalAccess",MODE_PRIVATE).edit().remove("destination").apply();
                     if (remember && !keepSession) {
@@ -407,6 +439,11 @@ public class RegistroActivity extends Activity {
         if(code==70 && ready)deliver();
     }
     private byte[] pendingFile;
+    private android.widget.ProgressBar fileMeter;
+    private String pendingType;
+    private void stopTransfer(){
+        portal.evaluateJavascript("window.__cvAbort?.abort();window.__cvFileId=null;window.__cvFile=null",null);
+    }
     private void download(java.util.List<String> args) {
         try {
             JSONArray file=data.getJSONArray(args.get(0)).getJSONArray(Integer.parseInt(args.get(1)))
@@ -427,18 +464,24 @@ public class RegistroActivity extends Activity {
             if(isFinishing()||offline||!sync.isEnabled())return;
             int id=++generation;
             sync.setEnabled(false);
+            fileMeter=new android.widget.ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
+            fileMeter.setIndeterminate(true);
             progressFile=new android.app.AlertDialog.Builder(this).setTitle("Download in corso…")
-                .setMessage(title).setView(new android.widget.ProgressBar(this))
+                .setMessage(title).setView(fileMeter)
                 .setCancelable(false).setNegativeButton("Annulla",(d,i)->{
                     generation++;
-                    portal.evaluateJavascript("window.__cvFileId=null;window.__cvFile=null",null);
+                    stopTransfer();
                     sync.setEnabled(true);
                     progressFile=null;
                 }).show();
             String js="(()=>{if(location.origin!=='https://web.spaggiari.eu')return false;"
-                +"const ticket=window.__cvFileId="+id+";window.__cvFile=null;fetch('/rest/w1/"+path+"',{mode:'same-origin',redirect:'error',cache:'no-store'})"
+                +"const ticket=window.__cvFileId="+id+";window.__cvFile=null;const ctrl=window.__cvAbort=new AbortController();fetch('/rest/w1/"+path+"',{signal:ctrl.signal,mode:'same-origin',redirect:'error',cache:'no-store'})"
                 +".then(async r=>{if(!r.ok||/html|json/i.test(r.headers.get('content-type'))||+r.headers.get('content-length')>8388608)throw 0;"
-                +"const b=await r.blob();if(!b.size||b.size>8388608)throw 0;const f=new FileReader();"
+                +"const reader=r.body.getReader(),total=+r.headers.get('content-length'),parts=[];let size=0;"
+                +"while(true){const {value,done}=await reader.read();if(done)break;size+=value.length;"
+                +"if(size>8388608||window.__cvFileId!==ticket){ctrl.abort();throw 0}parts.push(value);"
+                +"window.__cvFile=total>0?Math.min(99,Math.floor(size*100/total)):-size}"
+                +"if(!size)throw 0;const b=new Blob(parts);const f=new FileReader();"
                 +"f.onload=()=>{if(window.__cvFileId===ticket)window.__cvFile=f.result.split(',')[1]};f.readAsDataURL(b)})"
                 +".catch(()=>{if(window.__cvFileId===ticket)window.__cvFile=false});return true})()";
             portal.evaluateJavascript(js,v->pollFile(id,title,120));
@@ -454,16 +497,27 @@ public class RegistroActivity extends Activity {
     private void pollFile(int id,String name,int left){
         root.postDelayed(()->{
             if(id!=generation || isFinishing())return;
-            portal.evaluateJavascript("(()=>{const v=window.__cvFile;if(v)delete window.__cvFile;return v})()",v->{
+            portal.evaluateJavascript("(()=>{const v=window.__cvFile;if(typeof v==='string')delete window.__cvFile;return v})()",v->{
                 if(id!=generation || isFinishing())return;
-                if("null".equals(v) && left>0){pollFile(id,name,left-1);return;}
+                if(v!=null && ("null".equals(v)||v.matches("-?[0-9]{1,8}"))){
+                    if(left<=0){stopTransfer();fileError();return;}
+                    if(!"null".equals(v)){
+                        int progress=Integer.parseInt(v);
+                        fileMeter.setIndeterminate(progress<0);
+                        if(progress>=0)fileMeter.setProgress(progress);
+                        progressFile.setMessage(name+" · "+(progress<0?(-progress/1024)+" KB":progress+"%"));
+                    }
+                    pollFile(id,name,left-1);return;
+                }
                 try{
                     if(v==null || !v.startsWith("\"") || v.length()>11200000){fileError();return;}
                     String b64=new JSONTokener(v).nextValue().toString();
                     pendingFile=android.util.Base64.decode(b64,android.util.Base64.DEFAULT);
+                    String type=java.net.URLConnection.guessContentTypeFromName(name);
+                    pendingType=type!=null && type.matches("application/pdf|image/(jpeg|png|webp)|text/plain")?type:"application/octet-stream";
                     endProgress();
                     startActivityForResult(new android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT)
-                        .addCategory(android.content.Intent.CATEGORY_OPENABLE).setType("application/octet-stream")
+                        .addCategory(android.content.Intent.CATEGORY_OPENABLE).setType(pendingType)
                         .putExtra(android.content.Intent.EXTRA_TITLE,name),71);
                 }catch(Exception e){pendingFile=null;fileError();}
             });
@@ -502,6 +556,7 @@ public class RegistroActivity extends Activity {
             }
             runOnUiThread(()->{
                 if(isDestroyed()||isFinishing())return;
+                root.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
                 new android.app.AlertDialog.Builder(this).setTitle("File salvato")
                     .setMessage("Apri il documento con un’app del telefono solo se conosci la provenienza del file.")
                     .setNegativeButton("Chiudi",null)
@@ -571,7 +626,7 @@ public class RegistroActivity extends Activity {
                         }
                         return true;
                     }
-                    if (DASHBOARD.equals(w.getUrl()) && ("cvplus://scan".equals(action) || "cvplus://photo".equals(action) || "cvplus://pick".equals(action)))
+                    if (DASHBOARD.equals(w.getUrl()) && ("cvplus://updates".equals(action) || "cvplus://scan".equals(action) || "cvplus://photo".equals(action) || "cvplus://pick".equals(action)))
                         return LocalTools.open(RegistroActivity.this, action);
                     if (DASHBOARD.equals(w.getUrl()) && "cvplus://notification-settings".equals(action)) {
                         android.content.Intent intent=new android.content.Intent(
@@ -589,6 +644,8 @@ public class RegistroActivity extends Activity {
                     if("cvplus://close".equals(action)) finish();
                     if(sync.isEnabled()) {
                         if("cvplus://second".equals(action))openSecond();
+                        if(!offline && DASHBOARD.equals(w.getUrl()) && action.matches("cvplus://tile/(range|grades|absences|agenda|lessons|homework|board|talks|notes|reports)"))
+                            load(r.getUrl().getLastPathSegment());
                         if("cvplus://refresh".equals(action)) refresh(data.optString("month"));
                         if(action.matches("cvplus://month/20[0-9]{2}(0[1-9]|1[0-2])")) refresh(r.getUrl().getLastPathSegment());
                         if(keepSession && "cvplus://categories".equals(action))chooseAlerts();

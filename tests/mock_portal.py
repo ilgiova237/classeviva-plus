@@ -86,6 +86,8 @@ for path, obj in fixtures.items():
     value = obj if isinstance(obj, str) else json.dumps(obj)
     method += f'if(path.{"equals" if path=="/" else "startsWith"}("{path}")) body={json.dumps(value)};\n'
 method += """
+        if(path.equals("/rest/w1/students/42/noticeboard/attach/A/12/1"))
+            return new WebResourceResponse("application/pdf",null,new ByteArrayInputStream(body.getBytes()));
         if(new File(getFilesDir(),"otherProfile").exists()){
             if(path.equals("/rest/w1/misc/whoami"))body="{\\"id\\":43,\\"nome\\":\\"Secondo test\\"}";
             if(path.equals("/rest/w1/students/43/grades26"))body="{\\"grades\\":[{\\"subjectDesc\\":\\"Chimica\\",\\"displayValue\\":\\"7\\"}]}";
@@ -118,6 +120,10 @@ point="super.onCreate(state);"
 assert point in text
 fixture='''
         if(getIntent().getBooleanExtra("demoFixture",false)){
+            try{
+                org.json.JSONArray versions=new org.json.JSONArray("[{tag_name:'v0.9.9',assets:[{name:'ClasseVivaPlus-0.9.9.apk'}]},{tag_name:'v0.9.71',assets:[{name:'ClasseVivaPlus-0.9.71.apk'}]},{tag_name:'v1.0.0',draft:true},{tag_name:'v2.0.0',assets:[]}]");
+                if(!"0.9.71".equals(ReleaseCheck.latest(versions)))throw new AssertionError();
+            }catch(org.json.JSONException e){throw new AssertionError(e);}
             android.graphics.Bitmap image=android.graphics.Bitmap.createBitmap(260,260,android.graphics.Bitmap.Config.ARGB_8888);
             try{
                 com.google.zxing.common.BitMatrix qr=new com.google.zxing.MultiFormatWriter().encode(
