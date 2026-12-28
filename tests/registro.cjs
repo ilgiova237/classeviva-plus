@@ -93,7 +93,7 @@ async function run(profile, grades, week, site = origin, more = [], retryStatus,
       {
         items: [
           {
-            cntTitle: "Incontro",
+            cntTitle: "Incontro", cntCategory:"Ministeriale",
             pubId: 6,
             evtCode: "CF",
             attachments: [
@@ -133,6 +133,8 @@ async function run(profile, grades, week, site = origin, more = [], retryStatus,
   );
   assert.equal(extra.value.materials[0][1], "Testo");
   assert.equal(extra.value.notes[0][3], "Nota");
+  assert.equal(extra.value.board[0][9],true);
+  assert.equal(extra.value.reports[0][4],"report");
   assert.equal(extra.value.reports[0][1], "Pagella");
   assert.equal(extra.value.teachers[0][1], "Docente");
   assert.equal(extra.value.talks[0][0], "2026-10-10");

@@ -190,6 +190,7 @@
     if (!fullHomework && Array.isArray(homework)) partial.push("homework");
     if (Array.isArray(talks?.talks) !== Array.isArray(meetings?.overallTalks))
       partial.push("talks");
+    const reportSet=new Set(list(docs?.schoolReports));
     const generalTalks=new Set(list(meetings?.overallTalks));
     const resultData = {
       interrupted, partial,
@@ -242,6 +243,7 @@
                   "Documento",
                 join(x.schoolYear, x.periodDesc),
                 "Apri il portale per consultare il documento.",
+                  reportSet.has(x)?"report":"document",
               ],
               true,
             )
@@ -357,6 +359,7 @@
           b.readStatus === false,
           b.cntValidInRange !== false,
           b.readStatus === true,
+            /^(ministeriale|ministero|bacheca ministeriale|comunicazione ministeriale)$/i.test(clean(b.cntCategory)),
         ],
         true,
       ),
