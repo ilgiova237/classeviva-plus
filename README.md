@@ -8,6 +8,15 @@ Prototipo indipendente e non ufficiale dell’area studenti, con codice proprio 
 
 Il codice sorgente originale di ClasseViva+ è distribuito con [licenza MIT](LICENSE). Sono esclusi marchi, loghi, font, icone, illustrazioni, schermate, dipendenze e altre risorse di terzi, che restano soggetti ai rispettivi diritti. La licenza non concede accesso ai servizi Spaggiari. Grazie a Federico Scutariu per il permesso di adattare il passaggio a CieID di [Skoolio](https://github.com/scootymadethis/media-voti). Vedi i [crediti](THIRD_PARTY.md).
 
+## 0.9.72 Beta
+
+- Il pulsante di rientro rimane disattivato sulla pagina di login e in caso di errore HTTP. SPID e CieID reali restano da provare.
+- Dopo un aggiornamento il registro segnala cambi di stato di giustificazioni e colloqui riconosciuti. Puoi filtrare i colloqui per tipo e stato.
+- Mensa e progettazione didattica separano allegati e servizio. PagoOnline stima il residuo delle rate con dati disponibili.
+- Il lettore prova anche i QR a colori invertiti nelle immagini. Migliorati i comandi in inglese.
+
+Le operazioni di conferma si completano sul portale della scuola. [Checklist REA](docs/checklist-rea.md)
+
 ## 0.9.71 Beta · Agenda e servizi
 
 - In Agenda cerca nel mese scelto, nel precedente e nel successivo. Sulla Dashboard aggiorna un riquadro alla volta.
