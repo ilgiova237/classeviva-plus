@@ -145,7 +145,8 @@ function calendar() {
     monthLabel +
     "</b>" +
     adjacent(1, "›") +
-    '</div><div class="month-grid">' +
+    '</div>'+(!profile.offline?'<label class="month-jump">Vai al mese<input type="month" min="2000-01" max="2099-12" value="'+prefix+'"><a href="cvplus://month/'+m+'">Apri</a></label>':"")+
+    '<div class="month-grid">' +
     grid +
     "</div></details>" +
     (selected
@@ -686,7 +687,7 @@ function liveRender() {
   } else if (page === "scan") {
     title="Scansiona QR Code";
     body='<article class="card"><h3>Leggi un codice</h3><p>Scatta una foto ravvicinata o scegli un’immagine. Il risultato viene mostrato sul telefono senza aprire collegamenti.</p></article>'+
-      '<a class="action" href="cvplus://photo">Scatta foto</a><a class="action outline" href="cvplus://pick">Scegli immagine</a>';
+      '<a class="action launch" href="cvplus://scan">Scansione dal vivo</a><a class="action outline launch" href="cvplus://photo">Scatta foto</a><a class="action outline" href="cvplus://pick">Scegli immagine</a>';
   } else if (page === "account") {
     body =
       accountCards() +
@@ -831,11 +832,11 @@ function liveRender() {
     else {
       const byStatus = new Map();
       profile.absences.forEach((row,index)=>{
-        const status=["Da giustificare","In attesa","Giustificato"].find(s=>row[2].includes(s)) || "Altri eventi";
+        const status=["Rifiutata","Da giustificare","In attesa","Giustificato"].find(s=>row[2].includes(s)) || "Altri eventi";
         if (!byStatus.has(status)) byStatus.set(status,[]);
         byStatus.get(status).push(index);
       });
-      body=[...byStatus].map(([status,indices])=>'<section class="event-group"><h3>'+
+      body=[...byStatus].map(([status,indices])=>'<section class="event-group'+(status==="Rifiutata"?" denied":"")+'"><h3>'+
         (status==="Giustificato"?"Giustificate":status)+'</h3>'+items(page,undefined,false,indices)+'</section>').join("");
     }
   } else if (page === "attendance") {
@@ -1043,7 +1044,17 @@ function liveRender() {
   main.getAnimations?.().filter(a => a.id === "register-route").forEach(a => a.cancel());
   main.innerHTML = body;
   refineList(main,page);
-  if(page==="today")dailyIndex(main);
+  if(page==="today"){
+    dailyIndex(main);
+    toolUI.today(main,profile.identity,localDate(days[day]));
+  }
+  if(page==="preferences")toolUI.settings(main,false);
+  const jump=main.querySelector(".month-jump input");
+  if(jump)jump.oninput=()=>{
+    if(jump.value && jump.validity.valid)jump.nextElementSibling.href="cvplus://month/"+jump.value.replace("-","");
+    else jump.nextElementSibling.removeAttribute("href");
+  };
+  if(["materials","board","account"].includes(page))toolUI.files(main,profile);
   if(page==="account" && profile.canOpenSecond){
     const select=document.createElement("button");
     select.className="action outline";
@@ -1268,6 +1279,7 @@ function pending(active) {
   const indicator = document.querySelector(".refresh-indicator");
   document.querySelector(".pull-label").hidden = true;
   indicator.hidden = !active;
+  toolUI.loading(active);
   document.querySelector(".progress-info")?.remove();
   if(active){
     const info=document.createElement("div");

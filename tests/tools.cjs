@@ -1,0 +1,91 @@
+const {chromium}=require("playwright-core");
+const assert=require("node:assert/strict");
+const {pathToFileURL}=require("node:url");
+const path=require("node:path");
+(async()=>{
+ const browser=await chromium.launch({channel:"chrome"});
+ try{
+  for(const width of [320,390,430]){
+   const p=await browser.newPage({offline:true,reducedMotion:width===320?"reduce":"no-preference",
+     colorScheme:width===430?"dark":"light",viewport:{width,height:780}});
+   const errors=[];
+   p.on("pageerror",err=>errors.push(err.message));
+   p.setDefaultTimeout(5000);
+   const visit=name=>p.goto(pathToFileURL(path.resolve("app/src/main/assets/"+name+".html")).href+"#oggi");
+   const route=async key=>{
+     await p.evaluate(k=>navigate("#"+k),key);
+     await p.evaluate(()=>Promise.allSettled(document.getAnimations().filter(a=>a.id==="route").map(a=>a.finished)));
+     assert.equal(await p.evaluate(()=>document.body.scrollWidth),width,key);
+   };
+   const click=sel=>p.locator(sel).first().click();
+   await visit("index");
+   await click(".add-content");
+   await p.fill(".tool-sheet textarea","<img src=x>");
+   await click(".save-note");
+   assert.match(await p.innerText(".local-tools"),/<img src=x>/);
+   await route("oggi/31");
+   assert.equal(await p.locator(".local-tools article").count(),0);
+   await route("oggi/30");
+   await click(".local-tools article button");
+   await route("avviso/42");
+   await click(".practice-chat summary");
+   await p.fill(".practice-chat textarea","Prova <b>test</b>");
+   await click(".practice-chat [role=toolbar] button");
+   await click(".send-demo");
+   assert.equal(await p.innerText(".outgoing.strong"),"Prova <b>test</b>");
+   assert.equal(await p.locator(".outgoing b").count(),0);
+   await route("accesso/associa");
+   await p.fill("input[type=email]","err");
+   assert.equal(await p.getAttribute('[href="#accesso/inviata"]',"aria-disabled"),"true");
+   await p.fill("input[type=email]","demo@example.invalid");
+   assert.equal(await p.getAttribute('[href="#accesso/inviata"]',"aria-disabled"),"false");
+   await route("voto/3");
+   assert.match(await p.innerText(".skill-card"),/Competenze/);
+   await route("assenze/libretto");
+   assert.match(await p.innerText(".denied"),/rifiutata/);
+   await route("scanner");
+   for(const action of ["scan","photo","pick"])assert.ok(await p.isVisible('[href="cvplus://'+action+'"]'));
+   await route("impostazioni");
+   await p.selectOption(".tool-language select","en");
+   await route("oggi");
+   assert.match(await p.innerText(".add-content"),/Add content/);
+   await route("avviso/42");
+   assert.match(await p.innerText(".practice-chat summary"),/Practice conversation/);
+   await visit("live");
+   const today=new Date().toLocaleDateString("sv-SE");
+   const files=Array.from({length:85},(_,i)=>["id","<img>"+i]);
+   const data={profile:"Test",identity:"one",grades:[],homework:[],absences:[],notes:[],agenda:[],lessons:[],
+     board:[[today,"Titolo","","",files]],materials:[],slot:1,copy:true};
+   const send=d=>p.evaluate(s=>receive(s,"09:00","light",true),Buffer.from(JSON.stringify(d)).toString("base64"));
+   await send(data);
+   await p.evaluate(()=>pending(true));
+   assert.equal(await p.locator(".daily-loading i").count(),3);
+   await p.evaluate(()=>pending(false));
+   await click(".add-content");
+   await p.fill(".tool-sheet textarea","Memo");
+   await click(".save-note");
+   await send({...data,identity:"two"});
+   assert.equal(await p.locator(".local-tools article").count(),0);
+   await p.evaluate(()=>{stack=["today","agenda"];liveRender()});
+   await click(".month-picker summary");
+   await p.fill(".month-jump input","2027-04");
+   assert.equal(await p.getAttribute(".month-jump a","href"),"cvplus://month/202704");
+   await p.evaluate(()=>liveBack());
+   await click('header a[href="#account"]');
+   await click(".file-browser");
+   await p.waitForSelector(".tool-sheet [aria-busy=false]");
+   assert.equal(await p.locator(".file-option").count(),85);
+   assert.equal(await p.locator(".file-option img").count(),0);
+   assert.equal(await p.getAttribute(".file-option","href"),"cvplus://file/board/0/0");
+   await p.evaluate(()=>liveBack());
+   await p.waitForSelector("dialog",{state:"detached"});
+   await send({...data,identity:"two",offline:true});
+   await click(".file-browser");
+   await p.waitForSelector(".tool-sheet [aria-busy=false]");
+   assert.equal(await p.locator("a.file-option").count(),0);
+   assert.deepEqual(errors,[]);
+   console.log(width,"OK");
+   await p.close();
+  }
+ }finally{await browser.close()}
+})();

@@ -100,6 +100,8 @@ const url = pathToFileURL(path.resolve("app/src/main/assets/index.html")).href;
       await to("pagamenti");
       await link("pagamento/0");
       await link("pagonline/0");
+      assert.match(await p.innerText(".tool-sheet"),/non trasferisce denaro/);
+      await click(".proceed");
       await click("[data-local=paid0]");
       await see("Ricevuta dimostrativa");
       await link("pagamenti/storico");

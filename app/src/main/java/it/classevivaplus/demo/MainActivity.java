@@ -106,7 +106,10 @@ public class MainActivity extends Activity {
         if(request==LocalTools.ALERT) LocalTools.notifyTest(this);
     }
     @Override public void onBackPressed() {
-        if (page.canGoBack()) page.goBack();
-        else super.onBackPressed();
+        page.evaluateJavascript("(()=>{const d=document.querySelector('dialog[open]');if(!d)return false;d.close();return true;})()", closed->{
+            if(isFinishing()||isDestroyed()||"true".equals(closed))return;
+            if(page.canGoBack())page.goBack();
+            else finish();
+        });
     }
 }

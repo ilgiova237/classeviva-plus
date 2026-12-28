@@ -88,7 +88,7 @@ async function run(profile, grades, week, site = origin, more = [], retryStatus,
     {},
     origin,
     [
-      { events: [{ evtCode: "ABU0", isJustified: true }] },
+      { events: [{ evtCode: "ABU0", isJustified: true },{evtCode:"ABA0",isJustified:false,webJustifStatusDesc:"Respinta"}] },
       { items: [{ homeworkDesc: "Analisi" }] },
       {
         items: [
@@ -144,6 +144,7 @@ async function run(profile, grades, week, site = origin, more = [], retryStatus,
   assert.equal(extra.value.payments[0][6], false);
   assert.equal(extra.value.board[0][4].length, 1);
   assert.ok(!JSON.stringify(extra.value).includes("segreto"));
+  assert.match(extra.value.absences[1][2], /Rifiutata/);
   assert.equal(extra.value.absences[0][1], "Uscita anticipata");
   assert.equal(extra.value.grades[0][7], null);
   assert.equal(extra.value.grades[1][8], 50);

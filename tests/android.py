@@ -108,6 +108,19 @@ if __name__ == "__main__":
         assert len({first,registry,edit})==3 and after!=edit
         find_label("Extra",True)
         menu=wait_for_content("menu")
+        # Only grant the optional camera permission on the disposable CI emulator.
+        import os
+        if os.environ.get("GITHUB_ACTIONS")=="true" and adb("get-serialno").startswith(b"emulator-"):
+            adb("shell","pm","grant","it.classevivaplus.demo","android.permission.CAMERA")
+            find_label("Badge",True,scroll=True)
+            find_label("Lettore QR",True,scroll=True)
+            find_label("Scansione dal vivo",True,scroll=True)
+            find_label("Chiudi",True)
+            find_label("Scansione dal vivo")
+            adb("shell","input","keyevent","4")
+            find_label("Lettore QR")
+            adb("shell","input","keyevent","4")
+            find_label("Mensa")
         find_label("Mensa",True,scroll=True)
         meal=wait_for_content("mensa")
         assert menu!=meal and menu!=after

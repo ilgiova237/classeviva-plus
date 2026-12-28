@@ -107,7 +107,7 @@ function otherScreen(page, id) {
         "Lettore",
         box(
           "Inquadra un codice",
-          `<div class="scan">${icon("scan-line")}</div>${hint("Scatta una foto ravvicinata o scegli un’immagine. Il risultato viene mostrato solo su questo dispositivo. Il lettore non effettua accessi.")}<a class="action launch" href="cvplus://photo">Scatta foto</a><a class="action launch outline" href="cvplus://pick">Scegli immagine</a>${action("codice", "Prova il badge di esempio")}`,
+          `<div class="scan">${icon("scan-line")}</div>${hint("Scatta una foto ravvicinata o scegli un’immagine. Il risultato viene mostrato solo su questo dispositivo. Il lettore non effettua accessi.")}<a class="action launch" href="cvplus://scan">Scansione dal vivo</a><a class="action outline launch" href="cvplus://photo">Scatta foto</a><a class="action launch outline" href="cvplus://pick">Scegli immagine</a>${action("codice", "Prova il badge di esempio")}`,
         ),
         "badge",
       );
@@ -167,6 +167,7 @@ function otherScreen(page, id) {
       return view(
         "Versione applicazione",
         box("ClasseViva+", demoVersion + " Beta · Android") +
+          '<a class="action launch" href="cvplus://updates">Controlla aggiornamenti su GitHub</a>' +
           entry("inventario", "Inventario REA", "database") +
           entry("confronto", "Confronto con l’originale", "list-checks") +
           entry("migrazione", "Studenti e Famiglie", "info") +

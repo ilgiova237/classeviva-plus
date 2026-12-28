@@ -22,7 +22,7 @@ function registry(grades, absence, shortcuts) {
   const appointments = meetings.flatMap(([subject, day, , hours], i) =>
     hours
       .filter((h, j) => demo.get(`slot${i}-${j}`))
-      .map((h) => `<p>${subject} · ${day} · ${h}</p>`),
+      .map((h) => `<div class="booked-card"><small>Individuale</small><b>${subject}</b><p>${day} · ${h}</p></div>`),
   );
   if (demo.get("overall"))
     appointments.push("<p>Colloquio generale · 8 novembre · 15:00</p>");

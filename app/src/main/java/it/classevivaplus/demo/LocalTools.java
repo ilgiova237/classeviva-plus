@@ -16,6 +16,13 @@ final class LocalTools {
     static boolean open(Activity a, String url) {
         try {
             switch(url) {
+                case "cvplus://updates":
+                    a.startActivity(new Intent(Intent.ACTION_VIEW,
+                        Uri.parse("https://github.com/ilgiova237/classeviva-plus/releases")));
+                    return true;
+                case "cvplus://scan":
+                    a.startActivity(new Intent(a,ScannerActivity.class));
+                    return true;
                 case "cvplus://photo":
                     a.startActivityForResult(new Intent(MediaStore.ACTION_IMAGE_CAPTURE),PHOTO);
                     return true;
@@ -43,7 +50,14 @@ final class LocalTools {
         channel.setShowBadge(true);
         manager.createNotificationChannel(channel);
         if (!manager.areNotificationsEnabled() || manager.getNotificationChannel("demo").getImportance()==0) {
-            Toast.makeText(a,"Notifiche disattivate nelle impostazioni Android.",Toast.LENGTH_LONG).show();
+            new AlertDialog.Builder(a).setTitle("Notifiche disattivate")
+                .setMessage("Consenti gli avvisi di ClasseViva+ nelle impostazioni Android, poi riprova.")
+                .setNegativeButton("Chiudi",null)
+                .setPositiveButton("Impostazioni",(d,i)->{
+                    try{a.startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,a.getPackageName()));}
+                    catch(ActivityNotFoundException e){Toast.makeText(a,"Apri Impostazioni sul telefono",Toast.LENGTH_LONG).show();}
+                }).show();
             return;
         }
         PendingIntent open=PendingIntent.getActivity(a,0,new Intent(a,MainActivity.class)
@@ -57,6 +71,7 @@ final class LocalTools {
 
     static void read(Activity a,int request,Intent data) {
         new Thread(()->{
+            Bitmap preview=null;
             String title="Lettore",message="Codice non riconosciuto. Prova con un’immagine nitida e ravvicinata.";
             try {
                 Bitmap img;
@@ -80,6 +95,7 @@ final class LocalTools {
                 if(img!=null){
                     int w=img.getWidth(),h=img.getHeight();
                     if((long)w*h>4000000)throw new IllegalArgumentException();
+                    preview=img;
                     int[] pixels=new int[w*h];
                     img.getPixels(pixels,0,w,0,0,w,h);
                     Result result=decode(w,h,pixels);
@@ -87,11 +103,20 @@ final class LocalTools {
                     message=result.getText();
                 }
             } catch(Exception ignored) {}
+            final Bitmap image=preview;
             final String caption=title,body=message;
             a.runOnUiThread(()->{
-                if(!a.isFinishing()&&!a.isDestroyed())
-                    new AlertDialog.Builder(a).setTitle(caption).setMessage(body)
-                        .setPositiveButton("Chiudi",null).show();
+                if(a.isFinishing()||a.isDestroyed())return;
+                AlertDialog.Builder dialog=new AlertDialog.Builder(a).setTitle(caption).setMessage(body);
+                if(image!=null){
+                    android.widget.ImageView picture=new android.widget.ImageView(a);
+                    picture.setAdjustViewBounds(true);
+                    picture.setMaxHeight(a.getResources().getDisplayMetrics().heightPixels/3);
+                    picture.setImageBitmap(image);
+                    picture.setContentDescription("Immagine selezionata");
+                    dialog.setView(picture);
+                }
+                dialog.setPositiveButton("Chiudi",null).show();
             });
         }).start();
     }
