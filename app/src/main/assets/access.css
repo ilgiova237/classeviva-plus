@@ -1,4 +1,14 @@
-header {padding-top:30px}
+header {padding-top:14px}
+main .card {padding:14px;margin:10px 0}
+main .card p {margin:6px 0;font-size:14px}
+main .card .action {margin:8px 0;padding:11px 6px}
+@media(max-height:780px){
+ header .title {font-size:23px}
+ main h1 {font-size:19px;margin:6px 0}
+ main .card {padding:10px;margin:6px 0}
+ main .card p,main small {font-size:13px;margin:4px 0}
+ main .demo-link {padding:8px}
+}
 header .title {font-size:30px;margin-bottom:4px}
 h1 {font-size:22px;line-height:1.2;margin:8px 0 20px}
 h2 {margin:0}

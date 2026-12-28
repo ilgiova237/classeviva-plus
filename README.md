@@ -6,7 +6,7 @@ Prototipo indipendente e non ufficiale dell’area studenti, scritto da zero. La
 
 ## Licenza
 
-Il codice sorgente originale di ClasseViva+ è distribuito con [licenza MIT](LICENSE). Sono esclusi marchi, loghi, font, icone, illustrazioni, schermate, dipendenze e altre risorse di terzi, che restano soggetti ai rispettivi diritti. La licenza non concede accesso ai servizi Spaggiari. Questa versione non incorpora codice di Skoolio.
+Il codice sorgente originale di ClasseViva+ è distribuito con [licenza MIT](LICENSE). Sono esclusi marchi, loghi, font, icone, illustrazioni, schermate, dipendenze e altre risorse di terzi, che restano soggetti ai rispettivi diritti. La licenza non concede accesso ai servizi Spaggiari. Grazie a Federico Scutariu per il permesso di adattare il passaggio a CieID di [Skoolio](https://github.com/scootymadethis/media-voti). Vedi i [crediti](THIRD_PARTY.md).
 
 ## 0.9.60 Beta · Scanner, allegati e strumenti locali
 

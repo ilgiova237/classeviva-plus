@@ -96,7 +96,7 @@ if __name__ == "__main__":
         find_label("App ufficiale")
         find_label("Portale web")
         find_label("Annulla",True)
-        find_label("Esplora la demo",True)
+        find_label("Esplora la demo",True,scroll=True)
         first = wait_for_content("oggi")
         width,height=struct.unpack(">II",first[16:24])
         tap(.39,.91)

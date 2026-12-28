@@ -10,7 +10,7 @@ adb,find_label=ui.adb,ui.find_label
 time.sleep(12)
 ui.start()
 time.sleep(10)
-find_label("Esplora la demo",True)
+find_label("Esplora la demo",True,scroll=True)
 ui.wait_for_content("oggi")
 find_label("Extra",True)
 ui.wait_for_content("menu")

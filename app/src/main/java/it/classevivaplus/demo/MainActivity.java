@@ -42,15 +42,22 @@ public class MainActivity extends Activity {
                     openRegister(view);
                 }
             }
-            private void openRegister(WebView view) {
+            private void openRegister(WebView view) { openRegister(view,false); }
+            private void openRegister(WebView view,boolean digitalLogin) {
                 view.evaluateJavascript("document.documentElement.dataset.appearance", appearance -> {
                     if (!isFinishing() && !isDestroyed()) {
                         startActivity(new android.content.Intent(MainActivity.this, RegistroActivity.class)
+                            .putExtra("identity",digitalLogin)
                             .putExtra("dark", "\"dark\"".equals(appearance)));
                     }
                 });
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                if(request.isForMainFrame() && request.hasGesture() && HOME.equals(view.getUrl())
+                        && "cvplus://identity".equals(request.getUrl().toString())){
+                    openRegister(view,true);
+                    return true;
+                }
                 if(request.isForMainFrame() && request.hasGesture() && "cvplus://digital".equals(request.getUrl().toString())){
                     DigitalAccess.choose(MainActivity.this);
                     return true;
