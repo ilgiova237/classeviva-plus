@@ -72,7 +72,7 @@ def find_label(label, click=False, scroll=False, exact=False):
             continue
         tree = ET.fromstring(adb("exec-out","cat","/sdcard/window.xml"))
         for item in tree.iter("node"):
-            if exact and label not in (item.get("text"),item.get("content-desc")):
+            if exact and label.casefold() not in (item.get("text","").casefold(),item.get("content-desc","").casefold()):
                 continue
             if label.casefold() in (item.get("text","")+" "+item.get("content-desc","")).casefold() and item.get("enabled")=="true":
                 if click:
@@ -122,6 +122,14 @@ if __name__ == "__main__":
         find_label("Prova.pdf",True)
         find_label("Scarica allegato")
         find_label("Annulla",True)
+        find_label("Prova.pdf",True)
+        find_label("SCARICA",True,exact=True)
+        time.sleep(3)
+        find_label("SAVE",True,exact=True)
+        find_label("File salvato")
+        assert b"Allegato dimostrativo" in adb("exec-out","cat","/sdcard/Download/Prova.pdf")
+        find_label("Chiudi",True)
+        print("Verified saved document bytes in Android Downloads",flush=True)
         adb("shell","input","keyevent","4")
         time.sleep(2)
         find_label("Indietro", True,exact=True)

@@ -130,6 +130,7 @@ public final class ScannerActivity extends Activity implements SurfaceHolder.Cal
                                 String text=new MultiFormatReader().decode(new BinaryBitmap(new HybridBinarizer(luminance))).getText();
                                 runOnUiThread(()->{
                                     if(camera!=source||!visible||isFinishing())return;
+                                    status.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
                                     showing=true;
                                     stopCamera();
                                     new AlertDialog.Builder(this).setTitle("Codice letto").setMessage(text)

@@ -79,10 +79,18 @@
     const through = new Date(now);
     through.setDate(now.getDate() + 6);
     const until = month === current && through > end ? through : end;
+    const requestScope = "__SECTION__";
+    const targets={grades:["grades","config"],talks:["personalTalks","generalTalks"],
+      range:["agenda"],agenda:["agenda","today"],lessons:["lessons","today"]};
+    const scope=requestScope.startsWith("__")?"":requestScope;
+    const include=targets[scope]||[scope];
+    const rangeStart=new Date(+month.slice(0,4), +month.slice(4)-2,1);
+    const rangeEnd=new Date(+month.slice(0,4), +month.slice(4)+1,0);
     const interrupted = [];
     const partial = [];
     const denied = new Set();
     const optional = async (path, ...keys) => {
+      if(scope && !keys.some(key=>include.includes(key)) && !(keys.length===0 && include.includes("config")))return null;
       try {
         return await read(path, keys.length > 0 && !keys.includes("reports"));
       } catch (e) {
@@ -113,7 +121,7 @@
     ] = await Promise.all([
       optional(root + "grades26", "grades"),
       optional(
-        root + "overview/all26/" + start + "/" + stamp(until),
+        root + "overview/all26/" + (scope==="range"?stamp(rangeStart):start) + "/" + stamp(scope==="range"?rangeEnd:until),
         "agenda",
         "lessons",
       ),
@@ -140,7 +148,7 @@
     function combined(key, field) {
       const monthRows = week?.[key],
         recent = upcoming?.[key];
-      if (month === current || denied.has(key)) return monthRows;
+      if (scope==="range" || month === current || denied.has(key)) return monthRows;
       if (!Array.isArray(monthRows)) {
         if (Array.isArray(recent)) {
           partial.push(key);
@@ -243,7 +251,9 @@
                   "Documento",
                 join(x.schoolYear, x.periodDesc),
                 "Apri il portale per consultare il documento.",
-                  reportSet.has(x)?"report":"document",
+                reportSet.has(x)?"report":"document",
+                clean(x.outcomeDesc || x.resultDesc || x.outcome),
+                list(x.subjects).map(s=>[clean(s.subjectDesc),clean(s.displayValue ?? s.grade)]).filter(r=>r[0]&&r[1]),
               ],
               true,
             )
@@ -266,6 +276,9 @@
                 join(x.frameTimeRange || x.time, x.framePlace),
                 clean(x.message),
                 generalTalks.has(x)?"Generale":"Individuale",
+                x.cancelled===true?"Annullato":x.booked===true?"Prenotato":clean(x.statusDesc),
+                Number.isInteger(x.availableSeats)&&x.availableSeats>=0?x.availableSeats:null,
+                clean(x.subjectDesc),
               ],
             )
           : null,
@@ -281,6 +294,8 @@
                 y.payExpired ? "Scaduto" : "",
               ),
               euro(y.amountDue), euro(y.amountPaid), y.payExpired === true,
+              Number.isFinite(y.amountDue)&&Number.isFinite(y.amountPaid)?
+                euro(Math.max(0,Math.round((y.amountDue-y.amountPaid)*100)/100)):"",
             ]),
           )
         : null,
@@ -306,14 +321,17 @@
               ? "Giustificato"
               : /^(respinta|rifiutata|rejected|denied)$/i.test(clean(e.webJustifStatusDesc || e.webJustifStatus))
                 ? "Rifiutata"
-              : e.webJustifStatus === 1
+              : /^(in attesa|pending)$/i.test(clean(e.webJustifStatusDesc)) || String(e.webJustifStatus)==="1"
                 ? "In attesa"
+                : clean(e.webJustifStatusDesc) || (clean(e.webJustifStatus) && String(e.webJustifStatus)!=="0")
+                  ? "Da verificare"
                 : e.isJustified === false
                   ? "Da giustificare"
                   : "",
           ),
           clean(e.justifReasonDesc),
           clean(e.evtId),
+          clean(e.webJustifStatusDesc || e.webJustifStatus),clean(e.webJustifMessage),
         ],
         true,
       ),
@@ -411,6 +429,7 @@
         clean(l.lessonArg),
       ]),
     };
+    if(scope && denied.size)throw "denied";
     if (
       ![
         "grades",
