@@ -358,6 +358,9 @@ public class RegistroActivity extends Activity {
                             return;
                         }
                         if(response.optJSONArray(section)==null){failure("unavailable");return;}
+                        JSONObject times=data.optJSONObject("fetchedAt");
+                        if(times==null){times=new JSONObject();data.put("fetchedAt",times);}
+                        times.put(section,response.getJSONObject("fetchedAt").getString(section));
                         data.put(section,response.getJSONArray(section));
                         if("grades".equals(section))data.put("averages",response.optBoolean("averages"));
                         JSONObject stale=data.optJSONObject("stale");
@@ -376,18 +379,19 @@ public class RegistroActivity extends Activity {
                         deliver();
                         return;
                     }
-                    if (data != null) Toast.makeText(this, "Registro aggiornato", Toast.LENGTH_SHORT).show();
+                    if(data!=null)Toast.makeText(this,
+                        response.getJSONArray("interrupted").length()>0||response.getJSONArray("partial").length()>0?
+                        "Aggiornamento parziale":"Registro aggiornato", Toast.LENGTH_SHORT).show();
                     if(identityLogin) getSharedPreferences("digitalAccess",MODE_PRIVATE).edit().remove("destination").apply();
                     if (remember && !keepSession) {
                         CookieManager.getInstance().flush();
                         keepSession=true;
                         prefs.edit().putBoolean("resume",true).apply();
                     }
-                    if(keepSession && prefs.getBoolean("copy",false)){
-                        JSONObject previous=data==null?cache.read():data;
-                        OfflineRegister.recover(previous,response);
-                        if(previous==null || !previous.optString("identity").equals(response.getString("identity"))) forgetCopy();
-                    }
+                    boolean savedCopy=keepSession&&prefs.getBoolean("copy",false);
+                    JSONObject previous=data!=null?data:(savedCopy?cache.read():null);
+                    OfflineRegister.recover(previous,response);
+                    if(savedCopy&&(previous==null||!previous.optString("identity").equals(response.getString("identity"))))forgetCopy();
                     data = response;
                     offline=false;
                     refreshed=android.os.SystemClock.elapsedRealtime();

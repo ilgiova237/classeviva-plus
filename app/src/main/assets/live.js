@@ -1040,6 +1040,11 @@ function liveRender() {
       partialSections.map(key => partialNames[key]).join(", ") +
       '</b><p>Alcune voci potrebbero mancare.</p>' + (failed.length ? "" : retryLink) + '</aside>' + body;
   }
+  if(page==="sync"&&profile.fetchedAt){
+    const times=Object.entries(profile.fetchedAt).filter(([key])=>names[key]&&!profile.stale?.[key]);
+    if(times.length)body+='<details class="card fetch-times"><summary>Ultima lettura per sezione</summary>'+
+      times.map(([key,when])=>'<p class="between"><b>'+esc(names[key])+'</b> '+esc(when)+'</p>').join("")+'</details>';
+  }
   const stale = Object.entries(profile.stale || {});
   if (stale.length) {
     body =
@@ -1049,7 +1054,9 @@ function liveRender() {
       stale
         .map(
           ([key, when]) =>
-            "<p>" + esc(names[key] || key) + " · " + esc(when) + "</p>",
+            "<p>" + esc(names[key] || key) + " · " + esc(when) + "</p>"+
+              (!profile.offline&&Object.values(tileReads).includes(key)?
+                '<a class="action outline" href="cvplus://tile/'+key+'">Riprova · '+esc(names[key])+'</a>':""),
         )
         .join("") +
       "</details>" +

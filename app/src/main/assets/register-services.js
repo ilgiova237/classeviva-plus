@@ -100,6 +100,13 @@ function addRegisterTools(main,page){
       button.href="cvplus://tile/"+key;
       button.setAttribute("aria-label","Aggiorna "+registerTiles[id][0]);
       button.innerHTML=schoolIcon("refresh")+"<span>Aggiorna</span>";
+      const when=profile.stale?.[key]||profile.fetchedAt?.[key];
+      if(when){
+        const stamp=document.createElement("small");
+        stamp.className="tile-time";
+        stamp.textContent=(profile.stale?.[key]?"⚠ ":"")+when;
+        button.prepend(stamp);
+      }
       tile.append(button);
     }
   }

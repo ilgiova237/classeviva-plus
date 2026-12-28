@@ -8,6 +8,14 @@ Prototipo indipendente e non ufficiale dell’area studenti, con codice proprio 
 
 Il codice sorgente originale di ClasseViva+ è distribuito con [licenza MIT](LICENSE). Sono esclusi marchi, loghi, font, icone, illustrazioni, schermate, dipendenze e altre risorse di terzi, che restano soggetti ai rispettivi diritti. La licenza non concede accesso ai servizi Spaggiari. Grazie a Federico Scutariu per il permesso di adattare il passaggio a CieID di [Skoolio](https://github.com/scootymadethis/media-voti). Vedi i [crediti](THIRD_PARTY.md).
 
+## 0.9.73 Beta · Aggiornamento del registro
+
+- In Sincronizzazione trovi l’ora di lettura per sezione. I riquadri mostrano l’ora dei propri dati. L’orario è quello del telefono, non l’ultima modifica della scuola.
+- Se si interrompe una lettura, i dati precedenti dello stesso profilo possono restare visibili con un avviso anche senza copia offline. In questo caso rimangono in memoria solo durante la sessione. Per le sezioni supportate puoi riprovare singolarmente.
+- Le richieste GET delle sezioni possono essere ripetute una volta in caso di errore di trasporto, entro tre tentativi extra complessivi. Una risposta 429 ferma i nuovi tentativi automatici del ciclo. Una sessione scaduta annulla le richieste in corso.
+
+[Analisi statica REA](docs/inventario-7402.md) · [Test del lettore](tests/registro.cjs)
+
 ## 0.9.72 Beta
 
 - Il pulsante di rientro rimane disattivato sulla pagina di login e in caso di errore HTTP. SPID e CieID reali restano da provare.
