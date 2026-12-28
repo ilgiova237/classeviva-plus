@@ -58,7 +58,10 @@ const toolUI=(()=>{
     choice.value=language;
     choice.onchange=()=>{
       language=choice.value;
-      if(!demoMode){lastView=null;liveRender();}
+      if(!demoMode){
+        if(/Android/i.test(navigator.userAgent))location.href="cvplus://language/"+language;
+        lastView=null;liveRender();
+      }
       if(demoMode)try{localStorage.setItem("cvp:toolsLang",language);}catch{}
     };
     main.append(label);
@@ -213,5 +216,5 @@ const toolUI=(()=>{
       };
     }
   }
-  return {ctx,batch,loading,settings,today,files,demoTools};
+  return {ctx,batch,loading,settings,today,files,demoTools,setLanguage:value=>{language=value==="en"?"en":"it";}};
 })();

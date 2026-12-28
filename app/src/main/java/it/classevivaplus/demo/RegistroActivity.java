@@ -619,6 +619,10 @@ public class RegistroActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r) {
                 if(r.isForMainFrame() && r.hasGesture()){
                     String action=r.getUrl().toString();
+                    if(DASHBOARD.equals(w.getUrl()) && action.matches("cvplus://language/(it|en)")){
+                        prefs.edit().putString("language",r.getUrl().getLastPathSegment()).apply();
+                        return true;
+                    }
                     if (DASHBOARD.equals(w.getUrl()) && action.matches("cvplus://layout/[mvaselhbtnrg]{1,12}(/[0-9ab]{1,12})?")) {
                         java.util.List<String> parts=r.getUrl().getPathSegments();
                         String order=parts.get(0);
@@ -729,6 +733,7 @@ public class RegistroActivity extends Activity {
         if(!DASHBOARD.equals(dashboard.getUrl()) || data==null) return;
         String theme=getIntent().getBooleanExtra("dark",false)?"dark":"light";
         try {
+            data.put("language",prefs.getString("language","it"));
             data.put("quickLinks",prefs.getString("quickLinks","012345"));
             data.put("layoutOrder",prefs.getString("layoutOrder","mvasel"));
             data.put("slot",Profiles.second?2:1);

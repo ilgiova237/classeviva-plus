@@ -101,6 +101,37 @@ if version=="0.9.0":
         if(Profiles.second) body=body.replace("fixture=active","fixture=second")
             .replace("Profilo prova","Secondo simulato").replace("Test 0.9.0","Scienze");
         return new WebResourceResponse((path""")
+if not version:
+    # CI-only viewer in a separate process, registered only in the disposable checkout.
+    viewer=source.with_name("FixtureViewer.java")
+    viewer.write_text("""
+package it.classevivaplus.demo;
+public class FixtureViewer extends android.app.Activity {
+    public void onCreate(android.os.Bundle state){
+        super.onCreate(state);
+        android.content.Intent i=getIntent();
+        if(!android.content.Intent.ACTION_VIEW.equals(i.getAction()) ||
+            (i.getFlags()&android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)==0 ||
+            (i.getFlags()&android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION)!=0)
+            throw new AssertionError();
+        try(java.io.InputStream stream=getContentResolver().openInputStream(i.getData())){
+            if(!"Allegato dimostrativo".equals(new String(stream.readAllBytes())))throw new AssertionError();
+        }catch(Exception e){throw new AssertionError(e);}
+        android.widget.Button b=new android.widget.Button(this);
+        b.setText("Documento di prova aperto");
+        b.setOnClickListener(v->finish());
+        setContentView(b);
+    }
+}
+""")
+    manifest=Path("app/src/main/AndroidManifest.xml")
+    manifest.write_text(manifest.read_text().replace("</application>",
+        '<activity android:name=".FixtureViewer" android:process=":preview" android:exported="false"/></application>'))
+    assert "startActivity(chooser);" in code
+    code=code.replace("startActivity(chooser);","""
+        android.content.Intent testOpen=chooser.getParcelableExtra(android.content.Intent.EXTRA_INTENT);
+        testOpen.setClass(this,FixtureViewer.class);
+        startActivity(testOpen);""")
 source.write_text(code.replace(marker,marker+method))
 
 job = source.with_name("RegisterJob.java")

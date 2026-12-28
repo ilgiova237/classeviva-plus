@@ -26,6 +26,7 @@ final class DashboardLoading extends View {
         sweep.setInterpolator(new LinearInterpolator());
         sweep.addUpdateListener(a->invalidate());
         setContentDescription("Preparazione del registro");
+        setFocusable(true);
         setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
     }
     @Override protected void onSizeChanged(int width,int height,int oldWidth,int oldHeight){
