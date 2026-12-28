@@ -79,7 +79,10 @@ const tileReads={m:"grades",v:"grades",g:"grades",e:"agenda",l:"lessons",h:"home
 function addRegisterTools(main,page){
   if(page==="canteen"||page==="pls")bindSchoolViews(main);
   if(page==="payments" && stack[stack.length-1]==="payments" && profile.payments?.length){
-    const cents=profile.payments.map(r=>/^[0-9]+,[0-9]{2} €$/.test(r[7])?Number(r[7].replace(" €","").replace(",","")):null);
+    const cents=profile.payments.map(r=>{
+      const match=/^([0-9]+)(?:,([0-9]{1,2}))? €$/.exec(r[7]);
+      return match?Number(match[1])*100+Number((match[2]||"").padEnd(2,"0")):null;
+    });
     const known=cents.filter(Number.isSafeInteger);
     if(known.length){
       const amount=(known.reduce((sum,n)=>sum+n,0)/100).toLocaleString(toolUI.ctx().lang==="en"?"en-IE":"it-IT",{style:"currency",currency:"EUR"});
@@ -151,6 +154,11 @@ function additionalFields(sheet,key,r){
     row.className="school-field";
     const name=document.createElement("b");
     name.textContent=label;
+    if(toolUI.ctx().lang==="en" && !(key==="reports"&&label!=="Esito"&&label!=="Materie valutate")){
+      const labels={"Esito":"Outcome","Materie valutate":"Assessed subjects","Stato indicato dalla scuola":"School status",
+        "Risposta della scuola":"School reply","Materia":"Subject","Prenotazione":"Booking","Posti indicati":"Available seats","Residuo calcolato":"Estimated balance"};
+      if(Object.hasOwn(labels,label))name.textContent=labels[label];
+    }
     row.append(name,document.createTextNode(String(value)));
     sheet.append(row);
   };
