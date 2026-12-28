@@ -27,6 +27,7 @@ const services = {
   teachers: "Docenti",
   talks: "Colloqui",
   payments: "Pagamenti",
+  canteen: "Mensa", pls: "Progettazione didattica",
 };
 const portalLink = () =>
   profile.offline
@@ -394,7 +395,7 @@ function items(key, filter = () => true, mini = false, indices = null) {
             : document.body.dataset.screen === "today" || !row[0]
             ? "" : schoolIcon("calendar") + " " + esc(dateLabel(row[0]))) +
           " " +
-          (key==="talks" && row[4]?esc(row[4])+" · ":"")+
+          (key==="talks" && row[4]?esc([row[4],row[5]].filter(Boolean).join(" · "))+" · ":"")+
           esc(row[2]) +
           "</small>" +
           (grade
@@ -829,6 +830,8 @@ function liveRender() {
     title="Assenze";
     more=serviceTabs(page,excuseTabs);
     body=justifications()+portalLink();
+  } else if(page==="canteen"||page==="pls"){
+    body=schoolFiles(page);
   } else if (services[page]) {
     body =
       (page === "materials" ? materialFolders() : page === "talks" && profile.talks?.length === 0 && !incompleteRead("talks")
@@ -1060,6 +1063,7 @@ function liveRender() {
     toolUI.today(main,profile.identity,localDate(days[day]));
   }
   if(page==="preferences")toolUI.settings(main,false);
+  addRegisterTools(main,page);
   const jump=main.querySelector(".month-jump input");
   if(jump)jump.oninput=()=>{
     if(jump.value && jump.validity.valid)jump.nextElementSibling.href="cvplus://month/"+jump.value.replace("-","");
@@ -1141,7 +1145,7 @@ function liveRender() {
           (stack[0] === id ? 'active" aria-current="page"' : '"') +
           '>' +
           schoolIcon(icon) +
-          label +
+          (toolUI.ctx().lang==="en" ? controlsEN[label]||label : label) +
           "</a>",
       )
       .join("");
@@ -1151,6 +1155,7 @@ function liveRender() {
     );
   }
   main.setAttribute("aria-busy", "false");
+  localizeControls(document);
   window.scrollTo(0, 0);
 }
 function liveBack() {
@@ -1366,12 +1371,14 @@ function detailsSheet(key, id) {
       (record[5] ? "<br>Versato · " + esc(record[5]) : "") +
       (record[6] ? "<br>Scaduto" : "");
   }
+  additionalFields(sheet,key,record);
   serviceDetails(sheet,key,record);
   if (["messages", "board","payments"].includes(key))
     sheet.insertAdjacentHTML("beforeend", portalLink());
   sheet.querySelector("button").onclick = () => sheet.dismiss();
   sheet.onclose = () => sheet.remove();
   document.body.append(sheet);
+  localizeControls(sheet);
   openPanel(sheet);
 }
 function pickToday() {
@@ -1467,6 +1474,7 @@ function pickSubject(button) {
   };
   sheet.onclose = () => sheet.remove();
   document.body.append(sheet);
+  localizeControls(sheet);
   openPanel(sheet);
 }
 function filterRows() {
@@ -1478,9 +1486,7 @@ function filterRows() {
   const kind=document.querySelector(".agenda-kind")?.value;
   const subjectLabel=document.querySelector(".agenda-subject span");
   if(subjectLabel) subjectLabel.textContent=dropdown.selectedOptions[0].textContent;
-  const query = document
-    .querySelector('main input[type="search"]')
-    .value.trim()
+  const query = (document.querySelector('main input[type="search"]')?.value||"").trim()
     .toLocaleLowerCase("it");
   const rows = [...document.querySelectorAll("main .row")];
   for (const row of rows) {
@@ -1502,6 +1508,8 @@ function filterRows() {
       if (key === "grades" || key === "lessons")
         match = r[1] === dropdown.selectedOptions[0].textContent;
     }
+    const status=document.querySelector(".meeting-status");
+    if (key==="talks" && status?.selectedIndex>0 && status.value!==(r[5]||"Stato non indicato"))match=false;
     if (kind && key!==kind) match=false;
     if (key === "homework" && month && !r[0].startsWith(month)) match = false;
     if (key === "homework" && subject && r[1] !== subject) match = false;
@@ -1517,10 +1525,11 @@ function filterRows() {
     if (query && !folder.hidden) folder.open = true;
   }
   updateResultCount();
-  document.querySelector(".no-match").hidden = rows.some((r) => !r.hidden);
+  const message=document.querySelector(".no-match");
+  if(message)message.hidden=rows.some((r) => !r.hidden);
 }
 document.addEventListener("input", (e) => {
-  if (e.target.type === "search") filterRows();
+  if (e.target.matches('main .finder input[type="search"]')) filterRows();
 });
 document.addEventListener("change", (e) => {
   if (e.target.matches(".section-filter, .agenda-kind, #active-only")) filterRows();

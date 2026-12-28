@@ -25,7 +25,8 @@ final class DashboardLoading extends View {
         sweep.setRepeatCount(ValueAnimator.INFINITE);
         sweep.setInterpolator(new LinearInterpolator());
         sweep.addUpdateListener(a->invalidate());
-        setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        setContentDescription("Preparazione del registro");
+        setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
     }
     @Override protected void onSizeChanged(int width,int height,int oldWidth,int oldHeight){
         if(width==0)return;
@@ -36,6 +37,12 @@ final class DashboardLoading extends View {
     @Override protected void onAttachedToWindow(){
         super.onAttachedToWindow();
         if(ValueAnimator.areAnimatorsEnabled())sweep.start();
+    }
+    @Override protected void onWindowVisibilityChanged(int visibility){
+        super.onWindowVisibilityChanged(visibility);
+        if(sweep==null||!isAttachedToWindow())return;
+        if(visibility!=VISIBLE)sweep.cancel();
+        else if(!sweep.isStarted()&&ValueAnimator.areAnimatorsEnabled())sweep.start();
     }
     @Override protected void onDetachedFromWindow(){
         sweep.cancel();
