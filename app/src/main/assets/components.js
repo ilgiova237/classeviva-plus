@@ -299,7 +299,7 @@ function functionTiles(live) {
   const tiles = [
     ["grades", "voti", "Valutazioni", "marks"],
     ["board", "bacheca", "Bacheca", "pin"],
-    ["reports", "scrutini", "Scrutini", "chart"],
+    ["results", "scrutini", "Scrutini", "chart"],
     ["absences", "assenze", "Assenze", "user-round"],
     ["notes", "note", "Note", "pencil"],
     ["agenda", "agenda", "Agenda", "book"],
