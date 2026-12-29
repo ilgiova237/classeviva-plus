@@ -86,6 +86,23 @@ def find_label(label, click=False, scroll=False, exact=False):
             adb("shell","input","swipe",str(width//2),str(int(height*.76)),str(width//2),str(int(height*.32)),"480")
     raise AssertionError("Missing "+label+" "+str([i.get("text") for i in tree.iter("node")][:25]))
 
+def return_to_tabs():
+    # A document sheet or the search panel can be above the current section.
+    # Check for the root bar before each Back so we never leave the register.
+    import xml.etree.ElementTree as ET
+    for _ in range(4):
+        time.sleep(2)
+        result=adb("shell","uiautomator","dump","/sdcard/window.xml")
+        if b"ERROR:" in result:
+            continue
+        tree=ET.fromstring(adb("exec-out","cat","/sdcard/window.xml"))
+        labels={field.casefold() for node in tree.iter("node")
+                for field in (node.get("text",""),node.get("content-desc",""))}
+        if {"funzioni","extra"} <= labels:
+            return
+        adb("shell","input","keyevent","4")
+    raise AssertionError("Navigation bar not restored")
+
 if __name__ == "__main__":
     try:
         time.sleep(12)
@@ -132,9 +149,7 @@ if __name__ == "__main__":
         find_label("Documento di prova aperto",True)
         time.sleep(2)
         print("Verified saved document bytes in Android Downloads",flush=True)
-        adb("shell","input","keyevent","4")
-        time.sleep(2)
-        find_label("Indietro", True,exact=True)
+        return_to_tabs()
         find_label("Dashboard", True)
         find_label("Personalizza Dashboard", True)
         # WebView exposes a combined list label as well as each arrow.
@@ -159,15 +174,13 @@ if __name__ == "__main__":
         find_label("Cerca su tre mesi",True)
         find_label("Agenda · 3 mesi")
         find_label("Chiudi",True,exact=True)
-        find_label("Indietro", True,exact=True)
+        return_to_tabs()
         find_label("Funzioni", True)
         find_label("Lezioni", True)
         find_label("Poesia")
         find_label("Poesia",True)
         find_label("Chiudi")
-        adb("shell","input","keyevent","4")
-        time.sleep(2)
-        find_label("Indietro", True,exact=True)
+        return_to_tabs()
         find_label("Extra", True)
         find_label("Aggiorna", True)
         time.sleep(2)
