@@ -22,6 +22,7 @@ const schoolGlyphs = {
   "check-circle": "ff058",
   "grip-vertical": "sf58e",
   search: "sf002",
+  filter: "sf0b0",
   files: "ff0c5",
   receipt: "sf543",
   maximize: "sf065",

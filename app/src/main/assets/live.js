@@ -72,6 +72,25 @@ function italianDate(date, format, options) {
   if (!dateFormats.has(format)) dateFormats.set(format,new Intl.DateTimeFormat("it-IT",options));
   return dateFormats.get(format).format(date);
 }
+function dayHeading(date,today) {
+  const label = /^\d{4}-\d{2}-\d{2}$/.test(date)
+    ? italianDate(new Date(date + "T12:00:00"),"longDay", {
+        weekday:"long", day:"numeric", month:"long" }) : "Senza data";
+  return '<section class="'+(date===today?"today-event":"")+'"><h3>' +
+    (date===today?'<span>Oggi</span> ':"") + esc(label) + '</h3>';
+}
+function homeworkTimeline() {
+  if(!profile.homework?.length)return items("homework");
+  const groups=new Map(),today=localDate(new Date());
+  profile.homework.forEach(([value],i)=>{
+    const date=(value||"").slice(0,10);
+    if(!groups.has(date))groups.set(date,[]);
+    groups.get(date).push(i);
+  });
+  return '<div class="agenda-rail homework-rail">'+[...groups].map(([date,ids])=>
+    dayHeading(date,today)+items("homework",undefined,false,ids)+'</section>'
+  ).join("")+'</div>';
+}
 function calendar() {
   const m =
     profile.month || localDate(new Date()).replaceAll("-", "").slice(0, 6);
@@ -128,11 +147,7 @@ function calendar() {
   }
   const dates = selected ? (buckets.has(selected) ? [selected] : []) : [...buckets.keys()].sort();
   const timeline = dates.map(date => {
-    const label = /^\d{4}-\d{2}-\d{2}$/.test(date)
-      ? italianDate(new Date(date + "T12:00:00"),"longDay", {
-          weekday:"long", day:"numeric", month:"long" }) : "Senza data";
-    return '<section class="'+(date===today?"today-event":"")+'"><h3>' +
-      (date===today?'<span>Oggi</span> ':"") + esc(label) + '</h3>' + keys.map(k => {
+    return dayHeading(date,today) + keys.map(k => {
       const indices = buckets.get(date)[k];
       return indices ? items(k, undefined, false, indices) : "";
     }).join("") + '</section>';
@@ -384,7 +399,7 @@ function items(key, filter = () => true, mini = false, indices = null) {
           '<a class="row" href="' +
           href +
           '">' +
-          leading(key, row) +
+          (document.body.dataset.screen==="homework" ? "" : leading(key, row)) +
           "<div><b>" +
           (key === "absences" && document.body.dataset.screen === "absences" && row[0]
             ? esc(dateLabel(row[0])) : esc(row[1])) +
@@ -392,7 +407,7 @@ function items(key, filter = () => true, mini = false, indices = null) {
           (key === "absences" && document.body.dataset.screen === "absences" && row[0]
             ? esc(row[1]) + " · " : document.body.dataset.screen==="agenda"
             ? "<b>"+({agenda:"Agenda",homework:"Compito",lessons:"Lezione"})[key]+"</b>"
-            : document.body.dataset.screen === "today" || !row[0]
+            : ["today","homework"].includes(document.body.dataset.screen) || !row[0]
             ? "" : schoolIcon("calendar") + " " + esc(dateLabel(row[0]))) +
           " " +
           (key==="talks" && row[4]?esc([row[4],row[5]].filter(Boolean).join(" · "))+" · ":"")+
@@ -401,7 +416,7 @@ function items(key, filter = () => true, mini = false, indices = null) {
           (grade
             ? "" : "<p>" + esc(row[3]) + "</p>") +
           "</div>" +
-          (key==="homework" && document.body.dataset.screen==="today"
+          (key==="homework" && ["today","homework"].includes(document.body.dataset.screen)
             ? '<span role="img" aria-label="'+(row[5]?"Svolto":"Da svolgere")+'" class="task-state '+(row[5]?"done":"")+'">'+schoolIcon("check")+'</span>'
             : schoolIcon("chevron-right")) +
           "</a>" +
@@ -838,6 +853,8 @@ function liveRender() {
     body=justifications()+portalLink();
   } else if(page==="canteen"||page==="pls"){
     body=schoolFiles(page);
+  } else if (page === "homework") {
+    body=homeworkTimeline();
   } else if (services[page]) {
     body =
       (page === "materials" ? materialFolders() : page === "talks" && profile.talks?.length === 0 && !incompleteRead("talks")
@@ -996,7 +1013,7 @@ function liveRender() {
       "</select>" +
       body;
   if (page === "agenda" && searchable)
-    body = '<div class="agenda-filters"><button class="agenda-subject" aria-haspopup="dialog">'+schoolIcon("book-open")+
+    body = '<div class="agenda-filters"><button class="agenda-subject" aria-haspopup="dialog">'+schoolIcon("filter")+
       '<span>Materia</span></button><select class="agenda-kind" aria-label="Tipo di attività">'+
       '<option value="">Tutte le attività</option><option value="agenda">Agenda</option>'+
       '<option value="lessons">Lezioni</option><option value="homework">Compiti</option></select></div>'+body;
@@ -1006,7 +1023,7 @@ function liveRender() {
   document.body.classList.remove("search-open");
   if (page === "homework" && body.includes('class="row"'))
     body = '<button type="button" class="pick-subject" aria-haspopup="dialog">' +
-      schoolIcon("book-open") + '<span>Materia</span></button>' +
+      schoolIcon("filter") + '<span>Materia</span></button>' +
       '<button class="pick-month" aria-haspopup="dialog">' + schoolIcon("calendar") +
       '<span>Tutti i mesi</span></button>' + body;
   const names = { ...services, ...labels, grades: "Valutazioni", agenda: "Agenda" };
@@ -1218,8 +1235,9 @@ document.addEventListener("click", (event) => {
     const input = document.querySelector(".finder input");
     if(active) {
       window.scrollTo(0,0);
-      if(input && !/Android/.test(navigator.userAgent))input.focus({preventScroll:true});
-      else document.querySelector(".range-button")?.focus();
+      // Leave space for the date range controls before Android opens its keyboard.
+      if(!input)document.querySelector(".range-button")?.focus();
+      else if(!/Android/.test(navigator.userAgent))input.focus({preventScroll:true});
     } else if(input) {
       input.value = "";
       const kind = document.querySelector(".agenda-kind");
@@ -1534,7 +1552,7 @@ function filterRows() {
     if (key === "board" && document.querySelector("#active-only")?.checked && r[7] === false)
       match = false;
     row.hidden =
-      !extraMatch(row,r) || !match || !(row.textContent + " " + (r[3] || "")).toLocaleLowerCase("it").includes(query);
+      !extraMatch(row,r) || !match || !(row.textContent + " " + (r[3] || "") + " " + (r[0] ? dateLabel(r[0]) : "")).toLocaleLowerCase("it").includes(query);
   }
   for (const section of document.querySelectorAll(".agenda-rail section, .event-group"))
     section.hidden = !section.querySelector(".row:not([hidden])");
