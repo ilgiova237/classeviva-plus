@@ -20,4 +20,4 @@ La prova copre 26 viste, larghezze di 320, 360, 390 e 430 pixel e due temi. Nei 
 
 Il confronto visivo con l’originale riguarda le schermate disponibili nella registrazione. Il tema chiaro è stato verificato solo nella beta. Mancano esempi confrontabili di prenotazioni reali, bacheca ministeriale caricata e dettaglio dei pagamenti. Extra usa un’illustrazione propria. Il calendario indica il mese dei dati caricati. Rimangono i comandi di sincronizzazione, i collegamenti al portale e gli strumenti locali di ClasseViva+.
 
-L’[inventario REA](inventario-7402.md) documenta risorse statiche. La corrispondenza di font e glifi non dimostra l’identità di ogni schermata.
+L’[inventario REA](../rea/inventario-7402.md) documenta risorse statiche. La corrispondenza di font e glifi non dimostra l’identità di ogni schermata.

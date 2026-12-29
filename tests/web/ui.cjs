@@ -18,7 +18,7 @@ const { pathToFileURL } = require("node:url");
           document.getAnimations().filter(a => a.id === "route").map(a => a.finished),
         ));
         if (process.env.SCREENSHOTS && width === 390)
-          await p.screenshot({ path: "docs/" + name + ".png" });
+          await p.screenshot({ path: "docs/screenshots/demo/" + name + ".png" });
         assert.equal(
           await p.evaluate(() => document.body.scrollWidth),
           width,

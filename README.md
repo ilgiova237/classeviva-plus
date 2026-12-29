@@ -6,7 +6,7 @@ Consulta compiti, voti, assenze e comunicazioni dal telefono. ClasseViva+ è un 
 
 | Oggi | Valutazioni | Agenda |
 | :---: | :---: | :---: |
-| ![Compiti del giorno con spunte](docs/974-today.png) | ![Valutazioni per materia e periodo](docs/974-grades.png) | ![Eventi e compiti lungo la linea del tempo](docs/974-agenda.png) |
+| ![Compiti del giorno con spunte](docs/screenshots/0.9.74/today.png) | ![Valutazioni per materia e periodo](docs/screenshots/0.9.74/grades.png) | ![Eventi e compiti lungo la linea del tempo](docs/screenshots/0.9.74/agenda.png) |
 
 *Registro della 0.9.74 in tema scuro, con dati inventati. Anteprime ottenute in Chrome offline.*
 
@@ -98,10 +98,19 @@ Per [segnalare un problema](https://github.com/ilgiova237/classeviva-plus/issues
 ## Verifiche della 0.9.74
 
 - **Android 14** — [Navigazione, allegati e notifiche](https://github.com/ilgiova237/classeviva-plus/actions/runs/52501794310) e [aggiornamento dalla 0.9.73](https://github.com/ilgiova237/classeviva-plus/actions/runs/52501800100) su emulatore con dati simulati.
-- **Interfaccia** — [Confronto prima e dopo](docs/confronto-974.md) su 26 viste, quattro larghezze e due temi. Il riferimento visivo è una registrazione in tema scuro su Galaxy A55. Restano differenze nelle illustrazioni di Extra e nei comandi aggiuntivi.
-- **REA** — L’[inventario della build 7402](docs/inventario-7402.md) e la [checklist](docs/checklist-rea.md) descrivono 268 riferimenti, inclusi componenti condivisi. Il conteggio non misura la somiglianza grafica.
+- **Interfaccia** — [Confronto prima e dopo](docs/confronti/confronto-0.9.74.md) su 26 viste, quattro larghezze e due temi. Il riferimento visivo è una registrazione in tema scuro su Galaxy A55. Restano differenze nelle illustrazioni di Extra e nei comandi aggiuntivi.
+- **REA** — L’[inventario della build 7402](docs/rea/inventario-7402.md) e la [checklist](docs/rea/checklist-rea.md) descrivono 268 riferimenti, inclusi componenti condivisi. Il conteggio non misura la somiglianza grafica.
 
 ## Sviluppo
+
+| Percorso | Contenuto |
+| --- | --- |
+| [app/src/main/java](app/src/main/java) | Codice Android, accesso e sincronizzazione |
+| [app/src/main/assets](app/src/main/assets) | Pagine HTML e cartelle per script, stili, font, immagini e licenze |
+| [app/src/main/res](app/src/main/res) | Risorse native Android |
+| [docs](docs) | [Confronti](docs/confronti), [analisi REA](docs/rea) e [schermate](docs/screenshots) |
+| [tests](tests) | Prove [Android](tests/android), [web](tests/web) e [REA](tests/rea) |
+| [.github/workflows](.github/workflows) | Compilazione e prove su emulatore |
 
 Il progetto usa Java e WebView con HTML, CSS e JavaScript locali. Per compilare servono JDK 17, Android SDK 35 e Gradle 8.9. Dalla radice del repository esegui
 
@@ -115,12 +124,12 @@ Per esplorare la demo da PC apri [index.html](app/src/main/assets/index.html) da
 
 ```sh
 npm install --no-save --package-lock=false playwright-core
-node tests/ui.cjs
-node tests/live.cjs
-node tests/registro.cjs
-node tests/graphics971.cjs
-node tests/services971.cjs
-node tests/checklist.cjs
+node tests/web/ui.cjs
+node tests/web/live.cjs
+node tests/web/registro.cjs
+node tests/web/graphics971.cjs
+node tests/web/services971.cjs
+node tests/rea/checklist.cjs
 ```
 
 Le prove Android con portale simulato sono definite nel [workflow dell’emulatore](.github/workflows/emulator.yml).
@@ -131,4 +140,4 @@ Il codice originale di ClasseViva+ è distribuito con [licenza MIT](LICENSE). Ma
 
 Grazie a **Federico Scutariu**, autore di [Skoolio](https://github.com/scootymadethis/media-voti), per il permesso di adattare il passaggio a CieID e il rientro nell’app. Dettagli nei [crediti](THIRD_PARTY.md).
 
-Licenze incluse per [Poppins](app/src/main/assets/Poppins-LICENSE.txt), [Lucide](app/src/main/assets/Lucide-LICENSE.txt) e [ZXing](app/src/main/assets/ZXing-LICENSE.txt).
+Licenze incluse per [Poppins](app/src/main/assets/licenses/Poppins-LICENSE.txt), [Lucide](app/src/main/assets/licenses/Lucide-LICENSE.txt) e [ZXing](app/src/main/assets/licenses/ZXing-LICENSE.txt).

@@ -4,7 +4,7 @@ const { pathToFileURL } = require("node:url");
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright-core");
 
-const map = fs.readFileSync("docs/copertura.md", "utf8");
+const map = fs.readFileSync("docs/rea/copertura.md", "utf8");
 const pairs = Array.from(map.matchAll(/^\| `(\w+)` \| `(#[^`]+)`/gm));
 const version = fs.readFileSync("app/build.gradle","utf8").match(/versionName '([^']+)'/)[1];
 const targets = [...new Set(pairs.map(m => m[2]))];

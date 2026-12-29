@@ -127,8 +127,8 @@ public class RegistroActivity extends Activity {
         prefs=getSharedPreferences(Profiles.storage("portal"),MODE_PRIVATE);
         keepSession=prefs.getBoolean("resume",false);
         remember=keepSession;
-        regular = Typeface.createFromAsset(getAssets(), "Gilroy-Regular.otf");
-        heavy = Typeface.createFromAsset(getAssets(), "Gilroy-Bold.otf");
+        regular = Typeface.createFromAsset(getAssets(), "fonts/Gilroy-Regular.otf");
+        heavy = Typeface.createFromAsset(getAssets(), "fonts/Gilroy-Bold.otf");
         if (getIntent().getBooleanExtra("dark", false)) {
             INK = 0xfffafafa;
             MUTED = 0xffd1d1d1;
@@ -304,7 +304,7 @@ public class RegistroActivity extends Activity {
     }
     static String script(android.content.Context ctx,String month) throws IOException {
         StringBuilder script = new StringBuilder();
-        try (BufferedReader r = new BufferedReader(new InputStreamReader(ctx.getAssets().open("registro.js"),"UTF-8"))) {
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(ctx.getAssets().open("js/registro.js"),"UTF-8"))) {
             String line;
             while ((line=r.readLine())!=null) script.append(line).append('\n');
         }

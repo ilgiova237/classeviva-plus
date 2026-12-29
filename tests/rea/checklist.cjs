@@ -2,9 +2,9 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const {createHash} = require("node:crypto");
-const doc = fs.readFileSync("docs/checklist-rea.md","utf8");
+const doc = fs.readFileSync("docs/rea/checklist-rea.md","utf8");
 const rows = [...doc.matchAll(/^\| `([a-z0-9_]+)` \| ([^|]+) \| ([^|]+) \|$/gm)];
-const evidence=[...doc.matchAll(/\[[^\]]+\]\(\.\.\/tests\/([a-z_0-9-]+\.(?:cjs|py))\)/g)];
+const evidence=[...doc.matchAll(/\[[^\]]+\]\(\.\.\/\.\.\/tests\/((?:web|rea|android)\/[a-z_0-9-]+\.(?:cjs|py))\)/g)];
 assert.ok(evidence.length > 150);
 for (const [,file] of evidence) assert.ok(fs.existsSync("tests/"+file),file);
 const names = rows.map(r => r[1]).sort();

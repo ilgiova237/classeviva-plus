@@ -422,7 +422,7 @@ const { pathToFileURL } = require("node:url"),
         await snap("sync-offline");
       }
       await p
-        .locator('img[src="offline_sticker.svg"]')
+        .locator('img[src="images/offline_sticker.svg"]')
         .evaluate((img) => img.decode());
       await p.goto(
         pathToFileURL(path.resolve("app/src/main/assets/index.html")).href +

@@ -330,12 +330,12 @@ main .grid + .card {
   width: min(45%, 148px);
   aspect-ratio: 1;
 }
-.state-card:has(img[src="offline_sticker.svg"]) {
+.state-card:has(img[src="images/offline_sticker.svg"]) {
   display: flex;
   padding: 8px 12px;
   text-align: left;
 }
-.state-card img[src="offline_sticker.svg"] {
+.state-card img[src="images/offline_sticker.svg"] {
   width: 56px;
 }
 

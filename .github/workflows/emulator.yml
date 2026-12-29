@@ -61,7 +61,7 @@ jobs:
             if [ "$version" = 0.7.1 ]; then
               sed -i "s/versionCode 16/versionCode 17/;s/versionName '0.7.0'/versionName '0.7.1'/" "$dir/app/build.gradle"
             fi
-            (cd "$dir" && TEST_VERSION="$version" python "$GITHUB_WORKSPACE/tests/mock_portal.py" && gradle :app:assembleDebug)
+            (cd "$dir" && TEST_VERSION="$version" python "$GITHUB_WORKSPACE/tests/android/mock_portal.py" && gradle :app:assembleDebug)
             cp "$dir/app/build/outputs/apk/debug/app-debug.apk" "$RUNNER_TEMP/$version.apk"
           done
       - if: inputs.recent && !inputs.upgrades
@@ -73,13 +73,13 @@ jobs:
       - if: inputs.recent && !inputs.upgrades
         run: |
           set -eu
-          (cd previous && TEST_VERSION=0.9.73 python "$GITHUB_WORKSPACE/tests/mock_portal.py" && gradle :app:assembleDebug)
+          (cd previous && TEST_VERSION=0.9.73 python "$GITHUB_WORKSPACE/tests/android/mock_portal.py" && gradle :app:assembleDebug)
           cp previous/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/previous.apk"
-          TEST_VERSION=0.9.74 python tests/mock_portal.py
+          TEST_VERSION=0.9.74 python tests/android/mock_portal.py
           gradle :app:assembleDebug
       - if: '!inputs.upgrades && !inputs.recent'
         run: |
-          python tests/mock_portal.py
+          python tests/android/mock_portal.py
           gradle :app:assembleDebug
       - name: Avvia Android 14 e verifica ClasseViva+
         shell: bash
@@ -120,17 +120,17 @@ jobs:
           # This disposable AVD starts MainActivity directly via adb.
           adb shell pm disable-user --user 0 com.android.launcher3
           if [ "${{ inputs.upgrades }}" = true ]; then
-            python tests/upgrades.py
+            python tests/android/upgrades.py
           elif [ "${{ inputs.recent }}" = true ]; then
-            python tests/recent_upgrade.py
+            python tests/android/recent_upgrade.py
           else
             adb install app/build/outputs/apk/debug/app-debug.apk
             if [ "${{ inputs.identity }}" = true ]; then
-              python tests/android_identity.py
+              python tests/android/android_identity.py
             elif [ "${{ inputs.camera }}" = true ]; then
-              python tests/android_camera.py
+              python tests/android/android_camera.py
             else
-              python tests/android.py
+              python tests/android/android.py
             fi
           fi
       - uses: actions/upload-artifact@v4

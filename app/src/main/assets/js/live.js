@@ -345,7 +345,7 @@ function link(target, label) {
 function emptyState(message, offline = false) {
   return (
     '<div class="state-card"><img alt="" src="' +
-    (offline ? "offline_sticker" : "empty_page_sticker") +
+    (offline ? "images/offline_sticker" : "images/empty_page_sticker") +
     '.svg"><b>' +
     message +
     "</b></div>"
@@ -728,7 +728,7 @@ function liveRender() {
     title = "Aspetto";
     body = '<article class="card appearance"><h3>Tema</h3>' +
       [["default", "Come all’apertura"], ["light", "Chiaro"], ["dark", "Scuro"]]
-        .map(([value,label]) => '<label class="between"><img alt="" src="theme_'+
+        .map(([value,label]) => '<label class="between"><img alt="" src="images/theme_'+
           ({default:"system",light:"white",dark:"dark"})[value]+'_prev.svg"><b>' + label + '</b>' +
           '<input type="radio" name="theme" value="' + value + '"' +
           (themeChoice === value ? " checked" : "") + '></label>').join("") +

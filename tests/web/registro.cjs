@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const vm = require("node:vm");
 const assert = require("node:assert/strict");
-const code = fs.readFileSync("app/src/main/assets/registro.js", "utf8");
+const code = fs.readFileSync("app/src/main/assets/js/registro.js", "utf8");
 const origin = "https://web.spaggiari.eu";
 async function run(profile, grades, week, site = origin, more = [], retryStatus, retryAfter = false, options = {}) {
   const calls = [];

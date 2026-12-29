@@ -1,7 +1,5 @@
 # Cronologia delle beta Android
 
-[Consulta i primi 94 commit in italiano](docs/commit-italiani.md)
-
 Le note descrivono le funzioni al momento della pubblicazione. Per installazione e accesso consulta la [guida aggiornata](README.md).
 
 ## 0.9.74 Beta · Schermate del registro
@@ -12,7 +10,7 @@ Le note descrivono le funzioni al momento della pubblicazione. Per installazione
 - In Account trovi subito i comandi e una sola riga per il profilo. Scrutini si apre direttamente da Funzioni. Libretto Web è sotto l’elenco delle assenze.
 - Righe più compatte in Valutazioni e Lezioni. Bacheca e Materiali mostrano solo i propri allegati. In Account trovi l’elenco completo.
 
-[Scarica la beta](https://github.com/ilgiova237/classeviva-plus/releases/tag/v0.9.74) · [Confronto con la 0.9.73](docs/confronto-974.md)
+[Scarica la beta](https://github.com/ilgiova237/classeviva-plus/releases/tag/v0.9.74) · [Confronto con la 0.9.73](docs/confronti/confronto-0.9.74.md)
 
 ## 0.9.73 Beta · Aggiornamento del registro
 
@@ -20,7 +18,7 @@ Le note descrivono le funzioni al momento della pubblicazione. Per installazione
 - Se si interrompe una lettura, i dati precedenti dello stesso profilo possono restare visibili con un avviso anche senza copia offline. In questo caso rimangono in memoria solo durante la sessione. Per le sezioni supportate puoi riprovare singolarmente.
 - Le richieste GET delle sezioni possono essere ripetute una volta in caso di errore di trasporto, entro tre tentativi extra complessivi. Una risposta 429 ferma i nuovi tentativi automatici del ciclo. Una sessione scaduta annulla le richieste in corso.
 
-[Analisi statica REA](docs/inventario-7402.md) · [Test del lettore](tests/registro.cjs)
+[Analisi statica REA](docs/rea/inventario-7402.md) · [Test del lettore](tests/web/registro.cjs)
 
 ## 0.9.72 Beta
 
@@ -29,7 +27,7 @@ Le note descrivono le funzioni al momento della pubblicazione. Per installazione
 - Mensa e progettazione didattica separano allegati e servizio. PagoOnline stima il residuo delle rate con dati disponibili.
 - Il lettore prova anche i QR a colori invertiti nelle immagini. Migliorati i comandi in inglese.
 
-Le operazioni di conferma si completano sul portale della scuola. [Checklist REA](docs/checklist-rea.md)
+Le operazioni di conferma si completano sul portale della scuola. [Checklist REA](docs/rea/checklist-rea.md)
 
 ## 0.9.71 Beta · Agenda e servizi
 
@@ -38,7 +36,7 @@ Le operazioni di conferma si completano sul portale della scuola. [Checklist REA
 - In Account controlla la privacy e le versioni pubblicate su GitHub. Gli allegati hanno un limite di 8 MB.
 - In Aspetto puoi passare all’inglese per i comandi principali. Alcuni testi restano in italiano.
 
-[Checklist REA aggiornata](docs/checklist-rea.md)
+[Checklist REA aggiornata](docs/rea/checklist-rea.md)
 
 ## 0.9.70 Beta · SPID e CIE nel registro
 
@@ -54,7 +52,7 @@ La prova Android usa un gestore simulato. Restano da verificare i singoli gestor
 - Scrutini filtra le schede disponibili tra i documenti. La Bacheca ministeriale mostra solo gli avvisi riconoscibili dalla categoria ricevuta.
 - Quando aggiorni il registro compare un avviso se un compito già caricato cambia stato.
 
-[Checklist REA e limiti](docs/checklist-rea.md) · [Adattamento da Skoolio](THIRD_PARTY.md)
+[Checklist REA e limiti](docs/rea/checklist-rea.md) · [Adattamento da Skoolio](THIRD_PARTY.md)
 
 ## 0.9.60 Beta · Scanner, allegati e strumenti locali
 
@@ -65,7 +63,7 @@ La prova Android usa un gestore simulato. Restano da verificare i singoli gestor
 - Gli strumenti locali hanno testi italiani e inglesi. La traduzione dell’intera app è ancora incompleta.
 - La sessione SPID/CIE resta sul portale ufficiale. Le prove con dati simulati non attestano la sincronizzazione con una scuola reale.
 
-[Checklist REA e limiti](docs/checklist-rea.md)
+[Checklist REA e limiti](docs/rea/checklist-rea.md)
 
 ## 0.9.55 Beta · Filtri, Dashboard e colloqui
 
@@ -76,7 +74,7 @@ La prova Android usa un gestore simulato. Restano da verificare i singoli gestor
 - Nella demo puoi consultare i consumi mensa e il menù del giorno, vedere i dettagli delle prenotazioni e controllare il peso delle preferenze locali.
 - SPID/CIE resta sul portale ufficiale. Le prove con dati simulati non attestano la sincronizzazione con una scuola reale.
 
-[Checklist REA e limiti](docs/checklist-rea.md)
+[Checklist REA e limiti](docs/rea/checklist-rea.md)
 
 ## 0.9.50 Beta · Dashboard e Agenda
 
@@ -85,7 +83,7 @@ La prova Android usa un gestore simulato. Restano da verificare i singoli gestor
 - Il dettaglio del voto riporta peso e media indicativa della materia per il periodo, quando disponibili. La Bacheca distingue gli stati di lettura comunicati dal registro.
 - Anteprime dei temi e conferma visiva dopo un aggiornamento completo. SPID/CIE resta sul portale esterno, senza importazione da quella sessione.
 
-[Checklist dei 268 riferimenti grafici](docs/checklist-rea.md) · [Inventario REA](docs/inventario-7402.md)
+[Checklist dei 268 riferimenti grafici](docs/rea/checklist-rea.md) · [Inventario REA](docs/rea/inventario-7402.md)
 
 ## 0.9.40 Beta · Interfaccia Android
 
@@ -96,15 +94,15 @@ La prova Android usa un gestore simulato. Restano da verificare i singoli gestor
 - Nel registro interno Note separa le annotazioni dalle note disciplinari. PagoOnline mostra le scadenze e i versamenti rilevati, anche parziali. Le erogazioni rimandano al portale.
 - Alcune voci, fra cui Bacheca Ministeriale, Badge e anno precedente, spiegano come consultare il servizio ufficiale. Non sono accessi diretti. SPID/CIE resta esterno e non importa dati nel registro interno.
 
-[Verifiche e limiti del confronto](docs/confronto-0.9.40.md)
+[Verifiche e limiti del confronto](docs/confronti/confronto-0.9.40.md)
 
 ## 0.9.30 Beta · Inventario REA
 
-[Inventario della build Android 7402](docs/inventario-7402.md) con le impronte dei cinque pacchetti e la copertura verificata. La sintesi è disponibile anche offline nella demo in Profilo → Impostazioni → Versione applicazione → Inventario REA.
+[Inventario della build Android 7402](docs/rea/inventario-7402.md) con le impronte dei cinque pacchetti e la copertura verificata. La sintesi è disponibile anche offline nella demo in Profilo → Impostazioni → Versione applicazione → Inventario REA.
 
 ## 0.9.27 Beta · Confronto con l’originale
 
-[Leggi il confronto con ClasseViva 5.13.2](docs/confronto-0.9.27.md) per le differenze osservate nel video, la mappa dei 73 riferimenti e i limiti delle prove. Nella demo trovi la sintesi in Impostazioni → Versione applicazione → Confronto con l’originale. Corretto il numero versione nella demo.
+[Leggi il confronto con ClasseViva 5.13.2](docs/confronti/confronto-0.9.27.md) per le differenze osservate nel video, la mappa dei 73 riferimenti e i limiti delle prove. Nella demo trovi la sintesi in Impostazioni → Versione applicazione → Confronto con l’originale. Corretto il numero versione nella demo.
 
 ## 0.9.26 Beta · Valutazioni
 
@@ -263,7 +261,7 @@ Apri **Menu → Il mio registro · Dati reali → Apri web.spaggiari.eu**. Selez
 
 Il registro personale usa una vista locale separata dalla demo. Nella 0.4.0 i voti non sono disponibili offline. La WebView del portale gestisce la sessione. Le altre funzioni della demo restano simulate. La lettura dipende dalle API web non ufficialmente documentate e dagli accessi supportati da web.spaggiari.eu. Test con dati fittizi, senza account scolastici reali.
 
-Per ripetere i controlli del profilo personale con dati sintetici usa `node tests/live.cjs` con Playwright Core e Chrome. Per i casi di errore usa `node tests/registro.cjs`.
+Per ripetere i controlli del profilo personale con dati sintetici usa `node tests/web/live.cjs` con Playwright Core e Chrome. Per i casi di errore usa `node tests/web/registro.cjs`.
 
 ## 0.3.0 Beta · Il mio registro
 
@@ -275,11 +273,11 @@ Dal Menu tocca **Il mio registro · Dati reali** e poi **Apri web.spaggiari.eu**
 
 È una beta indipendente. L’app richiede Internet. Il lettore usa richieste GET sul dominio di Spaggiari e non invia i dati a un server intermedio. Il portale gestisce la sessione in una WebView. Sono supportati solo accessi che restano su web.spaggiari.eu. Le API descritte dalla [community](https://github.com/open-viva/endpoints) possono cambiare. Verifica sperimentale con risposte simulate, senza account scolastici reali.
 
-Per eseguire i test del lettore usa `node tests/registro.cjs`. Il workflow Prova Android sostituisce le risposte di rete con esempi locali solo nella copia temporanea dei sorgenti dell’emulatore.
+Per eseguire i test del lettore usa `node tests/web/registro.cjs`. Il workflow Prova Android sostituisce le risposte di rete con esempi locali solo nella copia temporanea dei sorgenti dell’emulatore.
 
 ## Beta 0.2.0
 
-<img src="docs/menu.png" width="30%" alt="Menu"> <img src="docs/mensa.png" width="30%" alt="Mensa"> <img src="docs/pagamenti.png" width="30%" alt="Pagamenti">
+<img src="docs/screenshots/demo/menu.png" width="30%" alt="Menu"> <img src="docs/screenshots/demo/mensa.png" width="30%" alt="Mensa"> <img src="docs/screenshots/demo/pagamenti.png" width="30%" alt="Pagamenti">
 
 - **Servizi**. Il Menu raccoglie mensa, pagamenti, scrutini, documenti, progettazione didattica, badge e contenuti Extra. Per la mensa di prova sono disponibili alcuni giorni tra ottobre e novembre 2024.
 - **Didattica e registro**. Apri il dettaglio del compito dalla data, consulta le cartelle, le medie per materia e il calendario delle assenze.
@@ -287,4 +285,4 @@ Per eseguire i test del lettore usa `node tests/registro.cjs`. Il workflow Prova
 - **Profilo**. Le schermate di accesso mostrano profili e contatti fittizi. Non inserire dati reali. I promemoria e le scelte di notifica sono locali. Non vengono inviati messaggi.
 - **Limiti**. La demo non contatta il registro, non apre la fotocamera e non produce badge validi, pagamenti o firme reali. La disposizione dei comandi e le funzioni abilitate per ciascuna scuola richiedono ancora un confronto diretto con l’app.
 
-La [tabella di copertura](docs/copertura.md) elenca i 73 riferimenti di pagina individuati tra i 257 riferimenti statici. Alcuni condividono la stessa destinazione nella demo. I nomi delle classi non bastano a ricostruire gli stati o le schermate originali. Per ripetere i controlli locali aggiuntivi usa `node tests/services.cjs` dalla radice dopo aver installato Playwright Core.
+La [tabella di copertura](docs/rea/copertura.md) elenca i 73 riferimenti di pagina individuati tra i 257 riferimenti statici. Alcuni condividono la stessa destinazione nella demo. I nomi delle classi non bastano a ricostruire gli stati o le schermate originali. Per ripetere i controlli locali aggiuntivi usa `node tests/web/services.cjs` dalla radice dopo aver installato Playwright Core.

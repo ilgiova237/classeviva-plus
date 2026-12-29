@@ -65,7 +65,7 @@ const url = pathToFileURL(path.resolve("app/src/main/assets/index.html")).href;
         const targets = await check(route);
         if (width === 390 && process.env.SCREENSHOTS && shots.includes(route))
           await p.screenshot({
-            path: "docs/" + route.replace("/", "-") + ".png",
+            path: "docs/screenshots/demo/" + route.replace("/", "-") + ".png",
           });
         for (const t of targets) queue.add(t);
         assert.ok(queue.size < 240);
@@ -73,7 +73,7 @@ const url = pathToFileURL(path.resolve("app/src/main/assets/index.html")).href;
       console.log(width, queue.size, "routes");
       const referenceRoutes = [
         ...require("node:fs")
-          .readFileSync("docs/copertura.md", "utf8")
+          .readFileSync("docs/rea/copertura.md", "utf8")
           .matchAll(/\x60#([a-z0-9/]+)\x60/g),
       ].map((m) => m[1]);
       assert.equal(referenceRoutes.length, 73);

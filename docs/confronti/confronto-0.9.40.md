@@ -1,6 +1,6 @@
 # Riscontri della 0.9.40
 
-Il riferimento è l’[archivio della build 7402](inventario-7402.md) e la registrazione Android in tema scuro. Il confronto della [0.9.27](confronto-0.9.27.md) rimane come riferimento storico.
+Il riferimento è l’[archivio della build 7402](../rea/inventario-7402.md) e la registrazione Android in tema scuro. Il confronto della [0.9.27](confronto-0.9.27.md) rimane come riferimento storico.
 
 ## Uso dell’archivio
 

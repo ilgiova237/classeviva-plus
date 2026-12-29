@@ -1,169 +1,169 @@
 @font-face {
   font-family: MaterialIcons;
-  src: url("MaterialIcons-Regular.otf");
+  src: url("../fonts/MaterialIcons-Regular.otf");
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: font_awesome_regular;
-  src: url("font_awesome_regular.otf");
+  src: url("../fonts/font_awesome_regular.otf");
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: font_awesome_solid;
-  src: url("font_awesome_solid.otf");
+  src: url("../fonts/font_awesome_solid.otf");
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: font_awesome_duotone;
-  src: url("font_awesome_duotone.otf");
+  src: url("../fonts/font_awesome_duotone.otf");
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: CupertinoIcons;
-  src: url("CupertinoIcons.ttf");
+  src: url("../fonts/CupertinoIcons.ttf");
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: cvv_icons;
-  src: url("cvv_icons.ttf");
+  src: url("../fonts/cvv_icons.ttf");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: gs_icons;
-  src: url("gs_icons.ttf");
+  src: url("../fonts/gs_icons.ttf");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: BentonSansPro;
-  src: url("BentonSansPro-Light.otf");
+  src: url("../fonts/BentonSansPro-Light.otf");
   font-weight: 300;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: BentonSansPro;
-  src: url("BentonSansPro-LightItalic.otf");
+  src: url("../fonts/BentonSansPro-LightItalic.otf");
   font-weight: 300;
   font-style: italic;
   font-display: swap;
 }
 @font-face {
   font-family: BentonSansPro;
-  src: url("BentonSansPro-Book.otf");
+  src: url("../fonts/BentonSansPro-Book.otf");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: BentonSansPro;
-  src: url("BentonSansPro-BookItalic.otf");
+  src: url("../fonts/BentonSansPro-BookItalic.otf");
   font-weight: 400;
   font-style: italic;
   font-display: swap;
 }
 @font-face {
   font-family: BentonSansPro;
-  src: url("BentonSansPro-Medium.otf");
+  src: url("../fonts/BentonSansPro-Medium.otf");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: BentonSansPro;
-  src: url("BentonSansPro-MediumItalic.otf");
+  src: url("../fonts/BentonSansPro-MediumItalic.otf");
   font-weight: 500;
   font-style: italic;
   font-display: swap;
 }
 @font-face {
   font-family: BentonSansPro;
-  src: url("BentonSansPro-Bold.otf");
+  src: url("../fonts/BentonSansPro-Bold.otf");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: BentonSansPro;
-  src: url("BentonSansPro-BoldItalic.otf");
+  src: url("../fonts/BentonSansPro-BoldItalic.otf");
   font-weight: 700;
   font-style: italic;
   font-display: swap;
 }
 @font-face {
   font-family: Gilroy;
-  src: url("Gilroy-Regular.otf");
+  src: url("../fonts/Gilroy-Regular.otf");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: Gilroy;
-  src: url("Gilroy-RegularItalic.otf");
+  src: url("../fonts/Gilroy-RegularItalic.otf");
   font-weight: 400;
   font-style: italic;
   font-display: swap;
 }
 @font-face {
   font-family: Gilroy;
-  src: url("Gilroy-Medium.otf");
+  src: url("../fonts/Gilroy-Medium.otf");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: Gilroy;
-  src: url("Gilroy-MediumItalic.otf");
+  src: url("../fonts/Gilroy-MediumItalic.otf");
   font-weight: 500;
   font-style: italic;
   font-display: swap;
 }
 @font-face {
   font-family: Gilroy;
-  src: url("Gilroy-SemiBold.otf");
+  src: url("../fonts/Gilroy-SemiBold.otf");
   font-weight: 600;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: Gilroy;
-  src: url("Gilroy-SemiBoldItalic.otf");
+  src: url("../fonts/Gilroy-SemiBoldItalic.otf");
   font-weight: 600;
   font-style: italic;
   font-display: swap;
 }
 @font-face {
   font-family: Gilroy;
-  src: url("Gilroy-Bold.otf");
+  src: url("../fonts/Gilroy-Bold.otf");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: Gilroy;
-  src: url("Gilroy-BoldItalic.otf");
+  src: url("../fonts/Gilroy-BoldItalic.otf");
   font-weight: 700;
   font-style: italic;
   font-display: swap;
 }
 @font-face {
   font-family: Gilroy;
-  src: url("Gilroy-ExtraBold.otf");
+  src: url("../fonts/Gilroy-ExtraBold.otf");
   font-weight: 800;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: Gilroy;
-  src: url("Gilroy-ExtraBoldItalic.otf");
+  src: url("../fonts/Gilroy-ExtraBoldItalic.otf");
   font-weight: 800;
   font-style: italic;
   font-display: swap;

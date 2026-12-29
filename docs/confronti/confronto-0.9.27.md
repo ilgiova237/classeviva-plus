@@ -61,7 +61,7 @@ Il rapporto REA `inspect_dart_aot` è riferito allo stesso SHA-256 dello split A
 
 Dei 73 nomi con suffisso page o screen, 72 compaiono anche nell’elenco URI di REA. Il riferimento a grading_meetings_page è stato verificato nei byte dello split. Uno dei 73, splash_screen, è sotto models ed è distinto da dynamic_splash_screen. La lista è un inventario di nomi recuperati, non il grafo completo delle schermate raggiungibili.
 
-**Prove ripetibili.** Dalla radice del progetto con Chrome e playwright-core disponibili, eseguire `node tests/parity.cjs` e `node tests/live.cjs`. Il primo usa la [mappa storica](copertura.md) per controllare 61 destinazioni distinte a 320, 390 e 430 pixel CSS, contenuto, tema, larghezza e apertura del confronto. Il secondo naviga nel registro con dati fittizi. Sono prove della beta, non test eseguiti dentro l’originale.
+**Prove ripetibili.** Dalla radice del progetto con Chrome e playwright-core disponibili, eseguire `node tests/web/parity.cjs` e `node tests/web/live.cjs`. Il primo usa la [mappa storica](../rea/copertura.md) per controllare 61 destinazioni distinte a 320, 390 e 430 pixel CSS, contenuto, tema, larghezza e apertura del confronto. Il secondo naviga nel registro con dati fittizi. Sono prove della beta, non test eseguiti dentro l’originale.
 
 **Ancora da verificare.** Il video non documenta il tema chiaro originale, la prima autenticazione, il rinnovo della sessione, ogni stato vuoto o di errore, tutte le operazioni scolastiche e la temporizzazione delle animazioni. Per confronti geometrici e temporali servono lo stesso schermo, la stessa scala, dati equivalenti e azioni sincronizzate. Non viene attribuita una percentuale di somiglianza.
 

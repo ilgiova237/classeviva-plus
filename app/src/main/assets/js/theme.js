@@ -23,7 +23,7 @@ function preferences() {
   )
     .map(
       ([id, label]) =>
-        `<button data-mode="${id}" aria-pressed="${id === currentMode}"><img class="phone" alt="" src="theme_${id === "light" ? "white" : id}_prev.svg">${label}<span class="radio"></span></button>`,
+        `<button data-mode="${id}" aria-pressed="${id === currentMode}"><img class="phone" alt="" src="images/theme_${id === "light" ? "white" : id}_prev.svg">${label}<span class="radio"></span></button>`,
     )
     .join(
       "",
