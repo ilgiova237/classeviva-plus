@@ -8,6 +8,7 @@ const url = pathToFileURL(path.resolve("app/src/main/assets/index.html")).href;
   try {
     for (const width of [390, 320, 430]) {
       const p = await b.newPage({
+        deviceScaleFactor: process.env.SCREENSHOTS ? 3 : 1,
         viewport: { width, height: 844 },
         reducedMotion: "reduce",
         colorScheme: width === 430 ? "dark" : "light",
@@ -64,7 +65,7 @@ const url = pathToFileURL(path.resolve("app/src/main/assets/index.html")).href;
         await to(route);
         const targets = await check(route);
         if (width === 390 && process.env.SCREENSHOTS && shots.includes(route))
-          await p.screenshot({
+          await p.screenshot({ animations: "disabled",
             path: "docs/screenshots/demo/" + route.replace("/", "-") + ".png",
           });
         for (const t of targets) queue.add(t);

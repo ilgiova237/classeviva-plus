@@ -6,9 +6,9 @@ Consulta compiti, voti, assenze e comunicazioni dal telefono. ClasseViva+ è un 
 
 | Oggi | Valutazioni | Agenda |
 | :---: | :---: | :---: |
-| ![Compiti del giorno con spunte](docs/screenshots/0.9.74/today.png) | ![Valutazioni per materia e periodo](docs/screenshots/0.9.74/grades.png) | ![Eventi e compiti lungo la linea del tempo](docs/screenshots/0.9.74/agenda.png) |
+| [![Compiti del giorno con spunte](docs/screenshots/0.9.74/today.png)](docs/screenshots/0.9.74/today.png) | [![Valutazioni per materia e periodo](docs/screenshots/0.9.74/grades.png)](docs/screenshots/0.9.74/grades.png) | [![Eventi e compiti lungo la linea del tempo](docs/screenshots/0.9.74/agenda.png)](docs/screenshots/0.9.74/agenda.png) |
 
-*Registro della 0.9.74 in tema scuro, con dati inventati. Anteprime ottenute in Chrome offline.*
+*Registro della 0.9.74 in tema scuro, con dati inventati. Seleziona un’immagine per aprire il PNG a 1080 × 2340 pixel, acquisito in Chrome offline.*
 
 [Installazione](#installazione) · [Accesso](#accesso) · [Registro](#registro) · [Privacy](#privacy) · [Problemi frequenti](#problemi-frequenti) · [Sviluppo](#sviluppo)
 
@@ -131,6 +131,8 @@ node tests/web/graphics971.cjs
 node tests/web/services971.cjs
 node tests/rea/checklist.cjs
 ```
+
+Per rigenerare le tre immagini del README usa `node tests/web/screenshots.cjs`. Per le immagini della demo imposta la variabile di ambiente `SCREENSHOTS=1` ed esegui `node tests/web/ui.cjs` e `node tests/web/services.cjs`. Le acquisizioni usano densità 3×.
 
 Le prove Android con portale simulato sono definite nel [workflow dell’emulatore](.github/workflows/emulator.yml).
 

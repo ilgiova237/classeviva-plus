@@ -16,7 +16,9 @@ assert.equal(new Set(pairs.map(m => m[1])).size, 73);
   const errors = [];
   try {
     for (const [width, height, colorScheme] of [[390,845,"dark"],[320,700,"light"],[430,932,"dark"]]) {
-      const p = await b.newPage({viewport:{width,height},colorScheme,reducedMotion:"reduce"});
+      const p = await b.newPage({
+        deviceScaleFactor: process.env.AUDIT_DIR ? 3 : 1,
+        viewport:{width,height},colorScheme,reducedMotion:"reduce"});
       p.on("pageerror", e => errors.push(e.message));
       await p.goto(pathToFileURL(path.resolve("app/src/main/assets/index.html")).href);
       await p.locator(".splash").waitFor({state:"detached",timeout:6000});
@@ -38,7 +40,7 @@ assert.equal(new Set(pairs.map(m => m[1])).size, 73);
           errors.push([width,hash,result.width,result.appearance]);
         if (process.env.AUDIT_DIR && width === 390) {
           await p.evaluate(() => {document.getAnimations().forEach(x=>x.cancel());window.scrollTo(0,0)});
-          await p.screenshot({path:path.join(process.env.AUDIT_DIR,hash.slice(1).replaceAll("/","-")+".png")});
+          await p.screenshot({ animations: "disabled", path:path.join(process.env.AUDIT_DIR,hash.slice(1).replaceAll("/","-")+".png")});
         }
       }
       console.log(width,colorScheme,targets.length);

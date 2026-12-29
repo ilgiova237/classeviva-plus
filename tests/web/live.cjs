@@ -7,6 +7,7 @@ const { pathToFileURL } = require("node:url"),
   try {
     for (const width of [320, 390, 430]) {
       const p = await b.newPage({
+        deviceScaleFactor: process.env.PREVIEW ? 3 : 1,
         viewport: { width, height: 844 },
         reducedMotion: width === 320 ? "reduce" : "no-preference",
       });
@@ -91,7 +92,7 @@ const { pathToFileURL } = require("node:url"),
         await p.waitForTimeout(500);
         assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
         if (process.env.PREVIEW && width !== 320)
-          await p.screenshot({
+          await p.screenshot({ animations: "disabled",
             path: "../Anteprima-0950/" + n + width + ".png",
           });
       };

@@ -6,7 +6,10 @@ const { pathToFileURL } = require("node:url");
   const b = await chromium.launch({ channel: "chrome" });
   try {
     for (const width of [390, 320, 430]) {
-      const p = await b.newPage({ viewport: { width, height: 844 } });
+      const p = await b.newPage({
+        deviceScaleFactor: process.env.SCREENSHOTS ? 3 : 1,
+        viewport: { width, height: 844 },
+      });
       p.setDefaultTimeout(3500);
       const errors = [];
       p.on("pageerror", (e) => errors.push(e.message));
@@ -18,7 +21,7 @@ const { pathToFileURL } = require("node:url");
           document.getAnimations().filter(a => a.id === "route").map(a => a.finished),
         ));
         if (process.env.SCREENSHOTS && width === 390)
-          await p.screenshot({ path: "docs/screenshots/demo/" + name + ".png" });
+          await p.screenshot({ animations: "disabled", path: "docs/screenshots/demo/" + name + ".png" });
         assert.equal(
           await p.evaluate(() => document.body.scrollWidth),
           width,
