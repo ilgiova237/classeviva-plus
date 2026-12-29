@@ -1,5 +1,7 @@
 # Cronologia delle beta Android
 
+[Consulta i primi 94 commit in italiano](docs/commit-italiani.md)
+
 Le note descrivono le funzioni al momento della pubblicazione. Per installazione e accesso consulta la [guida aggiornata](README.md).
 
 ## 0.9.74 Beta · Schermate del registro
