@@ -41,6 +41,7 @@ const path=require("node:path");
         assert.match(await p.innerText("main .row:visible"),/Generale/);
         await p.click('.talk-months [data-period=""]');
       }
+      if(await p.isVisible(".toggle-search"))await p.click(".toggle-search");
       await p.click(".refine summary");
       await p.check('.refine input[value="'+flag+'"]');
       assert.equal(await p.locator("main .row:not([hidden])").count(),1,key);

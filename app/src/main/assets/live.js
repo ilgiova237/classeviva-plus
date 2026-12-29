@@ -595,6 +595,8 @@ function liveRender() {
   const page = term >= 0 ? "grades" : route === "disciplinary" ? "notes" :
     ["donations","paid"].includes(route) ? "payments" : route;
   document.body.dataset.screen = page;
+  document.body.classList.toggle("subpage",stack.length>1);
+  document.querySelector("nav").inert=stack.length>1;
   const all = profile.grades || [];
   const subjects = ["subjects","subject","grades"].includes(page) ? gradeSubjects(all) : [];
   const latest = page !== "today" && page !== "register" ? "" :
@@ -694,11 +696,11 @@ function liveRender() {
       '<a class="action launch" href="cvplus://scan">Scansione dal vivo</a><a class="action outline launch" href="cvplus://photo">Scatta foto</a><a class="action outline" href="cvplus://pick">Scegli immagine</a>';
   } else if (page === "account") {
     body =
-      accountCards() +
       [["schoolBadge","Visualizza Badge","id-card"],["scan","Scansiona QR Code","camera"],
        ["schoolInfo","Presentazione Scuola","institution"],["support","Assistenza","support"],
        ["previousYear","Anno precedente web","history"]].map(([key,text,glyph])=>
         '<a class="card account-option" href="#'+key+'">'+schoolIcon(glyph)+'<b>'+text+'</b></a>').join("") +
+      '<button class="profile-switch card"><span class="monogram">'+initials()+'</span><b>'+esc(profile.profile)+'</b><span>'+(profile.canOpenSecond?"Scegli profilo":"Profilo")+'</span></button>'+
       '<a class="card between" href="#preferences">' + schoolIcon("settings") +
       '<b>Aspetto del registro</b>' + arrow + '</a>' +
       (profile.slot === 2
@@ -822,10 +824,14 @@ function liveRender() {
     }
     body += portalLink();
   } else if (page==="reports"||page==="results"){
-    title="Pagelle e documenti";
-    more=serviceTabs(page,[["reports","Documenti"],["results","Scrutini"]]);
-    body=(page==="reports"?items("reports"):sectionSubset("reports",r=>r[4]==="report",
-      "Nessuno scrutinio riconosciuto. Aggiorna il registro o verifica sul portale."))+portalLink();
+    const results=page==="results";
+    title=results?"Scrutini":"Pagelle e documenti";
+    if(!results)more=serviceTabs(page,[["reports","Documenti"],["results","Scrutini"]]);
+    const empty=Array.isArray(profile.reports)&&!incompleteRead("reports")&&!profile.reports.some(r=>r[4]==="report");
+    body=!results?items("reports")+portalLink():
+      (empty?'<div class="service-empty chart-empty">'+schoolIcon("chart")+'<span>Pagina vuota</span></div>':
+        sectionSubset("reports",r=>r[4]==="report","Nessuno scrutinio riconosciuto."))+
+      '<a class="action outline" href="#reports">Tutti i documenti</a>'+portalLink();
   } else if(page==="justify"){
     title="Assenze";
     more=serviceTabs(page,excuseTabs);
@@ -891,7 +897,7 @@ function liveRender() {
   } else
     body =
       (page === "lessons" && profile.month
-        ? "<h3>" +
+        ? '<h3 class="lesson-period">' +
           profile.month.slice(4) +
           "/" +
           profile.month.slice(0, 4) +
@@ -911,7 +917,9 @@ function liveRender() {
       .map(([key,label]) => '<a href="#' + key + '" class="' +
         (page === key ? "active" : "") + '">' + label + '</a>').join("") + '</div>';
   }
-  const collapsible = ["grades","agenda","board","absences","homework","materials","talks","payments"].includes(page) && body.includes('class="row"');
+  const searchable=["grades","lessons","agenda","subject","absences","homework","board","messages",...Object.keys(services)].includes(page) && body.includes('class="row"');
+  const collapsible=searchable || (page==="agenda" && !profile.offline);
+  document.body.classList.toggle("can-search",collapsible);
   if (page === "payments") title = "PagoOnline";
   const back =
     stack.length > 1
@@ -930,18 +938,16 @@ function liveRender() {
     (page === "account"
       ? '<a href="#preferences" aria-label="Impostazioni">' + schoolIcon("settings") + '</a>'
       : page === "today"
-      ? '<div class="top-tools"><a href="cvplus://refresh" aria-label="Aggiorna">' +
-        schoolIcon("refresh") +
+      ? '<div class="top-tools"><a href="#support" aria-label="Assistenza">' +
+        schoolIcon("support") +
         '</a><a href="#agenda" aria-label="Agenda">' +
         schoolIcon("calendar-days") +
         '</a><a class="monogram" aria-label="Account" href="#account">' +
         initials() +
         "</a></div>"
-      : '<a class="header-refresh" href="cvplus://refresh" aria-label="Aggiorna">' +
-        schoolIcon("refresh") + "</a>") +
-    (remembered
-      ? '<a class="leave" href="cvplus://close" aria-label="Chiudi">' + schoolIcon("chevron-down") + '</a>'
-      : '<a href="cvplus://exit">Esci</a>') +
+      : "") +
+    (["menu","sync"].includes(page)?'<a class="header-refresh" href="cvplus://refresh" aria-label="Aggiorna">'+schoolIcon("refresh")+'</a>'+
+      (remembered?'<a class="leave" href="cvplus://close" aria-label="Chiudi">'+schoolIcon("chevron-down")+'</a>':""):"") +
     '</div><div class="account' +
     (profile.offline ? " offline" : "") +
     '">' +
@@ -953,20 +959,7 @@ function liveRender() {
     "</div>" +
     more;
   const main = document.querySelector("main");
-  if (
-    [
-      "grades",
-      "lessons",
-      "agenda",
-      "subject",
-      "absences",
-      "homework",
-      "board",
-      "messages",
-      ...Object.keys(services),
-    ].includes(page) &&
-    body.includes('class="row"')
-  ) {
+  if (searchable) {
     body =
       '<label class="finder">' +
       schoolIcon("search") +
@@ -1002,7 +995,7 @@ function liveRender() {
         .join("") +
       "</select>" +
       body;
-  if (page === "agenda" && body.includes('class="row"'))
+  if (page === "agenda" && searchable)
     body = '<div class="agenda-filters"><button class="agenda-subject" aria-haspopup="dialog">'+schoolIcon("book-open")+
       '<span>Materia</span></button><select class="agenda-kind" aria-label="Tipo di attività">'+
       '<option value="">Tutte le attività</option><option value="agenda">Agenda</option>'+
@@ -1013,7 +1006,7 @@ function liveRender() {
   document.body.classList.remove("search-open");
   if (page === "homework" && body.includes('class="row"'))
     body = '<button type="button" class="pick-subject" aria-haspopup="dialog">' +
-      schoolIcon("book-open") + '<span>Tutte le materie</span></button>' +
+      schoolIcon("book-open") + '<span>Materia</span></button>' +
       '<button class="pick-month" aria-haspopup="dialog">' + schoolIcon("calendar") +
       '<span>Tutti i mesi</span></button>' + body;
   const names = { ...services, ...labels, grades: "Valutazioni", agenda: "Agenda" };
@@ -1076,11 +1069,10 @@ function liveRender() {
     if(jump.value && jump.validity.valid)jump.nextElementSibling.href="cvplus://month/"+jump.value.replace("-","");
     else jump.nextElementSibling.removeAttribute("href");
   };
-  if(["materials","board","account"].includes(page))toolUI.files(main,profile);
-  if(page==="account" && profile.canOpenSecond){
-    const select=document.createElement("button");
-    select.className="action outline";
-    select.textContent="Scegli profilo";
+  if(["materials","board","account"].includes(page))toolUI.files(main,profile,page);
+  arrangeRegister(main,page);
+  if(page==="account"){
+    const select=main.querySelector(".profile-switch");
     select.onclick=()=>{
       const dialog=document.createElement("dialog");
       dialog.className="filters-sheet detail-sheet";
@@ -1090,7 +1082,7 @@ function liveRender() {
       document.body.append(dialog);
       openPanel(dialog);
     };
-    main.querySelector(".accounts")?.after(select);
+    select.setAttribute("aria-haspopup","dialog");
   }
   if(page==="sync" || page==="account")localDataSummary(main);
   const remaining=main.querySelector(".more-grades");
@@ -1142,7 +1134,7 @@ function liveRender() {
       );
     }
   }
-  if (!old || old.index !== next.index) {
+  if (!old || old.index !== next.index || (old.depth>1 && next.depth===1)) {
     document.querySelector("nav").innerHTML = pages
       .map(
         ([id, label, icon]) =>
@@ -1169,6 +1161,10 @@ function liveBack() {
   const sheet = document.querySelector("dialog[open]");
   if (sheet) {
     sheet.dismiss();
+    return true;
+  }
+  if(document.body.classList.contains("search-open")){
+    document.querySelector(".toggle-search")?.click();
     return true;
   }
   if (stack.length === 1) return false;
@@ -1220,9 +1216,18 @@ document.addEventListener("click", (event) => {
     const active = document.body.classList.toggle("search-open");
     search.setAttribute("aria-expanded",String(active));
     const input = document.querySelector(".finder input");
-    if (active) input.focus();
-    else {
+    if(active) {
+      window.scrollTo(0,0);
+      if(input && !/Android/.test(navigator.userAgent))input.focus({preventScroll:true});
+      else document.querySelector(".range-button")?.focus();
+    } else if(input) {
       input.value = "";
+      const kind = document.querySelector(".agenda-kind");
+      if(kind)kind.selectedIndex=0;
+      document.querySelectorAll(".refine input").forEach(i=>{
+        if(i.type==="checkbox")i.checked=false;
+        else i.value="";
+      });
       const filter = document.querySelector(".section-filter");
       if (filter && !["agenda","homework"].includes(document.body.dataset.screen)) filter.selectedIndex = 0;
       filterRows();
@@ -1272,6 +1277,7 @@ document.addEventListener("click", (event) => {
     return;
   }
   if (target === "back") {
+    document.body.classList.remove("search-open");
     liveBack();
     return;
   }
@@ -1478,7 +1484,7 @@ function pickSubject(button) {
   sheet.querySelector(".action").onclick = () => {
     const value = Number(sheet.querySelector("input:checked").value);
     button.dataset.subject = names[value-1] || "";
-    button.querySelector("span").textContent = button.dataset.subject || "Tutte le materie";
+    button.querySelector("span").textContent = button.dataset.subject || "Materia";
     filterRows();
     sheet.dismiss();
   };

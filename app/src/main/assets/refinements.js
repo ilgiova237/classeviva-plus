@@ -192,23 +192,20 @@ function refineDemo(page){
 function dailyIndex(main){
   const sections=[...main.querySelectorAll("section[data-daily]")];
   if(sections.length<2)return;
-  const rail=document.createElement("div");
-  rail.className="daily-index";
-  rail.setAttribute("role","group");
-  rail.setAttribute("aria-label","Attività del giorno");
   for(const section of sections){
+    const heading=section.querySelector("h3"),title=heading.firstChild;
     const button=document.createElement("button");
-    button.textContent=section.querySelector("h3").firstChild.textContent.trim()+" · "+section.querySelectorAll(".row").length;
+    heading.classList.add("daily-index");
+    button.textContent=title.textContent.trim();
     button.setAttribute("aria-pressed","false");
     button.onclick=()=>{
       const active=button.getAttribute("aria-pressed")==="true";
-      for(const b of rail.children)b.setAttribute("aria-pressed","false");
+      for(const b of main.querySelectorAll("h3.daily-index button"))b.setAttribute("aria-pressed","false");
       button.setAttribute("aria-pressed",String(!active));
       for(const s of sections)s.hidden=!active && s!==section;
     };
-    rail.append(button);
+    title.replaceWith(button);
   }
-  sections[0].before(rail);
 }
 function localDataSummary(main){
   const details=document.createElement("details");

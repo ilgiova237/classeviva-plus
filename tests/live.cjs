@@ -79,7 +79,13 @@ const { pathToFileURL } = require("node:url"),
             width !== 390,
           ],
         );
-      const click = async (selector) => p.locator(selector).first().click();
+      const click = async (selector) => {
+        if(selector.startsWith("nav ")){
+          for(let depth=0;depth<6 && await p.isVisible("body.subpage");depth++)
+            await p.click('header a[href="#back"]');
+        }
+        await p.locator(selector).first().click();
+      };
       const snap = async (n) => {
         await p.evaluate(() => document.fonts.ready);
         await p.waitForTimeout(500);
@@ -92,7 +98,7 @@ const { pathToFileURL } = require("node:url"),
       await send(data);
       assert.equal(
         await p.locator('header a[href="cvplus://close"]').count(),
-        width === 390 ? 0 : 1,
+        0,
       );
       assert.ok((await p.innerText("main")).includes("Sistemi"));
       await click(".daily-index button");
@@ -101,6 +107,7 @@ const { pathToFileURL } = require("node:url"),
       assert.ok(await p.locator("section[data-daily]:visible").count()>=3);
       await click('nav a[href="#menu"]');
       await snap("menu");
+      assert.equal(await p.locator('header a[href="cvplus://close"]').count(),width===390?0:1);
       assert.ok(await p.isVisible('a[href="cvplus://second"]'));
       await click('a[href="#services"]');
       await snap("servizi");
@@ -174,6 +181,7 @@ const { pathToFileURL } = require("node:url"),
           await snap("medie");
         } else {
           if (key === "board") {
+            await click(".toggle-search");
             assert.equal(await p.locator("#active-only").evaluate(el=>getComputedStyle(el).appearance),"none");
             await click(".refine summary");
             await p.check('.refine input[value="Da leggere"]');
@@ -311,6 +319,7 @@ const { pathToFileURL } = require("node:url"),
       assert.ok(await p.isVisible('a[href="#notes/0"]'));
       await click('a[href="#back"]');
       await click('a[href="#lessons"]');
+      await click(".toggle-search");
       await p.fill("input", "niente");
       assert.ok(await p.isVisible(".no-match"));
       await p.locator(".no-match img").evaluate((img) => img.decode());
@@ -338,7 +347,7 @@ const { pathToFileURL } = require("node:url"),
       assert.ok(await p.isVisible(".refresh-success"));
       assert.equal(
         await p.locator('header a[href="cvplus://close"]').count(),
-        width === 390 ? 0 : 1,
+        0,
       );
       assert.ok((await p.innerText("main")).includes("Poesia"));
       await click('nav a[href="#register"]');
@@ -382,6 +391,7 @@ const { pathToFileURL } = require("node:url"),
       await snap("agenda-materia");
       await p.getByRole("button",{name:"Algebra",exact:true}).click();
       await p.waitForSelector(".agenda-sheet",{state:"detached"});
+      await click(".toggle-search");
       await p.selectOption(".agenda-kind","lessons");
       assert.equal(await p.locator(".agenda-rail .row:visible").count(),0);
       await p.selectOption(".agenda-kind","homework");

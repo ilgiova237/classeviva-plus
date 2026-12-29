@@ -158,10 +158,10 @@ const toolUI=(()=>{
     input.oninput();
     link.onclick=e=>{if(!input.reportValidity()){e.preventDefault();e.stopPropagation();}};
   }
-  function files(main,data){
+  function files(main,data,page){
     const {t}=ctx();
     const items=[];
-    for(const key of ["board","materials"])for(const [id,r] of (data[key]||[]).entries()){
+    for(const key of (page==="account"?["board","materials"]:[page]))for(const [id,r] of (data[key]||[]).entries()){
       if(Array.isArray(r[4]))r[4].forEach((f,i)=>items.push({name:f[1],key,id,i,title:r[1]}));
     }
     const button=document.createElement("button");

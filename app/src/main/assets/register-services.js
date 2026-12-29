@@ -76,6 +76,28 @@ function showAgendaRange(encoded){
   openPanel(panel);
 }
 const tileReads={m:"grades",v:"grades",g:"grades",e:"agenda",l:"lessons",h:"homework",a:"absences",b:"board",t:"talks",n:"notes",r:"reports"};
+function arrangeRegister(main,page){
+  if(page==="absences" || page==="attendance"){
+    const libretto=document.querySelector('header .tabs a[href="#justify"]');
+    if(libretto){
+      libretto.className="action outline";
+      main.append(libretto);
+    }
+  }
+  const first=main.querySelector(".pick-subject");
+  if(page==="homework" && first){
+    const row=document.createElement("div");
+    row.className="work-picks";
+    first.before(row);
+    row.append(first,main.querySelector(".pick-month"),main.querySelector(".section-filter"));
+  }
+  const filters=main.querySelector(".agenda-filters");
+  if(page==="agenda" && filters){
+    filters.before(filters.querySelector(".agenda-kind"));
+    const month=main.querySelector(".month-picker");
+    if(month)filters.append(month);
+  }
+}
 function addRegisterTools(main,page){
   if(page==="canteen"||page==="pls")bindSchoolViews(main);
   if(page==="payments" && stack[stack.length-1]==="payments" && profile.payments?.length){
