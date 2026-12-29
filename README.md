@@ -8,6 +8,16 @@ Prototipo indipendente e non ufficiale dell’area studenti, con codice proprio 
 
 Il codice sorgente originale di ClasseViva+ è distribuito con [licenza MIT](LICENSE). Sono esclusi marchi, loghi, font, icone, illustrazioni, schermate, dipendenze e altre risorse di terzi, che restano soggetti ai rispettivi diritti. La licenza non concede accesso ai servizi Spaggiari. Grazie a Federico Scutariu per il permesso di adattare il passaggio a CieID di [Skoolio](https://github.com/scootymadethis/media-voti). Vedi i [crediti](THIRD_PARTY.md).
 
+## 0.9.74 Beta · Schermate del registro
+
+- La barra in basso resta nelle quattro sezioni principali. Nelle pagine interne usa la freccia Indietro.
+- In Oggi trovi Assistenza e puoi toccare il titolo di una sezione per isolarla. I controlli di aggiornamento e chiusura sono in Extra e Sincronizzazione.
+- In Agenda trovi subito materia e mese. La lente apre i filtri avanzati e la ricerca su tre mesi. In Compiti le schede sono raggruppate per data con la spunta a destra.
+- In Account trovi subito i comandi e una sola riga per il profilo. Scrutini si apre direttamente da Funzioni. Libretto Web è sotto l’elenco delle assenze.
+- Righe più compatte in Valutazioni e Lezioni. Bacheca e Materiali mostrano solo i propri allegati. In Account trovi l’elenco completo.
+
+[Scarica la beta](https://github.com/ilgiova237/classeviva-plus/releases/tag/v0.9.74) · [Confronto con la 0.9.73](docs/confronto-974.md)
+
 ## 0.9.73 Beta · Aggiornamento del registro
 
 - In Sincronizzazione trovi l’ora di lettura per sezione. I riquadri mostrano l’ora dei propri dati. L’orario è quello del telefono, non l’ultima modifica della scuola.

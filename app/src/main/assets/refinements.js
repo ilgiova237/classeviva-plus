@@ -70,7 +70,7 @@ function refineList(main,page) {
       else i.value="";
     });
     main.querySelectorAll(".section-filter,.agenda-kind").forEach(s=>s.selectedIndex=0);
-    for(const [name,title] of [["month","Mese"],["subject","Materia"]]){
+    for(const [name,title] of [["month","Tutti i mesi"],["subject","Materia"]]){
       const btn=main.querySelector(".pick-"+name);
       if(btn){delete btn.dataset[name];(btn.querySelector("span")||btn).textContent=title;}
     }

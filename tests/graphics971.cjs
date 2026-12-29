@@ -25,7 +25,7 @@ const path=require("node:path");
         icons.remove();
         return nodes.length;
       });
-      assert.equal(count,59);
+      assert.equal(count,60);
       await page.evaluate(()=>{
         const row=["2026-12-01","Mensa","","",[]];
         liveUpdate({identity:"trial",profile:"Demo",grades:[],agenda:[],board:[row]},"09:00");

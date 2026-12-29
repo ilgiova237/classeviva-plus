@@ -17,9 +17,14 @@ body[data-screen="homework"] main .work-picks > :is(button,select) {
   min-width:0;width:100%;margin:0;justify-content:center;gap:4px;padding:6px;font-size:12px;text-overflow:ellipsis
 }
 .work-picks button span,.agenda-subject span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body[data-screen="grades"] main .row {min-height:64px;padding:9px 12px;gap:10px}
+body[data-screen="grades"] main .row {min-height:58px;padding:7px 12px;gap:10px;margin-bottom:6px}
 body[data-screen="grades"] main .row .badge {width:58px;height:34px}
-body[data-screen="lessons"] main .row {min-height:64px;padding-block:10px}
+body[data-screen="lessons"] main .row {min-height:58px;padding-block:9px;margin-bottom:6px}
+body[data-screen="lessons"] main .row > svg {display:none}
+body[data-screen="lessons"] main .row :is(small,p) {display:inline;font-size:11px;line-height:1.35;white-space:nowrap}
+body[data-screen="lessons"] main .row p:not(:empty)::before {content:" · "}
+body[data-screen="lessons"] main .row > div {min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-screen="lessons"] main .row b {display:block;white-space:normal}
 body[data-screen="payments"] header .tabs a {flex:1 1 auto;padding-inline:5px;font-size:12px}
 body[data-screen="account"] .profile-switch {
   display:flex;align-items:center;gap:10px;width:100%;color:inherit;text-align:left;font:inherit;font-size:14px
@@ -27,7 +32,10 @@ body[data-screen="account"] .profile-switch {
 .profile-switch b {overflow-wrap:anywhere;flex:1}
 .profile-switch span:last-child {font-size:12px;color:var(--accent,var(--red))}
 .profile-switch .monogram {background:var(--red);color:white;display:grid;place-items:center;width:34px;height:34px;border-radius:50%}
-body[data-screen="results"] .chart-empty {min-height:55vh;display:grid;place-content:center;justify-items:center;gap:20px}
+body:is([data-screen="talks"],[data-screen="payments"],[data-screen="results"]) main .service-empty {
+  min-height:calc(100vh - 145px);padding-bottom:6vh
+}
+body[data-screen="results"] .chart-empty {display:grid;place-content:center;justify-items:center;gap:20px}
 .chart-empty .glyph {font-size:70px}
 body[data-screen="today"] h3.daily-index {align-items:center;justify-content:space-between;overflow:visible;padding:0}
 body[data-screen="today"] h3.daily-index button {color:inherit;background:transparent;font:inherit;border:0;padding:5px 0;min-height:36px}
@@ -37,11 +45,18 @@ body[data-screen="register"] .tile-refresh > span:last-child {display:none}
 @media (max-width:340px) {
   body[data-screen="homework"] main .work-picks > :is(button,select) {font-size:11px;padding-inline:3px}
   .agenda-filters .month-picker summary {font-size:12px}
+  body[data-screen] header .grade-tabs a {padding-inline:10px;font-size:12px}
 }
 body[data-screen="today"] main section[data-daily] h3 a {
-  border-radius:20px;background:var(--red);color:white;padding:7px 12px;line-height:1.15
+  border-radius:20px;color:var(--accent,var(--red));border:1px solid currentColor;padding:7px 12px;line-height:1.15
 }
-body[data-screen="menu"] .extra-cover {min-height:calc(100vh - 155px)}
+body[data-screen="menu"] .extra-cover {min-height:calc(100vh - 98px)}
 body[data-screen="agenda"] .agenda-filters .month-picker:not([open]) {border-radius:24px}
-body[data-screen="homework"] main .work-picks > select {padding-inline:3px;font-size:11px}
-body:is([data-screen="paid"],[data-screen="donations"]) header .tabs a {flex:1 1 auto;padding-inline:5px;font-size:12px}
+body[data-screen="homework"] main .work-picks > select {
+  appearance:none;text-align:center;cursor:pointer;padding-inline:3px
+}
+body[data-screen="homework"] .homework-rail .row {padding:12px;gap:8px;align-items:flex-start}
+body[data-screen="homework"] .homework-rail .row p {display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+body[data-screen="homework"] .homework-rail .row > div {min-width:0}
+body[data-screen="today"] .row:has(+.read-homework) {margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0;padding-bottom:0}
+body[data-screen="today"] .read-homework {margin:0 0 8px;width:100%;text-align:right;background:var(--surface);border-radius:0 0 12px 12px}

@@ -104,6 +104,28 @@ const path=require("node:path");
    assert.match(await page.innerText(".fetch-times"),/10:17/);
    await click("details.stale summary");
    assert.ok(await page.isVisible('details.stale [href="cvplus://tile/absences"]'));
+   await send({...base,homework:[
+    [date,"Italiano","","Lettura","1",false],["2024-01-03","Arte","","Ritratto","2",true],
+    [date,"Matematica","","Ripasso","3",true]
+   ],materials:[[date,"Scheda","","",[[0,"Esercizi.pdf"]]]]});
+   await goto("homework");
+   assert.equal(await page.locator(".homework-rail section").count(),2);
+   assert.equal(await page.locator(".task-state.done").count(),2);
+   const tops=await page.locator(".work-picks > *").evaluateAll(nodes=>nodes.map(el=>el.offsetTop));
+   assert.equal(tops.length,3);
+   assert.equal(new Set(tops).size,1);
+   await page.selectOption(".section-filter","1");
+   assert.equal(await page.locator(".homework-rail section:visible").count(),1);
+   await click(".toggle-search");
+   await page.fill(".finder input","assente");
+   assert.ok(await page.isVisible(".no-match"));
+   await click(".toggle-search");
+   assert.ok(await page.isVisible('a[href="#homework/0"]'));
+   assert.equal(await page.locator(".homework-rail .row:visible").count(),1);
+   for(const [key,total] of [["board",1],["materials",1],["account",2]]){
+     await goto(key);
+     assert.equal(await page.innerText(".file-browser"),"Allegati · "+total);
+   }
    await send({...base,offline:true});
    await goto("register");
    assert.equal(await page.locator(".tile-refresh").count(),0);
