@@ -869,7 +869,7 @@ function liveRender() {
     else {
       const byStatus = new Map();
       profile.absences.forEach((row,index)=>{
-        const status=["Rifiutata","Da giustificare","In attesa","Giustificato"].find(s=>row[2].includes(s)) || "Altri eventi";
+        const status=absenceState(row);
         if (!byStatus.has(status)) byStatus.set(status,[]);
         byStatus.get(status).push(index);
       });

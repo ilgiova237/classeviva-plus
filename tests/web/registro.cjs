@@ -235,6 +235,9 @@ async function run(profile, grades, week, site = origin, more = [], retryStatus,
   const report=await scoped("reports",{schoolReports:[{title:"Finale",outcomeDesc:"Ammesso",subjects:[{subjectDesc:"Storia",grade:8}]}]});
   assert.equal(report.calls.length,2);
   assert.equal(report.value.reports[0][6][0][1],"8");
+  const mixed=await scoped("talks",{talks:[{booked:"1",availableSeats:"0"}]},{overallTalks:[{booked:true,cancelled:"true",availableSeats:"-1"}]});
+  assert.ok(mixed.value.talks.some(r=>r[5]==="Annullato"&&r[6]===null));
+  assert.ok(mixed.value.talks.some(r=>r[5]==="Prenotato"&&r[6]===0));
   const talks=await scoped("talks",{talks:[{booked:true,availableSeats:0}]},{overallTalks:[{cancelled:true}]});
   assert.equal(talks.calls.length,3);
   assert.equal(talks.value.talks[0][5],"Prenotato");

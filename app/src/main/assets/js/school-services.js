@@ -11,12 +11,16 @@ function serviceTabs(active,choices){
     '<a href="#'+id+'" '+(active===id?'class="active" aria-current="page"':'')+'>'+text+'</a>').join("")+'</div>';
 }
 const excuseTabs=[["absences","Assenze"],["attendance","Statistiche"],["justify","Libretto Web"]];
+const stages=["Da giustificare","Rifiutata","In attesa","Da verificare","Giustificato"];
+function absenceState(row){
+  const parts=row[2]?.split(" · ")||[];
+  return stages.find(s=>parts.includes(s))||"Altri eventi";
+}
 function justifications(){
-  const stages=["Da giustificare","Rifiutata","In attesa","Da verificare","Giustificato"];
   if(!profile.absences?.length)return sectionSubset("absences",()=>true,"Nessun evento nel periodo.");
   const groups=new Map([...stages,"Altri eventi"].map(s=>[s,[]]));
   profile.absences.forEach((row,i)=>{
-    const state=stages.find(s=>row[2]?.split(" · ").includes(s));
+    const state=absenceState(row);
     groups.get(state||"Altri eventi").push(i);
   });
   return [...groups].map(([label,ids])=>!ids.length?"":'<section class="event-group'+

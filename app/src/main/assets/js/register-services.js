@@ -212,6 +212,13 @@ function additionalFields(sheet,key,r){
     line("Materia",r[7]);
     line("Prenotazione",r[5]||(toolUI.ctx().lang==="en"?"Check school portal":"Da verificare sul portale"));
     if(Number.isInteger(r[6]))line("Posti indicati",r[6]);
+    const en=toolUI.ctx().lang==="en";
+    const hint=document.createElement("p");
+    hint.className="booking-guidance";
+    if(r[5]==="Prenotato")hint.textContent=en?"Check the booking on the portal before changing it.":"Controlla la prenotazione sul portale prima di modificarla.";
+    else if(r[5]==="Annullato")hint.textContent=en?"Cancelled. Check new dates on the portal.":"Prenotazione annullata. Verifica le nuove date sul portale.";
+    else if(r[6]===0)hint.textContent=en?"No seats shown. Check again on the portal.":"Nessun posto indicato come libero. Ricontrolla sul portale.";
+    if(hint.textContent)sheet.append(hint);
   }
   if(key==="payments")line("Residuo calcolato",r[7]);
 }
@@ -303,9 +310,13 @@ function refreshSummary(){
     const r=profile[key][id];
     const missing=en?"Not specified":"Non indicato";
     if(key==="talks")add([r[4],r[5]].filter(Boolean).join(" · ")||missing);
-    if(key==="absences")add(r[2]||missing);
+    if(key==="absences")add(absenceState(r));
     if(key==="reports")add(r[5]||missing);
-    if(key==="payments")add(r[7]?(en?"Balance available":"Residuo disponibile"):missing);
+    if(key==="payments"){
+      const balance=/^(\d+(?:,\d{1,2})?) €$/.exec(r[7]);
+      add(!balance?missing:Number(balance[1].replace(",","."))>0?
+        (en?"Outstanding balance":"Con residuo"):(en?"Zero balance":"Residuo zero"));
+    }
     total++;
   }
   summary.querySelector("summary").textContent=(en?"Visible entries":"Riepilogo voci visibili")+" · "+total;
@@ -324,10 +335,11 @@ function schoolUpdates(before,after){
     const valid=p=>Array.isArray(p[key])&&!p.stale?.[key]&&!p.partial?.includes(key)&&!p.interrupted?.includes(key);
     if(!valid(before)||!valid(after))continue;
     const identity=r=>JSON.stringify([r[id],r[0],r[1],key==="talks"?r[4]:""]);
-    const old=new Map(before[key].filter(r=>r[id]).map(r=>[identity(r),r[state]]));
+    const statusOf=r=>key==="absences"?absenceState(r):r[state];
+    const old=new Map(before[key].filter(r=>r[id]).map(r=>[identity(r),statusOf(r)]));
     for(const r of after[key]){
       const prev=old.get(identity(r));
-      if(prev&&r[state]&&prev!==r[state])changes.push([r[1],r[state]]);
+      if(prev&&statusOf(r)&&prev!==statusOf(r))changes.push([r[1],statusOf(r)]);
     }
   }
   return changes;

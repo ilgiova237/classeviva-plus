@@ -39,7 +39,7 @@ const assert = require("node:assert/strict");
       }, screen);
       await page.waitForSelector("main .row");
       await page.screenshot({
-        path: "docs/screenshots/0.9.74/" + screen + ".png",
+        path: "docs/screenshots/0.9.75/" + screen + ".png",
         animations: "disabled", scale: "device",
       });
     }

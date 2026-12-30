@@ -213,6 +213,8 @@
     if (Array.isArray(talks?.talks) !== Array.isArray(meetings?.overallTalks))
       partial.push("talks");
     const reportSet=new Set(list(docs?.schoolReports));
+    const confirmed=value=>/^(true|1)$/i.test(String(value).trim());
+    const seatCount=value=>/^\d+$/.test(String(value).trim()) && Number.isSafeInteger(Number(value)) ? Number(value) : null;
     const generalTalks=new Set(list(meetings?.overallTalks));
     const resultData = {
       interrupted, partial,
@@ -278,7 +280,7 @@
         list(x.subjects)
           .map((y) => clean(y.description))
           .join(", "),
-        x.hasOpenTalks ? "Colloqui aperti" : "Nessun colloquio aperto",
+        confirmed(x.hasOpenTalks) ? "Colloqui aperti" : "Nessun colloquio aperto",
       ]),
       talks:
         Array.isArray(talks?.talks) || Array.isArray(meetings?.overallTalks)
@@ -290,8 +292,8 @@
                 join(x.frameTimeRange || x.time, x.framePlace),
                 clean(x.message),
                 generalTalks.has(x)?"Generale":"Individuale",
-                x.cancelled===true?"Annullato":x.booked===true?"Prenotato":clean(x.statusDesc),
-                Number.isInteger(x.availableSeats)&&x.availableSeats>=0?x.availableSeats:null,
+                confirmed(x.cancelled)?"Annullato":confirmed(x.booked)?"Prenotato":clean(x.statusDesc),
+                seatCount(x.availableSeats),
                 clean(x.subjectDesc),clean(x.talkId || x.evtId),
               ],
             )
