@@ -2,36 +2,36 @@
 
 Consulta compiti, voti, assenze e comunicazioni dal telefono. ClasseViva+ è un progetto indipendente e non ufficiale per studenti e famiglie. Puoi provare l’interfaccia senza account oppure collegare il registro della scuola.
 
-**[Scarica l’APK firmato · 0.9.74 Beta](https://github.com/ilgiova237/classeviva-plus/releases/download/v0.9.74/ClasseVivaPlus-0.9.74.apk)** · [Tutte le versioni](https://github.com/ilgiova237/classeviva-plus/releases) · [Cronologia](CHANGELOG.md)
+**[Scarica l’APK firmato · 0.9.75 Beta](https://github.com/ilgiova237/classeviva-plus/releases/download/v0.9.75/ClasseVivaPlus-0.9.75.apk)** · [Tutte le versioni](https://github.com/ilgiova237/classeviva-plus/releases) · [Cronologia](CHANGELOG.md)
 
 | Oggi | Valutazioni | Agenda |
 | :---: | :---: | :---: |
-| [![Compiti del giorno con spunte](docs/screenshots/0.9.74/today.png)](docs/screenshots/0.9.74/today.png) | [![Valutazioni per materia e periodo](docs/screenshots/0.9.74/grades.png)](docs/screenshots/0.9.74/grades.png) | [![Eventi e compiti lungo la linea del tempo](docs/screenshots/0.9.74/agenda.png)](docs/screenshots/0.9.74/agenda.png) |
+| [![Compiti del giorno con spunte](docs/screenshots/0.9.75/today.png)](docs/screenshots/0.9.75/today.png) | [![Valutazioni per materia e periodo](docs/screenshots/0.9.75/grades.png)](docs/screenshots/0.9.75/grades.png) | [![Eventi e compiti lungo la linea del tempo](docs/screenshots/0.9.75/agenda.png)](docs/screenshots/0.9.75/agenda.png) |
 
-*Registro della 0.9.74 in tema scuro, con dati inventati. Seleziona un’immagine per aprire il PNG a 1080 × 2340 pixel, acquisito in Chrome offline.*
+*Registro della 0.9.75 in tema scuro, con dati inventati. Seleziona un’immagine per aprire il PNG a 1080 × 2340 pixel, acquisito in Chrome offline.*
 
 [Installazione](#installazione) · [Accesso](#accesso) · [Registro](#registro) · [Privacy](#privacy) · [Problemi frequenti](#problemi-frequenti) · [Sviluppo](#sviluppo)
 
 ## Installazione
 
-1. Da un telefono con **Android 8.0 o successivo**, scarica il file `ClasseVivaPlus-0.9.74.apk` dal link qui sopra.
+1. Da un telefono con **Android 8.0 o successivo**, scarica il file `ClasseVivaPlus-0.9.75.apk` dal link qui sopra.
 2. Apri il file. Se Android lo richiede, autorizza l’installazione dalla sorgente usata per il download. Puoi revocare il permesso subito dopo.
-3. Per aggiornare dalla 0.9.73 scegli **Aggiorna** e lascia installata la versione precedente. Disinstallare l’app cancella i dati locali.
+3. Per aggiornare dalla 0.9.74 scegli **Aggiorna** e lascia installata la versione precedente. Disinstallare l’app cancella i dati locali.
 
-La 0.9.74 usa lo stesso certificato della 0.9.73. Se avevi scelto di mantenere l’accesso, l’aggiornamento conserva la sessione salvata. La scuola o il gestore dell’identità possono comunque richiedere una nuova autenticazione.
+La 0.9.75 usa lo stesso certificato della 0.9.74. Se avevi scelto di mantenere l’accesso, l’aggiornamento conserva la sessione salvata. La scuola o il gestore dell’identità possono comunque richiedere una nuova autenticazione.
 
 <details>
 <summary>Identificativo e verifica del download</summary>
 
 - Pacchetto Android `it.classevivaplus.demo`
-- Versione `0.9.74` · codice `55`
+- Versione `0.9.75` · codice `56`
 - SHA-256 dell’APK firmato
 
 ```text
-1be82e8ba50c374d5e545097414ad78e9c120b623645a036533a0b67c2b77897
+3523075ca58eb685bbcb3de3ffca709bace588b5f001fa6d375e4fc4041059da
 ```
 
-Per verificare il file su Windows, esegui `Get-FileHash .\ClasseVivaPlus-0.9.74.apk` nella cartella del download. Confronta il risultato con il valore qui sopra.
+Per verificare il file su Windows, esegui `Get-FileHash .\ClasseVivaPlus-0.9.75.apk` nella cartella del download. Confronta il risultato con il valore qui sopra.
 
 </details>
 
@@ -56,7 +56,7 @@ La beta apre le pagine di accesso in una WebView dedicata. Il lettore usa la ses
 
 ## Registro
 
-| Sezione | Cosa puoi fare nella 0.9.74 |
+| Sezione | Cosa puoi fare nella 0.9.75 |
 | --- | --- |
 | **Oggi** | Cambia giorno, espandi un compito o tocca il titolo di una sezione per isolarla. Toccalo di nuovo per rivedere tutto. |
 | **Dashboard** | Usa la matita per scegliere e riordinare i riquadri. La freccia circolare aggiorna il singolo riquadro. |
@@ -95,10 +95,10 @@ Chi può usare il telefono sbloccato può consultare i profili salvati. Da Andro
 
 Per [segnalare un problema](https://github.com/ilgiova237/classeviva-plus/issues), indica versione dell’app, versione Android, schermata e passaggi per riprodurlo. Usa dati dimostrativi e oscura nomi, voti, identificativi, QR e notifiche. Non pubblicare credenziali, cookie o codici di accesso.
 
-## Verifiche della 0.9.74
+## Verifiche della 0.9.75
 
-- **Android 14** — [Navigazione, allegati e notifiche](https://github.com/ilgiova237/classeviva-plus/actions/runs/52501794310) e [aggiornamento dalla 0.9.73](https://github.com/ilgiova237/classeviva-plus/actions/runs/52501800100) su emulatore con dati simulati.
-- **Interfaccia** — [Confronto prima e dopo](docs/confronti/confronto-0.9.74.md) su 26 viste, quattro larghezze e due temi. Il riferimento visivo è una registrazione in tema scuro su Galaxy A55. Restano differenze nelle illustrazioni di Extra e nei comandi aggiuntivi.
+- **Android 14** — [Accesso simulato](https://github.com/ilgiova237/classeviva-plus/actions/runs/52807947848), [scanner e avvisi](https://github.com/ilgiova237/classeviva-plus/actions/runs/52807957663) e [aggiornamento dalla 0.9.74](https://github.com/ilgiova237/classeviva-plus/actions/runs/52808253564) su emulatore con dati simulati.
+- **Interfaccia** — [Confronto prima e dopo](docs/confronti/confronto-0.9.75.md) su sette viste in tema scuro a 1080 × 2340 pixel. Il riferimento visivo è una registrazione in tema scuro su Galaxy A55. Restano differenze nelle illustrazioni di Extra e nei comandi aggiuntivi.
 - **REA** — L’[inventario della build 7402](docs/rea/inventario-7402.md) e la [checklist](docs/rea/checklist-rea.md) descrivono 268 riferimenti, inclusi componenti condivisi. Il conteggio non misura la somiglianza grafica.
 
 ## Sviluppo

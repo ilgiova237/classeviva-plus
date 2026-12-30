@@ -2,6 +2,18 @@
 
 Le note descrivono le funzioni al momento della pubblicazione. Per installazione e accesso consulta la [guida aggiornata](README.md).
 
+## 0.9.75 Beta
+
+Installa la beta sopra la 0.9.74. Il certificato è invariato. La scuola può richiedere un nuovo accesso.
+
+- Ricerca per titolo e nome degli allegati in Mensa e Progettazione didattica.
+- Riepiloghi delle voci visibili in Assenze, Libretto Web, Colloqui, Scrutini e PagoOnline.
+- Gestione dei posti e delle prenotazioni indicati anche in formato testuale. I codici di assenza sconosciuti rimangono da verificare.
+- Assistenza per accesso, recapiti e OTP. Le verifiche di identità e le operazioni scolastiche restano sul servizio ufficiale.
+- Ricerca più veloce su liste lunghe, movimento ridotto, lettura di codici invertiti dalla fotocamera e più comandi in inglese.
+
+Le prove usano dati simulati. Compatibilità SPID/CIE, lettura ottica e vibrazione richiedono conferma su dispositivo reale.
+
 ## 0.9.74 Beta · Schermate del registro
 
 - La barra in basso resta nelle quattro sezioni principali. Nelle pagine interne usa la freccia Indietro.

@@ -1,4 +1,4 @@
-# Checklist grafica · ClasseViva+ 0.9.72
+# Checklist grafica · ClasseViva+ 0.9.75
 
 Registro di lavoro per la build Android 7402. Comprende 208 nomi UI di ClasseViva e 60 della libreria grafica ricavati dall’[archivio REA](inventario-7402.md). I nomi sono identificatori di file, inclusi helper e comportamenti. Non rappresentano 268 pagine indipendenti.
 
@@ -10,6 +10,10 @@ Registro di lavoro per la build Android 7402. Comprende 208 nomi UI di ClasseViv
 | Esterno | 13 | La beta rimanda l’operazione al servizio ufficiale. |
 
 Le verifiche riguardano il comportamento specificato, con dati simulati. Non certificano la corrispondenza pixel per pixel, i tempi delle animazioni o le operazioni scolastiche reali. I risultati non vanno convertiti in una percentuale di somiglianza.
+
+## Riesame della 0.9.75
+
+Le 20 voci parziali hanno ricevuto interventi mirati. Rimangono aperte le verifiche di equivalenza, le prove fisiche o le operazioni sul portale indicate nelle singole righe. Le 13 voci esterne indicano ciascuna la relativa guida di accesso. [Confronto HD](../confronti/confronto-0.9.75.md).
 
 ## Riesame della 0.9.72
 
@@ -41,27 +45,27 @@ Ogni identificatore compare una volta, senza il suffisso .dart. Per aggiornare u
 
 | Riferimento | Stato | Implementazione o limite |
 |---|---|---|
-| `check_password_page` | Esterno | Aiuto per l’accesso nella beta. Verifiche e modifiche dei dati di accesso sul sito ufficiale |
-| `mail_sent_check_password_page` | Esterno | Aiuto per l’accesso nella beta. Verifiche e modifiche dei dati di accesso sul sito ufficiale |
-| `no_mail_check_password_page` | Esterno | Aiuto per l’accesso nella beta. Verifiche e modifiche dei dati di accesso sul sito ufficiale |
-| `no_phone_check_password_page` | Esterno | Aiuto per l’accesso nella beta. Verifiche e modifiche dei dati di accesso sul sito ufficiale |
-| `onboarding_check_password_page` | Esterno | Aiuto per l’accesso nella beta. Verifiche e modifiche dei dati di accesso sul sito ufficiale |
-| `select_mail_check_password_page` | Esterno | Aiuto per l’accesso nella beta. Verifiche e modifiche dei dati di accesso sul sito ufficiale |
-| `select_phone_check_password_page` | Esterno | Aiuto per l’accesso nella beta. Verifiche e modifiche dei dati di accesso sul sito ufficiale |
-| `update_password_check_password_page` | Esterno | Aiuto per l’accesso nella beta. Verifiche e modifiche dei dati di accesso sul sito ufficiale |
+| `check_password_page` | Esterno | Aiuto → Verifica della password. Operazione sul servizio ufficiale |
+| `mail_sent_check_password_page` | Esterno | Aiuto → E-mail inviata. Operazione sul servizio ufficiale |
+| `no_mail_check_password_page` | Esterno | Aiuto → Nessuna e-mail disponibile. Operazione sul servizio ufficiale |
+| `no_phone_check_password_page` | Esterno | Aiuto → Telefono non disponibile. Operazione sul servizio ufficiale |
+| `onboarding_check_password_page` | Esterno | Aiuto → Primo accesso. Operazione sul servizio ufficiale |
+| `select_mail_check_password_page` | Esterno | Aiuto → Scegliere una e-mail. Operazione sul servizio ufficiale |
+| `select_phone_check_password_page` | Esterno | Aiuto → Scegliere un telefono. Operazione sul servizio ufficiale |
+| `update_password_check_password_page` | Esterno | Aiuto → Cambiare la password. Operazione sul servizio ufficiale |
 
 ## Account
 
 | Riferimento | Stato | Implementazione o limite |
 |---|---|---|
 | `account_page` | Verificato | Due schede profilo e apertura del catalogo degli allegati in Account · [tools](../../tests/web/tools.cjs) |
-| `associate_email_page` | Esterno | Aiuto per l’accesso nella beta. Verifiche e modifiche dei dati di accesso sul sito ufficiale |
+| `associate_email_page` | Esterno | Aiuto → Associare una e-mail. Operazione sul servizio ufficiale |
 | `badge_page` | Verificato | Apertura del badge di esempio con avvertenza e passaggio a schermo intero · [demo-sections](../../tests/web/demo-sections.cjs) |
 | `barcode_fullscreen_page` | Verificato | Apertura del facsimile a schermo intero, privo di validità · [demo-sections](../../tests/web/demo-sections.cjs) |
-| `forgot_password_page` | Esterno | Aiuto per l’accesso nella beta. Verifiche e modifiche dei dati di accesso sul sito ufficiale |
-| `forgot_password_web_page` | Esterno | Aiuto per l’accesso nella beta. Verifiche e modifiche dei dati di accesso sul sito ufficiale |
+| `forgot_password_page` | Esterno | Aiuto → Password dimenticata. Operazione sul servizio ufficiale |
+| `forgot_password_web_page` | Esterno | Aiuto → Riprendere il recupero sul web. Operazione sul servizio ufficiale |
 | `privacy_page` | Verificato | Preferenze del profilo, copia offline, uscita e rinvio al portale per le informative scolastiche · [prova](../../tests/web/services971.cjs) |
-| `login_page` | Parziale | Rientro con gestore simulato, blocco su login ed errori HTTP. Da verificare SPID/CIE reali · [prova](../../tests/android/android_identity.py) |
+| `login_page` | Parziale | Aiuto anche nel percorso SPID/CIE. Rientro con gestore simulato, blocco su login ed errori HTTP. Da verificare SPID/CIE reali · [prova](../../tests/android/android_identity.py) |
 | `choice_account_sheet` | Verificato | Apertura del selettore profili, destinazione del secondo spazio e chiusura · [sections](../../tests/web/sections.cjs) |
 | `terms_widget` | Verificato | Consultazione delle condizioni della demo e persistenza della presa visione locale · [demo-sections](../../tests/web/demo-sections.cjs) |
 
@@ -74,12 +78,12 @@ Ogni identificatore compare una volta, senza il suffisso .dart. Per aggiornare u
 | `agenda_filter_picker_sheet` | Verificato | Agenda · scelta della materia in un pannello e filtro combinato per attività |
 | `filter_by_section_widget` | Verificato | Agenda · scelta della materia in un pannello e filtro combinato per attività |
 | `authenticated_wrapper_page` | Verificato | Ripresa dopo aggiornamento, rimozione della copia con sessione negata, dati simulati · [recent_upgrade.py](../../tests/android/recent_upgrade.py) |
-| `camera_barcode` | Parziale | Lettura di QR con colori invertiti da immagine, ripresa dopo interruzione. Prova ottica sul telefono aperta · [prova](../../tests/android/android_camera.py) |
+| `camera_barcode` | Parziale | Tentativo di lettura invertita anche nei fotogrammi. Lettura di QR con colori invertiti da immagine, ripresa dopo interruzione. Prova ottica sul telefono aperta · [prova](../../tests/android/android_camera.py) |
 | `qr_scanner_overlay_shape` | Verificato | Apertura e chiusura del lettore Android con mirino e permesso facoltativo. Resa ottica da confrontare · [android_camera.py](../../tests/android/android_camera.py) |
 | `camera_page` | Verificato | Apertura e chiusura del lettore Android con mirino e permesso facoltativo. Resa ottica da confrontare · [android_camera.py](../../tests/android/android_camera.py) |
 | `dynamic_splash_screen` | Verificato | Avvio canvas, interruzione, salto alla riapertura e movimento ridotto · [motion](../../tests/web/motion.cjs) |
 | `extra_page` | Verificato | Apertura di Extra e visualizzazione della copertina · [tools](../../tests/web/tools.cjs) |
-| `grading_meetings_page` | Parziale | Numero di materie valutate, voti ed esito se disponibili. Formato scuola da verificare · [prova](../../tests/web/services971.cjs) |
+| `grading_meetings_page` | Parziale | Riepilogo degli esiti disponibili. Numero di materie valutate, voti ed esito se disponibili. Formato scuola da verificare · [prova](../../tests/web/services971.cjs) |
 | `updater_page` | Verificato | Controllo su richiesta delle versioni con APK. Installazione manuale da GitHub · [prova](../../tests/android/mock_portal.py) |
 | `webview_page` | Verificato | Navigazione separata e ritorno al registro simulato con sessione locale · [prova](../../tests/android/android_identity.py) |
 | `received_message` | Verificato | Bolle in entrata e uscita, editor con grassetto e corsivo per messaggi dimostrativi nella sessione. Nessun invio alla scuola · [tools](../../tests/web/tools.cjs) |
@@ -96,11 +100,11 @@ Ogni identificatore compare una volta, senza il suffisso .dart. Per aggiornare u
 | `download_generic_dialog` | Verificato | Conferma, annullamento e salvataggio Android con contenuto di prova verificato. Avanzamento in byte o percentuale · [prova](../../tests/android/android.py) |
 | `file_opener_handler_widget` | Verificato | Documento salvato e aperto da un visualizzatore di prova in un altro processo con permesso di sola lettura. Scelta app di sistema esclusa dalla prova · [prova](../../tests/android/android.py) |
 | `lifecycle_detector` | Verificato | Interruzione, rotazione richiesta e ritorno alla fotocamera su emulatore · [prova](../../tests/android/android_camera.py) |
-| `mixin_basic_system_feedback` | Parziale | Feedback tattile anche dopo la lettura delle immagini. Intensità reale da verificare · [prova](../../tests/android/android_camera.py) |
+| `mixin_basic_system_feedback` | Parziale | Protezione dalle notifiche tattili duplicate dello scanner. Feedback tattile anche dopo la lettura delle immagini. Intensità reale da verificare · [prova](../../tests/android/android_camera.py) |
 | `mixin_modal_system_file_picker` | Verificato | Selezione e anteprima di un’immagine da MediaStore tramite il selettore Android 14. Fornitori cloud esclusi dalla prova · [prova](../../tests/android/android_camera.py) |
-| `preparation_widget` | Parziale | Segnaposto accessibile tramite focus. Confronto grafico aperto · [prova](../../tests/android/android_identity.py) |
+| `preparation_widget` | Parziale | Animazione sospesa quando il segnaposto non è visibile. Segnaposto accessibile tramite focus. Confronto grafico aperto · [prova](../../tests/android/android_identity.py) |
 | `refresh_success_snack` | Verificato | Conferma visiva dopo una lettura completa simulata |
-| `selectable_animated_card_wrapper` | Parziale | Pressione, movimento ridotto e contorno per tastiera. Curva originale non confermata · [prova](../../tests/web/graphics971.cjs) |
+| `selectable_animated_card_wrapper` | Parziale | Pressione disattivata con movimento ridotto. Pressione, movimento ridotto e contorno per tastiera. Curva originale non confermata · [prova](../../tests/web/graphics971.cjs) |
 | `splash_screen_loading` | Verificato | Avvio canvas, interruzione, salto alla riapertura e movimento ridotto · [motion](../../tests/web/motion.cjs) |
 | `text_toolbar_button_items` | Verificato | Bolle in entrata e uscita, editor con grassetto e corsivo per messaggi dimostrativi nella sessione. Nessun invio alla scuola · [tools](../../tests/web/tools.cjs) |
 | `day_timeline` | Verificato | Selezione del giorno, scorrimento oltre il mese e assenza giornaliera nella demo · [ui](../../tests/web/ui.cjs) |
@@ -111,9 +115,9 @@ Ogni identificatore compare una volta, senza il suffisso .dart. Per aggiornare u
 
 | Riferimento | Stato | Implementazione o limite |
 |---|---|---|
-| `absence_justify_page` | Parziale | Avviso dopo un cambio di stato a parità di evento e profilo. Invio sul portale · [prova](../../tests/web/services971.cjs) |
+| `absence_justify_page` | Parziale | Conteggio per stato dopo i filtri. Avviso dopo un cambio di stato a parità di evento e profilo. Invio sul portale · [prova](../../tests/web/services971.cjs) |
 | `absence_justify_tab_page` | Verificato | Filtro degli stati e dettaglio con risposta della scuola se presente · [prova](../../tests/web/services971.cjs) |
-| `absences_page` | Parziale | Gestione di stati testuali, booleani e numeri come stringhe. I codici numerici non documentati restano da verificare · [prova](../../tests/web/registro.cjs) |
+| `absences_page` | Parziale | Gruppo Da verificare per stati sconosciuti. Gestione di stati testuali, booleani e numeri come stringhe. I codici numerici non documentati restano da verificare · [prova](../../tests/web/registro.cjs) |
 | `absences_tab_page` | Verificato | Passaggio alle statistiche con 12 mesi e indicatore del ritardo · [live](../../tests/web/live.cjs) |
 | `statistics_tab_page` | Verificato | Assenze · 12 mesi con indicatore per giorno |
 | `absence_daily_stats_widget` | Verificato | Passaggio alle statistiche con 12 mesi e indicatore del ritardo · [live](../../tests/web/live.cjs) |
@@ -158,10 +162,10 @@ Ogni identificatore compare una volta, senza il suffisso .dart. Per aggiornare u
 | Riferimento | Stato | Implementazione o limite |
 |---|---|---|
 | `individual_talks_page` | Verificato | Ricerca tra le disponibilità della demo e ripristino dei risultati · [demo-sections](../../tests/web/demo-sections.cjs) |
-| `meetings_page` | Parziale | Filtri combinati per tipo e stato. Conferma e annullamento sul portale · [prova](../../tests/web/services971.cjs) |
+| `meetings_page` | Parziale | Riepilogo per tipo e stato. Filtri combinati per tipo e stato. Conferma e annullamento sul portale · [prova](../../tests/web/services971.cjs) |
 | `meetings_result_dialog` | Verificato | Conferma del colloquio individuale nella demo con indicazione della simulazione · [demo-sections](../../tests/web/demo-sections.cjs) |
-| `booking_individual_talks_modal` | Parziale | Dettagli e cambio di stato per colloquio individuale. Prenotazione sul portale · [prova](../../tests/web/services971.cjs) |
-| `booking_overall_talks_modal` | Parziale | Filtro per colloqui generali e scheda localizzata. Prenotazione sul portale · [prova](../../tests/web/services971.cjs) |
+| `booking_individual_talks_modal` | Parziale | Indicazioni per disponibilità e modifica. Dettagli e cambio di stato per colloquio individuale. Prenotazione sul portale · [prova](../../tests/web/services971.cjs) |
+| `booking_overall_talks_modal` | Parziale | Indicazioni per annullamenti e posti esauriti. Filtro per colloqui generali e scheda localizzata. Prenotazione sul portale · [prova](../../tests/web/services971.cjs) |
 | `individual_booked_talk_modal` | Verificato | Apertura e chiusura dei due dettagli prenotazione con docente o aula nella demo · [demo-sections](../../tests/web/demo-sections.cjs) |
 | `overall_booked_talk_modal` | Verificato | Apertura e chiusura dei due dettagli prenotazione con docente o aula nella demo · [demo-sections](../../tests/web/demo-sections.cjs) |
 | `overall_talks_page` | Verificato | Passaggio alla scheda generale, prenotazione locale e verifica dell’aula · [demo-sections](../../tests/web/demo-sections.cjs) |
@@ -241,7 +245,7 @@ Ogni identificatore compare una volta, senza il suffisso .dart. Per aggiornare u
 | `gs_badge` | Verificato | Visualizzazione del voto con segno nel dettaglio della demo · [components](../../tests/web/components.cjs) |
 | `gs_chip` | Verificato | Selezione di un criterio, combinazione con la data e azzeramento · [sections](../../tests/web/sections.cjs) |
 | `gs_vote_badge` | Verificato | Visualizzazione del voto con segno nel dettaglio della demo · [components](../../tests/web/components.cjs) |
-| `gs_auth_provider_button` | Parziale | Comando di apertura del registro disabilitato sulla pagina di login e dal gestore simulato, attivato al rientro sul portale. Compatibilità reale da verificare · [prova](../../tests/android/android_identity.py) |
+| `gs_auth_provider_button` | Parziale | Annuncio accessibile al rientro. Comando di apertura del registro disabilitato sulla pagina di login e dal gestore simulato, attivato al rientro sul portale. Compatibilità reale da verificare · [prova](../../tests/android/android_identity.py) |
 | `gs_button` | Verificato | Azzera filtri ripristina le righe nella vista corrente · [sections](../../tests/web/sections.cjs) |
 | `gs_fab` | Verificato | Ritorno a oggi e ripristino delle attività in Agenda · [live](../../tests/web/live.cjs) |
 | `gs_icon_button` | Verificato | Matita di modifica della Dashboard e apertura editor · [live](../../tests/web/live.cjs) |
@@ -261,12 +265,12 @@ Ogni identificatore compare una volta, senza il suffisso .dart. Per aggiornare u
 | `gs_radio` | Verificato | Aspetto e Bacheca · controlli verificati |
 | `gs_switch` | Verificato | Aspetto e Bacheca · controlli verificati |
 | `gs_field_toolbar` | Verificato | E-mail nella demo con barra di inserimento e controllo di validità prima di proseguire · [tools](../../tests/web/tools.cjs) |
-| `gs_otp_sheet` | Esterno | Aiuto per l’accesso nella beta. Verifiche e modifiche dei dati di accesso sul sito ufficiale |
+| `gs_otp_sheet` | Esterno | Aiuto → Codice OTP. Operazione sul servizio ufficiale |
 | `gs_reactive_checkbox_list` | Verificato | Selezione di un criterio, combinazione con la data e azzeramento · [sections](../../tests/web/sections.cjs) |
 | `gs_reactive_date_time_picker` | Verificato | Scelta di data e ora nel giorno del promemoria e selettore del mese in Agenda · [tools](../../tests/web/tools.cjs) |
 | `gs_reactive_dropdown` | Verificato | Ricerca testuale e selettori di tipo e materia con risultati filtrati · [live](../../tests/web/live.cjs) |
 | `gs_reactive_email_field` | Verificato | E-mail nella demo con barra di inserimento e controllo di validità prima di proseguire · [tools](../../tests/web/tools.cjs) |
-| `gs_reactive_password_field` | Esterno | Aiuto per l’accesso nella beta. Verifiche e modifiche dei dati di accesso sul sito ufficiale |
+| `gs_reactive_password_field` | Esterno | Aiuto → Password non accettata. Operazione sul servizio ufficiale |
 | `gs_reactive_text_field` | Verificato | Ricerca testuale e selettori di tipo e materia con risultati filtrati · [live](../../tests/web/live.cjs) |
 | `gs_bottom_sheet` | Verificato | Pannelli · apertura e chiusura anche con trascinamento |
 | `gs_page_layout` | Verificato | Controllo della larghezza durante la navigazione su 149 percorsi demo a 320, 390 e 430 pixel · [services](../../tests/web/services.cjs) |
@@ -297,8 +301,8 @@ Ogni identificatore compare una volta, senza il suffisso .dart. Per aggiornare u
 | `gs_spacing` | Verificato | Valori attivi per i due temi, colori di stato e spaziatura compatta a 320 pixel · [motion](../../tests/web/motion.cjs) |
 | `gs_status_colors` | Verificato | Valori attivi per i due temi, colori di stato e spaziatura compatta a 320 pixel · [motion](../../tests/web/motion.cjs) |
 | `gs_glyph_icon` | Verificato | 59 glifi renderizzati e 25 font confrontati per SHA-256 con [REA](../../tests/rea/catalog.py) · [prova](../../tests/web/graphics971.cjs) |
-| `gs_localizations` | Parziale | Preferenza dei comandi per profilo. Traduzione completa dell’app ancora aperta · [prova](../../tests/web/services971.cjs) |
-| `gs_localizations_en` | Parziale | Comandi per colloqui, documenti, saldo e mensa in inglese. Descrizioni e schermate Android ancora parziali · [prova](../../tests/web/services971.cjs) |
+| `gs_localizations` | Parziale | Nuovi comandi per filtri e profilo. Preferenza dei comandi per profilo. Traduzione completa dell’app ancora aperta · [prova](../../tests/web/services971.cjs) |
+| `gs_localizations_en` | Parziale | Ricerca documenti e riepiloghi bilingui. Comandi per colloqui, documenti, saldo e mensa in inglese. Descrizioni e schermate Android ancora parziali · [prova](../../tests/web/services971.cjs) |
 | `gs_localizations_it` | Verificato | Testi italiani dei nuovi controlli e cambio lingua nella demo · [tools](../../tests/web/tools.cjs) |
 
 ## Libreria grafica · theme
@@ -312,7 +316,7 @@ Ogni identificatore compare una volta, senza il suffisso .dart. Per aggiornare u
 
 | Riferimento | Stato | Implementazione o limite |
 |---|---|---|
-| `canteen_page` | Parziale | Elenco documenti, allegati e servizio. Saldo e prenotazioni rimangono sul portale · [prova](../../tests/web/services971.cjs) |
+| `canteen_page` | Parziale | Ricerca tra i documenti caricati. Elenco documenti, allegati e servizio. Saldo e prenotazioni rimangono sul portale · [prova](../../tests/web/services971.cjs) |
 | `canteen_service_tab_page` | Verificato | Schede Tutti, Allegati e Servizio con filtro locale e accesso al portale quando online · [prova](../../tests/web/services971.cjs) |
 | `canteen_booking_phase_extensions` | Verificato | Banner della mensa dimostrativa per prenotazioni aperte e chiuse · [tools](../../tests/web/tools.cjs) |
 | `canteen_meal_status_extensions` | Verificato | Stato chiuso e prenotato e apertura della legenda nella demo · [demo-sections](../../tests/web/demo-sections.cjs) |
@@ -321,7 +325,7 @@ Ogni identificatore compare una volta, senza il suffisso .dart. Per aggiornare u
 | `canteen_legend_sheet` | Verificato | Stato chiuso e prenotato e apertura della legenda nella demo · [demo-sections](../../tests/web/demo-sections.cjs) |
 | `canteen_balances_section` | Verificato | Riepilogo del mese e saldo dopo prenotazione e annullamento locali · [services](../../tests/web/services.cjs) |
 | `canteen_booking_time_banner` | Verificato | Banner della mensa dimostrativa per prenotazioni aperte e chiuse · [tools](../../tests/web/tools.cjs) |
-| `canteen_file_menu_card` | Parziale | Download diretto dei menù presenti tra gli allegati del registro. Archivio mensa dedicato non disponibile · [prova](../../tests/web/services971.cjs) |
+| `canteen_file_menu_card` | Parziale | Ricerca per nome del file. Download diretto dei menù presenti tra gli allegati del registro. Archivio mensa dedicato non disponibile · [prova](../../tests/web/services971.cjs) |
 | `canteen_month_calendar` | Verificato | Calendario demo con passaggio fra ottobre e novembre e selezione del giorno · [demo-sections](../../tests/web/demo-sections.cjs) |
 | `canteen_month_summary` | Verificato | Riepilogo del mese e saldo dopo prenotazione e annullamento locali · [services](../../tests/web/services.cjs) |
 | `canteen_period_navigator` | Verificato | Calendario demo con passaggio fra ottobre e novembre e selezione del giorno · [demo-sections](../../tests/web/demo-sections.cjs) |
@@ -361,7 +365,7 @@ Ogni identificatore compare una volta, senza il suffisso .dart. Per aggiornare u
 | `dashboard_page` | Verificato | Cambio giorno, selezione attività e navigazione fra le quattro destinazioni · [live](../../tests/web/live.cjs) |
 | `absence_item_dashboard` | Verificato | Selezione del giorno, scorrimento oltre il mese e assenza giornaliera nella demo · [ui](../../tests/web/ui.cjs) |
 | `add_content_button` | Verificato | Promemoria di sessione in Oggi con data, ora, rimozione e isolamento al cambio profilo · [tools](../../tests/web/tools.cjs) |
-| `logo_dashboard` | Parziale | CV+ compatto anche sui display stretti. Marchio indipendente mantenuto · [prova](../../tests/web/services971.cjs) |
+| `logo_dashboard` | Parziale | Marchio compatto senza ritorni a capo. CV+ compatto anche sui display stretti. Marchio indipendente mantenuto · [prova](../../tests/web/services971.cjs) |
 | `home_page` | Verificato | Cambio giorno, selezione attività e navigazione fra le quattro destinazioni · [live](../../tests/web/live.cjs) |
 | `hub_page` | Verificato | Funzioni · 13 accessi nella demo e nel registro |
 | `svg_icon_tile` | Verificato | Funzioni · 13 accessi nella demo e nel registro |
@@ -378,7 +382,7 @@ Ogni identificatore compare una volta, senza il suffisso .dart. Per aggiornare u
 | `registry_tile_context` | Verificato | Composizione dei 12 riquadri, ordine e cambio profilo · [dashboard](../../tests/web/dashboard.cjs) |
 | `subject_averages_tile_renderer` | Verificato | Griglia delle medie e apertura della materia selezionata · [dashboard](../../tests/web/dashboard.cjs) |
 | `tile_renderer_factory` | Verificato | Composizione dei 12 riquadri, ordine e cambio profilo · [dashboard](../../tests/web/dashboard.cjs) |
-| `booked_individual_talk_card` | Parziale | Cambio di prenotazione rilevato per identificatore, docente e data. Formato reale da confermare · [prova](../../tests/web/services971.cjs) |
+| `booked_individual_talk_card` | Parziale | Conferme e disponibilità anche in formato testuale. Cambio di prenotazione rilevato per identificatore, docente e data. Formato reale da confermare · [prova](../../tests/web/services971.cjs) |
 | `booked_overall_talk_card` | Verificato | Colloquio generale prenotato nella demo visibile nel Registro · [services](../../tests/web/services.cjs) |
 | `draggable_tile_card` | Verificato | Trascinamento, annullamento e ripristino dell’ordine · [dashboard](../../tests/web/dashboard.cjs) |
 | `next_booked_talks_widget` | Verificato | Colloquio generale prenotato nella demo visibile nel Registro · [services](../../tests/web/services.cjs) |
@@ -396,7 +400,7 @@ Ogni identificatore compare una volta, senza il suffisso .dart. Per aggiornare u
 
 | Riferimento | Stato | Implementazione o limite |
 |---|---|---|
-| `pagonline_page` | Parziale | Riepilogo del residuo con conteggio delle rate note. Pagamento sul portale · [prova](../../tests/web/services971.cjs) |
+| `pagonline_page` | Parziale | Conteggio dei residui positivi, nulli e sconosciuti. Riepilogo del residuo con conteggio delle rate note. Pagamento sul portale · [prova](../../tests/web/services971.cjs) |
 | `payment_detail_page` | Verificato | Scadenza, importo e versamento parziale nel dettaglio · [sections](../../tests/web/sections.cjs) |
 | `payments_section_page` | Verificato | Tre schede con versamenti parziali mantenuti nelle scadenze · [live](../../tests/web/live.cjs) |
 | `payment_widget` | Verificato | Scadenza, importo e versamento parziale nel dettaglio · [sections](../../tests/web/sections.cjs) |
@@ -407,7 +411,7 @@ Ogni identificatore compare una volta, senza il suffisso .dart. Per aggiornare u
 | Riferimento | Stato | Implementazione o limite |
 |---|---|---|
 | `pls_documents_page` | Verificato | Spostamento di un documento demo da Firme a Documenti dopo la simulazione · [services](../../tests/web/services.cjs) |
-| `pls_page` | Parziale | Filtro allegati, download dei documenti individuati e collegamento al servizio. Firma sul portale · [prova](../../tests/web/services971.cjs) |
+| `pls_page` | Parziale | Ricerca per titolo o nome allegato. Filtro allegati, download dei documenti individuati e collegamento al servizio. Firma sul portale · [prova](../../tests/web/services971.cjs) |
 | `pls_document_card` | Verificato | Spostamento di un documento demo da Firme a Documenti dopo la simulazione · [services](../../tests/web/services.cjs) |
 
 ## Valutazioni
