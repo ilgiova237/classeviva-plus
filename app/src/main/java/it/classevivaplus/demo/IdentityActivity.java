@@ -114,7 +114,10 @@ public final class IdentityActivity extends Activity {
                 Uri u=Uri.parse(url);
                 if(!failed&&canReturn(u)){
                     origin.setText("web.spaggiari.eu · Completa l’accesso e scegli il profilo");
-                    done.setEnabled(true);
+                    if(!done.isEnabled()){
+                        done.setEnabled(true);
+                        done.announceForAccessibility(done.getText());
+                    }
                 }
             }
             @Override public void onReceivedError(WebView w,WebResourceRequest r,WebResourceError e){

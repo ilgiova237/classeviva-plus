@@ -60,3 +60,20 @@ body[data-screen="homework"] .homework-rail .row p {display:block;white-space:pr
 body[data-screen="homework"] .homework-rail .row > div {min-width:0}
 body[data-screen="today"] .row:has(+.read-homework) {margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0;padding-bottom:0}
 body[data-screen="today"] .read-homework {margin:0 0 8px;width:100%;text-align:right;background:var(--surface);border-radius:0 0 12px 12px}
+
+.document-search {
+  background:var(--surface);color:inherit;border:1px solid #8886;
+  width:100%;padding:12px;border-radius:20px;font:inherit;
+}
+.document-search + output:not([hidden]) {display:block;text-align:right;padding:8px;font-size:13px}
+.section-summary summary {cursor:pointer;font-weight:600}
+.section-summary p {overflow-wrap:anywhere}
+.dashboard-sign {white-space:nowrap;flex-shrink:0;font-variant-ligatures:none}
+@media (prefers-reduced-motion:no-preference) {
+  .section-summary[open] > div {animation:summary-open 160ms ease-out}
+  .school-views button {transition:background-color 160ms ease-out,color 160ms ease-out}
+}
+@keyframes summary-open {from{opacity:0;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce) {
+  body[data-screen] main :is(.row,.card,.function-tiles a,.school-doc,.tile-refresh):active {transform:none;transition:none}
+}

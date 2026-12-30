@@ -127,9 +127,16 @@ public final class ScannerActivity extends Activity implements SurfaceHolder.Cal
                             }
                             try{
                                 PlanarYUVLuminanceSource luminance=new PlanarYUVLuminanceSource(frame,width,height,0,0,width,height,false);
-                                String text=new MultiFormatReader().decode(new BinaryBitmap(new HybridBinarizer(luminance))).getText();
+                                MultiFormatReader reader=new MultiFormatReader();
+                                com.google.zxing.Result result;
+                                try{
+                                    result=reader.decode(new BinaryBitmap(new HybridBinarizer(luminance)));
+                                }catch(com.google.zxing.NotFoundException missing){
+                                    result=reader.decode(new BinaryBitmap(new HybridBinarizer(luminance.invert())));
+                                }
+                                String text=result.getText();
                                 runOnUiThread(()->{
-                                    if(camera!=source||!visible||isFinishing())return;
+                                    if(camera!=source||!visible||isFinishing()||showing)return;
                                     status.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
                                     showing=true;
                                     stopCamera();

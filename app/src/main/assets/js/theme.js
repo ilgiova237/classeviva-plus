@@ -1,4 +1,4 @@
-const demoVersion = "0.9.74";
+const demoVersion = "0.9.75";
 const modes = { light: "Chiaro", dark: "Scuro", system: "Sistema" };
 const preferred = window.matchMedia("(prefers-color-scheme: dark)");
 let currentMode = "system";

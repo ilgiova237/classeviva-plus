@@ -195,7 +195,7 @@ public class RegistroActivity extends Activity {
             remember=stay.isChecked();
             openPortal();
         }));
-        if(!identityLogin)intro.addView(button("Aiuto per l’accesso",v->loginHelp()));
+        intro.addView(button("Aiuto per l’accesso",v->loginHelp()));
         if(!Profiles.second)intro.addView(button("SPID o CIE · Accesso ufficiale",v->DigitalAccess.choose(this)));
         if(canOpenSecond()) {
             Button other=button("Apri profilo 2",v->openSecond());
@@ -207,19 +207,27 @@ public class RegistroActivity extends Activity {
         content.addView(scroll);
     }
     private void loginHelp(){
-        String[] cases={"Primo accesso o password da cambiare","Password dimenticata","E-mail da associare",
-            "Verifica con e-mail","Verifica con telefono o OTP","Nessun contatto disponibile","Problemi con SPID o CIE"};
-        String[] advice={
-            "Apri il portale e segui le istruzioni della scuola per il primo accesso o il cambio della password.",
-            "Nella pagina ufficiale cerca il recupero della password. Se la scuola richiede SPID o CIE, rivolgiti al gestore della tua identità.",
-            "Nell’Account del portale controlla i contatti del profilo scelto. Completa la conferma dall’e-mail ricevuta.",
-            "Seleziona un indirizzo che riconosci sulla pagina ufficiale. Controlla la posta e lo spam. Se non hai accesso all’indirizzo, contatta la segreteria.",
-            "Verifica il recapito proposto dal servizio ufficiale. Inserisci il codice solo nella pagina che lo ha richiesto. Non inviarlo a nessuno.",
-            "Se manca l’e-mail o il numero non è più attivo, chiedi alla segreteria di verificare i recapiti. Per SPID contatta il gestore.",
-            "Se il gestore non supporta l’accesso nella beta, consulta il portale nel browser. Questa sessione non verrà importata."};
+        String[][] help={
+            {"Primo accesso","Usa le istruzioni della scuola. Se consente solo SPID o CIE, scegli quel metodo nella schermata iniziale."},
+            {"Verifica della password","Completa la verifica sul portale della scuola. Non inserire qui le credenziali."},
+            {"Password dimenticata","Nella pagina ufficiale seleziona il recupero password. Per SPID usa il recupero del gestore."},
+            {"Riprendere il recupero sul web","Apri il link ricevuto sullo stesso dispositivo. Se è scaduto, richiedine uno nuovo dalla pagina ufficiale."},
+            {"Associare una e-mail","Nell’Account del portale controlla il profilo e aggiungi il recapito. Conferma dal messaggio ricevuto."},
+            {"Scegliere una e-mail","Seleziona sul portale un indirizzo che riconosci e puoi ancora consultare."},
+            {"E-mail inviata","Controlla anche lo spam. Se hai richiesto più messaggi usa il più recente."},
+            {"Nessuna e-mail disponibile","Chiedi alla segreteria di verificare l’indirizzo associato al profilo scolastico."},
+            {"Scegliere un telefono","Seleziona sul portale il numero che usi ancora e verifica le cifre mostrate."},
+            {"Telefono non disponibile","Per la scuola contatta la segreteria. Per un numero SPID non più attivo contatta il gestore."},
+            {"Codice OTP","Inserisci il codice solo nella pagina ufficiale che lo ha richiesto. Se è scaduto, richiedine uno nuovo."},
+            {"Cambiare la password","Apri le impostazioni del profilo sul portale, cambia la password e accedi di nuovo."},
+            {"Password non accettata","Controlla il profilo, la tastiera e i requisiti mostrati dal portale. Non condividere la password."},
+            {"Problemi con SPID o CIE","Se il gestore non supporta la beta, usa il browser. La sessione esterna rimarrà separata."}
+        };
+        String[] titles=new String[help.length];
+        for(int i=0;i<help.length;i++)titles[i]=help[i][0];
         new android.app.AlertDialog.Builder(this).setTitle("Aiuto per l’accesso")
-            .setItems(cases,(dialog,i)->new android.app.AlertDialog.Builder(this).setTitle(cases[i])
-                .setMessage(advice[i]).setNegativeButton("Chiudi",null)
+            .setItems(titles,(dialog,i)->new android.app.AlertDialog.Builder(this).setTitle(titles[i])
+                .setMessage(help[i][1]).setNegativeButton("Indietro",(d,w)->loginHelp())
                 .setPositiveButton("Accesso ufficiale",(d,w)->DigitalAccess.choose(this)).show())
             .setNegativeButton("Chiudi",null).show();
     }

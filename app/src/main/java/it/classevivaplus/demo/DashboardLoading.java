@@ -37,13 +37,21 @@ final class DashboardLoading extends View {
     }
     @Override protected void onAttachedToWindow(){
         super.onAttachedToWindow();
-        if(ValueAnimator.areAnimatorsEnabled())sweep.start();
+        updateSweep();
     }
     @Override protected void onWindowVisibilityChanged(int visibility){
         super.onWindowVisibilityChanged(visibility);
         if(sweep==null||!isAttachedToWindow())return;
-        if(visibility!=VISIBLE)sweep.cancel();
-        else if(!sweep.isStarted()&&ValueAnimator.areAnimatorsEnabled())sweep.start();
+        updateSweep();
+    }
+    @Override public void onVisibilityAggregated(boolean visible){
+        super.onVisibilityAggregated(visible);
+        if(sweep==null)return;
+        if(visible)updateSweep();else sweep.cancel();
+    }
+    private void updateSweep(){
+        if(!isShown()||getWindowVisibility()!=VISIBLE||!ValueAnimator.areAnimatorsEnabled())sweep.cancel();
+        else if(!sweep.isStarted())sweep.start();
     }
     @Override protected void onDetachedFromWindow(){
         sweep.cancel();

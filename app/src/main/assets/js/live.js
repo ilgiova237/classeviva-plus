@@ -1088,6 +1088,7 @@ function liveRender() {
   };
   if(["materials","board","account"].includes(page))toolUI.files(main,profile,page);
   arrangeRegister(main,page);
+  installSummary(main,page);
   if(page==="account"){
     const select=main.querySelector(".profile-switch");
     select.onclick=()=>{
@@ -1511,6 +1512,15 @@ function pickSubject(button) {
   localizeControls(sheet);
   openPanel(sheet);
 }
+// Rendered rows own their index. A refresh or a profile switch drops the nodes.
+const searchText=new WeakMap();
+function matchesSearch(row,record,query){
+  if(!query)return true;
+  if(!searchText.has(row)){
+    searchText.set(row,[row.textContent,record[3],record[0]?dateLabel(record[0]):""].join(" ").toLocaleLowerCase("it"));
+  }
+  return searchText.get(row).includes(query);
+}
 function filterRows() {
   const extraMatch=extraPredicate();
   const month = document.querySelector(".pick-month")?.dataset.month;
@@ -1522,6 +1532,9 @@ function filterRows() {
   if(subjectLabel) subjectLabel.textContent=dropdown.selectedOptions[0].textContent;
   const query = (document.querySelector('main input[type="search"]')?.value||"").trim()
     .toLocaleLowerCase("it");
+  const status=document.querySelector(".meeting-status");
+  const meetingKind=document.querySelector(".meeting-kind")?.value;
+  const activeOnly=document.querySelector("#active-only")?.checked;
   const rows = [...document.querySelectorAll("main .row")];
   for (const row of rows) {
     const [key, id] = row.hash.slice(1).split("/");
@@ -1542,17 +1555,16 @@ function filterRows() {
       if (key === "grades" || key === "lessons")
         match = r[1] === dropdown.selectedOptions[0].textContent;
     }
-    const status=document.querySelector(".meeting-status");
-    const meetingKind=document.querySelector(".meeting-kind")?.value;
+
     if(key==="talks"&&meetingKind&&meetingKind!==r[4])match=false;
     if (key==="talks" && status?.selectedIndex>0 && status.value!==(r[5]||"Stato non indicato"))match=false;
     if (kind && key!==kind) match=false;
     if (key === "homework" && month && !r[0].startsWith(month)) match = false;
     if (key === "homework" && subject && r[1] !== subject) match = false;
-    if (key === "board" && document.querySelector("#active-only")?.checked && r[7] === false)
+    if (key === "board" && activeOnly && r[7] === false)
       match = false;
-    row.hidden =
-      !extraMatch(row,r) || !match || !(row.textContent + " " + (r[3] || "") + " " + (r[0] ? dateLabel(r[0]) : "")).toLocaleLowerCase("it").includes(query);
+    const hidden=!match || !extraMatch(row,r) || !matchesSearch(row,r,query);
+    if(row.hidden!==hidden)row.hidden=hidden;
   }
   for (const section of document.querySelectorAll(".agenda-rail section, .event-group"))
     section.hidden = !section.querySelector(".row:not([hidden])");
@@ -1561,6 +1573,7 @@ function filterRows() {
     if (query && !folder.hidden) folder.open = true;
   }
   updateResultCount();
+  refreshSummary();
   const message=document.querySelector(".no-match");
   if(message)message.hidden=rows.some((r) => !r.hidden);
 }

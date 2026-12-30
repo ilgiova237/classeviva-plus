@@ -108,12 +108,14 @@ const capsule = (() => {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     // Read layout once. The outside and inside layers share the same moving edges.
     const cells = links.map((a) => [a, a.offsetLeft, a.offsetWidth]);
+    pill.style.left="0";
+    pill.style.width=width+"px";
+    pill.style.transformOrigin="left center";
     const draw = () => {
-      pill.style.left = left + "px";
-      pill.style.width = Math.max(width * 0.7, right - left) + "px";
+      const scaleX = Math.max(.7, (right-left)/Math.max(1,width));
 
-      const stretch = Math.min(1, Math.abs(right - left - width) / width);
-      pill.style.transform = "scaleY(" + (1 - 0.13 * stretch) + ")";
+      const stretch = Math.min(1, Math.abs(right - left - width) / Math.max(1,width));
+      pill.style.transform = "translateX("+left+"px) scale("+scaleX+","+(1-.13*stretch)+")";
       for (const [a, x, w] of cells) {
         const insetL = Math.max(0, left - x);
         const insetR = Math.max(0, x + w - right);
@@ -156,7 +158,7 @@ const capsule = (() => {
       last = performance.now();
       draw();
     }
-    if (!last || reduced || !width) {
+    if (!last || reduced || !width || bar.inert) {
       finish();
       return;
     }
